@@ -27,33 +27,3 @@ for (const asset of assets) {
 console.log(
   `Build Pages verificata: ${assets.length} risorse compilate sotto /dettati/.`,
 );
-
-const cssAsset = assets.find((asset) => asset.endsWith(".css"));
-const css = await readFile(
-  resolve(directory, cssAsset.slice("/dettati/".length)),
-  "utf8",
-);
-const fonts = [
-  ...css.matchAll(/url\(["']?(\/dettati\/fonts\/[^)"']+\.woff2)["']?\)/gu),
-].map((match) => match[1]);
-assert.equal(
-  fonts.length,
-  2,
-  "La build deve includere OpenDyslexic normale e grassetto.",
-);
-for (const font of fonts) {
-  const data = await readFile(
-    resolve(directory, font.slice("/dettati/".length)),
-  );
-  assert.equal(
-    data.subarray(0, 4).toString(),
-    "wOF2",
-    `Font WOFF2 mancante o non valido: ${font}`,
-  );
-}
-const license = await readFile(resolve(directory, "fonts/OFL.txt"), "utf8");
-assert(
-  license.includes("SIL OPEN FONT LICENSE"),
-  "Manca la licenza dei font distribuiti.",
-);
-console.log("Font OpenDyslexic e licenza verificati nella build Pages.");

@@ -17,14 +17,11 @@ import {
   wizardLanguage,
   wizardTopics,
   type WizardState,
+  type WizardLanguage,
   type ReviewDraft,
 } from "./lib/word-wizard";
 import { languageOf, selectContentVoice } from "./lib/voice-selection";
-import {
-  collectionLanguages,
-  effectiveWordCount,
-  selectDictationWords,
-} from "./lib/collections";
+import { effectiveWordCount, selectDictationWords } from "./lib/collections";
 import {
   BrowserSpeechEngine,
   type SpeechEngine,
@@ -38,19 +35,6 @@ import {
 } from "./lib/preferences";
 
 const defaultEngine = new BrowserSpeechEngine();
-const languageNames =
-  typeof Intl.DisplayNames === "function"
-    ? new Intl.DisplayNames(["it"], { type: "language" })
-    : null;
-function languageName(code: string) {
-  if (code === "es") return "spagnolo (castigliano)";
-  if (code === "de") return "tedesco (Germania)";
-  try {
-    return languageNames?.of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
 function baseLanguage(code: string) {
   return languageOf(code);
 }
@@ -97,8 +81,10 @@ export default function App({
   engine?: SpeechEngine;
 }) {
   const [preferences, setPreferences] = useState(loadPreferences);
-  const [text, setText] = useState("");
-  const [view, setView] = useState<"home" | "words" | "text">("home");
+  const [texts, setTexts] = useState<Partial<Record<WizardLanguage, string>>>(
+    {},
+  );
+  const [view, setView] = useState<"home" | "mode" | "words" | "text">("home");
   const [wizard, setWizard] = useState(() =>
     createWizardState(
       wizardLanguages.find(
@@ -106,6 +92,11 @@ export default function App({
       )?.id ?? "en-GB",
     ),
   );
+  const selectedLanguage = wizardLanguage(wizard.language);
+  const text = texts[wizard.language] ?? "";
+  function setText(value: string) {
+    setTexts((current) => ({ ...current, [wizard.language]: value }));
+  }
   const topics = useMemo(
     () => wizardTopics(wizard.language, wizard.themeIds),
     [wizard.language, wizard.themeIds],
@@ -119,16 +110,8 @@ export default function App({
   const [error, setError] = useState("");
   const previewToken = useRef(0);
   const configHeading = useRef<HTMLHeadingElement>(null);
-  const materialLanguage =
-    preferences.mode === "list"
-      ? languageOf(wizard.language)
-      : preferences.contentLanguage;
-  const requiredLocale =
-    preferences.mode === "list"
-      ? wizardLanguage(wizard.language).requiredLocale
-      : ({ es: "es-ES", de: "de-DE" } as Record<string, string>)[
-          materialLanguage
-        ];
+  const materialLanguage = selectedLanguage.contentLanguage;
+  const requiredLocale = selectedLanguage.requiredLocale;
   useEffect(() => {
     configHeading.current?.focus();
   }, [view]);
@@ -191,13 +174,6 @@ export default function App({
       baseLanguage(item.lang) === materialLanguage &&
       (!requiredLocale || item.lang === requiredLocale),
   );
-  const languages = [
-    ...collectionLanguages,
-    preferences.contentLanguage,
-    ...new Set(voices.map((item) => baseLanguage(item.lang))),
-  ]
-    .filter((lang, index, all) => all.indexOf(lang) === index)
-    .sort();
   const availableVoices = voices.filter(
     (item) =>
       item.lang === voiceSelection.lang &&
@@ -221,6 +197,21 @@ export default function App({
       };
     });
   }
+  function selectLanguage(language: WizardLanguage) {
+    cancelPreview();
+    setError("");
+    setWizard((current) => ({
+      ...current,
+      language,
+      step: 1,
+      combining: false,
+    }));
+    setPreferences((current) => ({
+      ...current,
+      contentLanguage: wizardLanguage(language).contentLanguage,
+    }));
+    setView("mode");
+  }
   function enterWords() {
     cancelPreview();
     setPreferences((current) => ({ ...current, mode: "list" }));
@@ -232,12 +223,19 @@ export default function App({
     setPreferences((current) => ({ ...current, mode: "text" }));
     setView("text");
   }
-  function goHome() {
+  function returnTo(destination: "home" | "mode") {
     cancelPreview();
     session?.dispose();
     setSession(null);
     setRevealed(false);
-    setView("home");
+    setError("");
+    setView(destination);
+  }
+  function goHome() {
+    returnTo("home");
+  }
+  function goModes() {
+    returnTo("mode");
   }
   const segments = useMemo(
     () =>
@@ -254,7 +252,7 @@ export default function App({
     !!voice &&
     sessionSize > 0 &&
     engine.supported &&
-    (view === "text" || (view === "words" && wizard.step === 4));
+    (view === "text" || (view === "words" && wizard.step === 3));
 
   function cancelPreview() {
     ++previewToken.current;
@@ -568,14 +566,38 @@ export default function App({
             canRestart={!!voice}
           />
         ) : view === "home" ? (
-          <section className="home-screen" aria-labelledby="home-title">
+          <section
+            className="word-wizard wizard-card"
+            aria-labelledby="home-title"
+          >
+            <h1 id="home-title" tabIndex={-1} ref={configHeading}>
+              Lingua
+            </h1>
+            <div className="choice-grid languages-grid">
+              {wizardLanguages.map((language) => (
+                <button
+                  key={language.id}
+                  className="choice-card"
+                  onClick={() => selectLanguage(language.id)}
+                >
+                  <ChoiceArt kind={language.id} />
+                  <strong>{language.name}</strong>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : view === "mode" ? (
+          <section className="home-screen" aria-labelledby="mode-title">
+            <button className="text-button" onClick={goHome}>
+              Cambia lingua
+            </button>
             <h1
-              className="sr-only"
-              id="home-title"
+              className="mode-title"
+              id="mode-title"
               tabIndex={-1}
               ref={configHeading}
             >
-              Dettato
+              {selectedLanguage.name}
             </h1>
             <div className="home-choices">
               <button
@@ -604,18 +626,13 @@ export default function App({
             draft={draft}
             onDraft={updateDraft}
             settings={settingsPanel}
-            voiceAvailable={voices.some(
-              (item) =>
-                languageOf(item.lang) === materialLanguage &&
-                (!requiredLocale || item.lang === requiredLocale),
-            )}
-            onHome={goHome}
+            onBack={goModes}
           />
         ) : (
           <>
             <section className="intro text-intro">
-              <button className="text-button" onClick={goHome}>
-                Torna alla home
+              <button className="text-button" onClick={goModes}>
+                Torna alle modalità
               </button>
             </section>
             <div className="workspace">
@@ -631,21 +648,6 @@ export default function App({
                     <Icon name="book" />
                   </span>
                 </div>
-                <label>
-                  Lingua del materiale
-                  <select
-                    value={preferences.contentLanguage}
-                    onChange={(event) =>
-                      change("contentLanguage", event.target.value)
-                    }
-                  >
-                    {languages.map((lang) => (
-                      <option key={lang} value={lang}>
-                        {languageName(lang)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 <label className="input-label" htmlFor="material">
                   Il testo da dettare
                 </label>

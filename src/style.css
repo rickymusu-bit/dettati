@@ -1,19 +1,5 @@
-@font-face {
-  font-family: "OpenDyslexic";
-  src: url("/fonts/OpenDyslexic-Regular.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "OpenDyslexic";
-  src: url("/fonts/OpenDyslexic-Bold.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
 :root {
-  font-family: "OpenDyslexic", Arial, sans-serif;
+  font-family: Helvetica, Arial, sans-serif;
   color: #203b38;
   background: #f6f8f7;
   font-synthesis: none;
@@ -692,7 +678,7 @@ footer p {
   font-family: inherit;
 }
 .timer-unit {
-  font-family: "OpenDyslexic", Arial, sans-serif;
+  font-family: Helvetica, Arial, sans-serif;
   font-size: 1rem;
   margin-top: -24px;
 }
@@ -1298,4 +1284,8 @@ progress::-webkit-progress-value {
   .special-choices {
     grid-template-columns: 1fr;
   }
+}
+
+.mode-title {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
 }
