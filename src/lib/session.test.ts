@@ -136,6 +136,31 @@ describe("DictationSession", () => {
     expect(session.getSnapshot().phase).toBe("completed");
     expect(vi.getTimerCount()).toBe(0);
   });
+  it("uses elapsed time after a delayed background timer without skipping unread words", () => {
+    const engine = new FakeEngine();
+    const session = new DictationSession(engine, ["uno", "due"], settings);
+    session.start();
+    engine.end();
+    // Simulate timer throttling: wall time moves, but callbacks have not run.
+    vi.setSystemTime(Date.now() + 60000);
+    vi.advanceTimersByTime(100);
+    expect(engine.requests.map((request) => request.text)).toEqual([
+      "uno",
+      "uno",
+    ]);
+    expect(session.getSnapshot()).toMatchObject({
+      phase: "speaking",
+      index: 0,
+      reading: 2,
+    });
+    engine.end();
+    vi.advanceTimersByTime(7999);
+    expect(engine.requests).toHaveLength(2);
+    vi.advanceTimersByTime(1);
+    expect(engine.requests.at(-1)!.text).toBe("due");
+    session.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+  });
   it("ignores duplicate speech completion callbacks", () => {
     const engine = new FakeEngine();
     const session = new DictationSession(engine, ["uno"], settings);

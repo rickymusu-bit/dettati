@@ -68,6 +68,23 @@ describe("content-driven voice selection", () => {
       voiceId: "",
     });
   });
+  it("replaces a missing voice only within the same variant", () => {
+    expect(
+      selectContentVoice([gb, us], "en", "en-GB", "missing", "en-GB"),
+    ).toEqual({ lang: "en-GB", voiceId: "gb" });
+    expect(selectContentVoice([gb, us], "en", "en-GB", "missing")).toEqual({
+      lang: "en-GB",
+      voiceId: "gb",
+    });
+    expect(selectContentVoice([us], "en", "en-GB", "gb")).toEqual({
+      lang: "en-GB",
+      voiceId: "gb",
+    });
+    expect(selectContentVoice([us], "en", "en-GB", "gb", "en-GB")).toEqual({
+      lang: "en-GB",
+      voiceId: "gb",
+    });
+  });
   it("canonicalizes base languages from actual voice locales", () => {
     expect(languageOf("EN_us")).toBe("en");
     expect(languageOf("fr-FR")).toBe("fr");

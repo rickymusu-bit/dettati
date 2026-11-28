@@ -49,12 +49,6 @@ export default function WordWizard({
     heading.current?.focus();
   }, [state.step, state.combining]);
   const names = ["Lingua", "Raccolta", "Parole", "Impostazioni"];
-  const titles = [
-    "In che lingua ci esercitiamo?",
-    state.combining ? "Facciamo un bel mix." : "Da dove vuoi cominciare?",
-    "Facciamo spazio alle tue parole.",
-    "Trova il tuo ritmo.",
-  ];
   function review(kind: WizardState["kind"], themeIds: Theme[]) {
     setAddition("");
     onChange((previous) => {
@@ -102,7 +96,7 @@ export default function WordWizard({
         <button className="text-button" onClick={onHome}>
           Torna alla home
         </button>
-        <span>Passaggio {state.step} di 4</span>
+        <span>{`${state.step}/4`}</span>
       </div>
       <ol
         className="wizard-progress"
@@ -122,27 +116,21 @@ export default function WordWizard({
         ))}
       </ol>
       <section className="wizard-card" aria-labelledby="wizard-title">
-        <span className="eyebrow">OGNI PAROLA È UNA SCOPERTA</span>
         <h1 ref={heading} id="wizard-title" tabIndex={-1}>
-          {titles[state.step - 1]}
+          {names[state.step - 1]}
         </h1>
         {state.step === 1 && (
           <>
-            <p className="wizard-description">
-              Scegli la lingua. Le raccolte e la voce ti seguiranno.
-            </p>
             <fieldset className="choice-grid languages-grid">
               <legend className="sr-only">Lingua delle parole</legend>
               {[
                 {
                   id: "en-GB",
                   name: "Inglese britannico",
-                  detail: "Parole e voce in inglese britannico",
                 },
                 {
                   id: "fr",
                   name: "Francese",
-                  detail: "Parole e voce in francese",
                 },
               ].map((language) => (
                 <label
@@ -162,32 +150,22 @@ export default function WordWizard({
                   />
                   <ChoiceArt kind={language.id as "en-GB" | "fr"} />
                   <strong>{language.name}</strong>
-                  <span>{language.detail}</span>
-                  <span className="choice-mark">
-                    {state.language === language.id
-                      ? "✓ Selezionata"
-                      : "Seleziona"}
-                  </span>
                 </label>
               ))}
             </fieldset>
             {state.language === "en-GB" && !britishAvailable && (
               <p className="notice" role="status">
-                Sul dispositivo non è disponibile una voce britannica (en-GB).
-                Puoi preparare la lista; per ascoltarla dovrai installare o
-                rendere disponibile una voce britannica. Non useremo una voce
-                americana.
+                Voce britannica (en-GB) non disponibile. Puoi preparare la
+                lista.
               </p>
             )}
           </>
         )}
         {state.step === 2 && (
           <>
-            <p className="wizard-description">
-              {state.combining
-                ? "Seleziona almeno due raccolte da unire. Poi potrai personalizzare tutte le parole."
-                : "Una raccolta pronta, le tue parole o un po’ di entrambe."}
-            </p>
+            {state.combining && (
+              <p className="field-hint">Seleziona almeno due raccolte.</p>
+            )}
             <div className="choice-grid collections-grid">
               {themes.map((theme) =>
                 state.combining ? (
@@ -210,11 +188,6 @@ export default function WordWizard({
                     />
                     <ChoiceArt kind={theme.id} />
                     <strong>{wizardThemeName(theme.id)}</strong>
-                    <span className="choice-mark">
-                      {state.themeIds.includes(theme.id)
-                        ? "✓ Selezionata"
-                        : "Seleziona"}
-                    </span>
                   </label>
                 ) : (
                   <button
@@ -224,7 +197,6 @@ export default function WordWizard({
                   >
                     <ChoiceArt kind={theme.id} />
                     <strong>{wizardThemeName(theme.id)}</strong>
-                    <span>Esplora le parole</span>
                   </button>
                 ),
               )}
@@ -237,7 +209,6 @@ export default function WordWizard({
                 >
                   <ChoiceArt kind="custom" />
                   <strong>Scrivi la tua lista</strong>
-                  <span>Parti da un foglio bianco</span>
                 </button>
                 <button
                   className="choice-card"
@@ -253,7 +224,6 @@ export default function WordWizard({
                 >
                   <ChoiceArt kind="combine" />
                   <strong>Combina le raccolte</strong>
-                  <span>Crea il tuo mix di parole</span>
                 </button>
               </div>
             )}
@@ -261,11 +231,6 @@ export default function WordWizard({
         )}
         {state.step === 3 && (
           <>
-            <p className="wizard-description">
-              {state.kind === "custom"
-                ? "Scrivi o incolla la tua lista, poi aggiungi il tuo tocco."
-                : "Scegli gli argomenti e prepara la lista proprio come vuoi tu."}
-            </p>
             {!!topics.length && (
               <div className="topic-groups">
                 {state.themeIds.map((theme) => (
@@ -294,10 +259,7 @@ export default function WordWizard({
                                 );
                               }}
                             />
-                            <span>
-                              {topic.name}
-                              <small>{topic.words.length} parole</small>
-                            </span>
+                            <span>{topic.name}</span>
                           </label>
                         ))}
                     </div>
@@ -305,20 +267,11 @@ export default function WordWizard({
                 ))}
               </div>
             )}
-            {!!topics.length && (
-              <p className="field-hint edit-policy">
-                Le parole aggiunte restano; quelle eliminate non ricompaiono
-                cambiando sottoargomento.
-                {state.kind === "combine" &&
-                  " Le parole comuni a più raccolte compaiono una sola volta; puoi aggiungere ripetizioni."}
-              </p>
-            )}
             {state.kind === "custom" ? (
               <>
                 <label htmlFor="review-text">Le parole da dettare</label>
                 <p className="field-hint" id="review-hint">
-                  Una parola per riga, oppure separale con una virgola. Accenti,
-                  maiuscole e ripetizioni restano come li scrivi.
+                  Separa con righe o virgole
                 </p>
                 <textarea
                   id="review-text"
@@ -338,10 +291,14 @@ export default function WordWizard({
               </>
             ) : (
               <details className="bulk-editor">
-                <summary>Modifica o incolla tutta la lista</summary>
+                <summary>Modifica tutta la lista</summary>
                 <label htmlFor="review-text">Le parole da dettare</label>
+                <p className="field-hint" id="review-hint">
+                  Separa con righe o virgole
+                </p>
                 <textarea
                   id="review-text"
+                  aria-describedby="review-hint"
                   value={draft.text}
                   onChange={(event) =>
                     onDraft((current) =>
@@ -384,7 +341,7 @@ export default function WordWizard({
               </ul>
             ) : (
               <p className="empty-list">
-                Ancora nessuna parola. Aggiungine almeno una per continuare.
+                Aggiungi almeno una parola per continuare.
               </p>
             )}
             <form
@@ -402,7 +359,7 @@ export default function WordWizard({
                   id="add-words"
                   value={addition}
                   onChange={(event) => setAddition(event.target.value)}
-                  placeholder="Una parola o più parole con virgole"
+                  placeholder="Separa con righe o virgole"
                 />
                 <button
                   className="secondary"
@@ -415,16 +372,7 @@ export default function WordWizard({
             </form>
           </>
         )}
-        {state.step === 4 && (
-          <>
-            <p className="wizard-description">
-              La lista è pronta: {draft.entries.length} parole in{" "}
-              {state.language === "en-GB" ? "inglese britannico" : "francese"}.
-              Ora scegli come ascoltarle.
-            </p>
-            {settings}
-          </>
-        )}
+        {state.step === 4 && settings}
         <div className="wizard-navigation">
           <button className="secondary" onClick={back}>
             Indietro

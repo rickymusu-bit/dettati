@@ -91,18 +91,6 @@ input[type="radio"] {
   border-radius: 11px;
   margin-right: 2px;
 }
-.header-note {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-.free-label {
-  margin-left: auto;
-  font-size: 0.8125rem;
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  padding: 6px 12px;
-  white-space: nowrap;
-}
 main {
   max-width: 1180px;
   margin: auto;
@@ -154,7 +142,9 @@ h1 {
   font-size: 0.6875rem;
   letter-spacing: 0.11em;
 }
-h2 {
+h2,
+.panel-heading h1 {
+  font-family: inherit;
   font-size: 1.4rem;
   letter-spacing: -0.04em;
   margin: 5px 0 0;
@@ -471,12 +461,6 @@ textarea::placeholder {
   margin: 4px 0 0;
   line-height: 1.6;
 }
-.two-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 17px;
-}
 .settings label {
   display: block;
 }
@@ -646,18 +630,13 @@ input[type="range"] {
 footer {
   margin: 30px 0;
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 32px;
   color: var(--muted);
   font-size: 0.75rem;
-}
-footer strong {
-  font-weight: 500;
 }
 summary {
   cursor: pointer;
   font-weight: 600;
-  text-align: right;
+  text-align: left;
 }
 footer p {
   font-size: 0.875rem;
@@ -689,6 +668,11 @@ footer p {
   border: 1px solid #d1e4d9;
   font-size: 3rem;
   font-family: Georgia, serif;
+}
+.timer-unit {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+  margin-top: -24px;
 }
 .session-orb svg {
   width: 45px;
@@ -725,11 +709,6 @@ progress::-webkit-progress-bar {
 }
 progress::-webkit-progress-value {
   background: var(--green);
-}
-.countdown {
-  color: var(--muted);
-  min-height: 27px;
-  font-size: 0.9375rem;
 }
 .session-controls {
   display: flex;
@@ -799,9 +778,6 @@ progress::-webkit-progress-value {
   .site-header {
     padding: 20px 28px;
   }
-  .header-note {
-    display: none;
-  }
   main {
     padding: 0 24px;
   }
@@ -824,10 +800,6 @@ progress::-webkit-progress-value {
   }
   .brand {
     font-size: 1.5rem;
-  }
-  .free-label {
-    font-size: 0.75rem;
-    padding: 5px 9px;
   }
   .intro {
     padding: 32px 0 25px;
@@ -909,28 +881,6 @@ progress::-webkit-progress-value {
   text-align: center;
   position: relative;
 }
-.home-screen h1 {
-  font-family: inherit;
-  font-weight: 800;
-  font-size: clamp(2.8rem, 6vw, 4.5rem);
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-  margin: 18px 0;
-}
-.home-screen h1 span {
-  color: #338746;
-}
-.home-screen > p {
-  color: var(--muted);
-  font-size: 1.125rem;
-  line-height: 1.7;
-}
-.home-spark {
-  font-size: 2rem;
-  color: #e6ab2d;
-  line-height: 1;
-  margin-bottom: 14px;
-}
 .home-choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1002,24 +952,6 @@ progress::-webkit-progress-value {
   border-color: #d9cbed;
   box-shadow: 0 5px 0 #dfd2ef;
 }
-.home-choice .home-choice-action {
-  display: block;
-  background: #35833f;
-  color: white;
-  padding: 10px 18px;
-  border-radius: 11px;
-  width: 100%;
-  margin-top: 15px;
-  font-size: 1rem;
-  font-weight: 700;
-}
-.text-choice .home-choice-action {
-  background: #7651a5;
-}
-.home-screen .home-footnote {
-  font-size: 0.875rem;
-  margin-top: 28px;
-}
 .word-wizard {
   max-width: 850px;
   margin: 28px auto 0;
@@ -1087,13 +1019,7 @@ progress::-webkit-progress-value {
   line-height: 1.2;
   letter-spacing: -0.035em;
   font-weight: 800;
-  margin: 12px 0;
-}
-.wizard-description {
-  color: var(--muted);
-  font-size: 1rem;
-  margin: 0 0 25px;
-  line-height: 1.65;
+  margin: 0 0 24px;
 }
 .choice-grid {
   display: grid;
@@ -1116,12 +1042,6 @@ progress::-webkit-progress-value {
 .choice-card:has(:focus-visible) {
   outline: 3px solid #bd671a;
   outline-offset: 5px;
-}
-.choice-card .choice-mark {
-  font-weight: 700;
-  font-size: 0.8125rem;
-  color: #367240;
-  margin-top: 6px;
 }
 .collection-choice {
   min-height: 186px;
@@ -1220,19 +1140,6 @@ progress::-webkit-progress-value {
   height: 19px;
   flex-shrink: 0;
 }
-.topic-options small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  margin-top: 2px;
-}
-.edit-policy {
-  padding: 12px 15px;
-  background: #f4f7fc;
-  border-radius: 10px;
-  color: #516176;
-}
 .bulk-editor {
   margin: 20px 0;
   padding: 14px;
@@ -1293,11 +1200,8 @@ progress::-webkit-progress-value {
 .word-session-options .count-input {
   display: flex;
 }
-.word-session-options .selection-summary {
-  margin-top: 18px;
-}
 .text-intro {
-  padding-top: 24px;
+  padding: 24px 0;
 }
 @media (max-width: 600px) {
   .home-screen {
