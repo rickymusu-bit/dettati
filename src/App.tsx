@@ -13,6 +13,8 @@ import {
   createReview,
   createWizardState,
   wizardKey,
+  wizardLanguages,
+  wizardLanguage,
   wizardTopics,
   type WizardState,
   type ReviewDraft,
@@ -41,6 +43,8 @@ const languageNames =
     ? new Intl.DisplayNames(["it"], { type: "language" })
     : null;
 function languageName(code: string) {
+  if (code === "es") return "spagnolo (castigliano)";
+  if (code === "de") return "tedesco (Germania)";
   try {
     return languageNames?.of(code) ?? code;
   } catch {
@@ -96,7 +100,11 @@ export default function App({
   const [text, setText] = useState("");
   const [view, setView] = useState<"home" | "words" | "text">("home");
   const [wizard, setWizard] = useState(() =>
-    createWizardState(languageOf(preferences.lang) === "fr" ? "fr" : "en-GB"),
+    createWizardState(
+      wizardLanguages.find(
+        (item) => item.contentLanguage === languageOf(preferences.lang),
+      )?.id ?? "en-GB",
+    ),
   );
   const topics = useMemo(
     () => wizardTopics(wizard.language, wizard.themeIds),
@@ -116,9 +124,11 @@ export default function App({
       ? languageOf(wizard.language)
       : preferences.contentLanguage;
   const requiredLocale =
-    preferences.mode === "list" && wizard.language === "en-GB"
-      ? "en-GB"
-      : undefined;
+    preferences.mode === "list"
+      ? wizardLanguage(wizard.language).requiredLocale
+      : ({ es: "es-ES", de: "de-DE" } as Record<string, string>)[
+          materialLanguage
+        ];
   useEffect(() => {
     configHeading.current?.focus();
   }, [view]);
@@ -356,9 +366,9 @@ export default function App({
       ) : null}
       {!voice && engine.supported && (requiredLocale || voices.length > 0) && (
         <p className="notice" role="status">
-          {requiredLocale
+          {requiredLocale === "en-GB"
             ? "Serve una voce britannica (en-GB). Ricarica le voci o installane una sul dispositivo."
-            : `Nessuna voce per la lingua ${materialLanguage}. Ricarica le voci o installane una sul dispositivo.`}
+            : `Nessuna voce per ${requiredLocale ?? materialLanguage}. Ricarica le voci o installane una sul dispositivo.`}
         </p>
       )}
       <div className="voice-actions">
@@ -594,7 +604,11 @@ export default function App({
             draft={draft}
             onDraft={updateDraft}
             settings={settingsPanel}
-            britishAvailable={voices.some((item) => item.lang === "en-GB")}
+            voiceAvailable={voices.some(
+              (item) =>
+                languageOf(item.lang) === materialLanguage &&
+                (!requiredLocale || item.lang === requiredLocale),
+            )}
             onHome={goHome}
           />
         ) : (

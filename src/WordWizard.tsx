@@ -16,6 +16,8 @@ import {
   editReview,
   removeReviewEntry,
   wizardKey,
+  wizardLanguages,
+  wizardLanguage,
   wizardThemeName,
   wizardTopics,
   type ReviewDraft,
@@ -30,7 +32,7 @@ export default function WordWizard({
   draft,
   onDraft,
   settings,
-  britishAvailable,
+  voiceAvailable,
   onHome,
 }: {
   state: WizardState;
@@ -39,7 +41,7 @@ export default function WordWizard({
   draft: ReviewDraft;
   onDraft: (update: (draft: ReviewDraft) => ReviewDraft) => void;
   settings: ReactNode;
-  britishAvailable: boolean;
+  voiceAvailable: boolean;
   onHome: () => void;
 }) {
   const [addition, setAddition] = useState("");
@@ -111,7 +113,7 @@ export default function WordWizard({
             <span aria-hidden="true">
               {state.step > index + 1 ? "✓" : index + 1}
             </span>
-            {name}
+            <span className="wizard-step-name">{name}</span>
           </li>
         ))}
       </ol>
@@ -123,16 +125,7 @@ export default function WordWizard({
           <>
             <fieldset className="choice-grid languages-grid">
               <legend className="sr-only">Lingua delle parole</legend>
-              {[
-                {
-                  id: "en-GB",
-                  name: "Inglese britannico",
-                },
-                {
-                  id: "fr",
-                  name: "Francese",
-                },
-              ].map((language) => (
+              {wizardLanguages.map((language) => (
                 <label
                   className={`choice-card ${state.language === language.id ? "chosen" : ""}`}
                   key={language.id}
@@ -144,19 +137,18 @@ export default function WordWizard({
                     onChange={() =>
                       onChange((previous) => ({
                         ...previous,
-                        language: language.id as WizardState["language"],
+                        language: language.id,
                       }))
                     }
                   />
-                  <ChoiceArt kind={language.id as "en-GB" | "fr"} />
+                  <ChoiceArt kind={language.id} />
                   <strong>{language.name}</strong>
                 </label>
               ))}
             </fieldset>
-            {state.language === "en-GB" && !britishAvailable && (
+            {!voiceAvailable && (
               <p className="notice" role="status">
-                Voce britannica (en-GB) non disponibile. Puoi preparare la
-                lista.
+                Voce non disponibile. Puoi preparare la lista.
               </p>
             )}
           </>
@@ -277,11 +269,7 @@ export default function WordWizard({
                   id="review-text"
                   aria-describedby="review-hint"
                   value={draft.text}
-                  placeholder={
-                    state.language === "fr"
-                      ? "soleil\nmaison\naujourd’hui"
-                      : "sun\nhouse\ntoday"
-                  }
+                  placeholder={wizardLanguage(state.language).example}
                   onChange={(event) =>
                     onDraft((current) =>
                       editReview(current, topics, event.target.value),
