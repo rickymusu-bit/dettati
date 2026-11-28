@@ -4,6 +4,10 @@ Un sito educativo in italiano per dettare parole e testi in più lingue, in clas
 
 React, TypeScript e Vite. Nessun account, backend, database, analytics o chiave API. La lettura usa le voci disponibili sul dispositivo attraverso la Web Speech API.
 
+## Criterio per i testi dell’interfaccia
+
+Applicare sempre il principio di economia informativa: etichette brevi, nessuno slogan o riepilogo duplicato. Conservare istruzioni necessarie, unità, errori risolvibili e nomi accessibili; raccogliere privacy e limiti in «Informazioni», chiuso inizialmente.
+
 ## Sviluppo
 
 Requisiti: Node.js 24 LTS e npm. Il lockfile è incluso.
@@ -113,3 +117,5 @@ Verifica dell’aggiornamento raccolte del 28 novembre 2026: test di vocabolari,
 Verifica lingua e calendario del 28 novembre 2026: 81 test superati, inclusi cambio automatico di lingua della voce, preferenza per voci locali, preservazione delle varianti regionali nella stessa lingua, caricamento tardivo delle voci, blocco di anteprima/avvio senza una voce adatta, migrazione delle preferenze e gruppi completi del calendario nelle sei lingue. Nella build di produzione in Chromium sono stati verificati i 22 elementi del calendario intermedio in inglese e i 30 elementi avanzati in italiano: il campo della lingua vocale segue la raccolta, anche quando il browser non dispone di voci per riprodurla.
 
 Verifica della issue #5 del 28 novembre 2026: 92 test superati. Coperti home a due scelte, singola scheda attiva, tassonomia, conservazione delle modifiche tra sottoargomenti e composizioni, lista personale, blocco dell’elenco vuoto, impostazioni, voci britanniche mancanti/tardive, varianti francesi, estrazione casuale prima del limite, riavvio e privacy. Nella build di produzione in Chromium sono stati verificati accesso con Invio, scelta della lingua con i tasti freccia e focus visibile, percorso francese completo fino alle impostazioni, rimozione di lundi e aggiunta di École/New York senza perdita al cambio di sottoargomento, composizione Colori/Casa e preparazione britannica senza voci. Home e quattro passaggi non mostrano overflow orizzontale a circa 299 px CSS con zoom al 400%. Non si tratta di una certificazione di Chrome Android o Safari/iOS reali; audio e pronuncia restano da verificare con voci installate.
+
+Verifica economia informativa del 28 novembre 2026: 93 test e build Pages superati, incluso un test UI del conto alla rovescia unico durante pausa e ripresa. In Chromium verificati navigazione da tastiera, focus, modifica delle parole, avvio disabilitato senza voci e apertura di «Informazioni». Home, revisione parole, impostazioni e testo senza overflow orizzontale a 300 px CSS con zoom al 400%. Audio verificato solo con motore simulato.

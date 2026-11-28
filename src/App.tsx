@@ -344,7 +344,6 @@ export default function App({
     <section className="panel settings" aria-labelledby="settings-title">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">TROVA IL TUO RITMO</span>
           <h2 id="settings-title">Voce e lettura</h2>
         </div>
         <span className="line-icon">
@@ -358,9 +357,8 @@ export default function App({
         </p>
       ) : voices.length === 0 && !requiredLocale ? (
         <p className="notice" role="status">
-          Nessuna voce disponibile al momento. Le voci vengono caricate dal
-          dispositivo; puoi premere «Ricarica voci» o installare una voce nelle
-          impostazioni del sistema.
+          Nessuna voce disponibile. Ricarica le voci o installane una sul
+          dispositivo.
         </p>
       ) : null}
       <div className="two-columns">
@@ -392,10 +390,6 @@ export default function App({
           </select>
         </label>
       </div>
-      <p className="field-hint">
-        La lingua della voce segue sempre quella del materiale. Puoi scegliere
-        una variante e una voce disponibili per questa lingua.
-      </p>
       <label>
         Voce
         <select
@@ -411,17 +405,11 @@ export default function App({
           ))}
         </select>
       </label>
-      {preferences.voiceId && voices.length > 0 && !voice && (
-        <p className="notice" role="status">
-          La voce salvata non è disponibile. Scegli una voce per questa variante
-          oppure cambia lingua.
-        </p>
-      )}
       {!voice && engine.supported && (requiredLocale || voices.length > 0) && (
         <p className="notice" role="status">
           {requiredLocale
-            ? "Serve una voce britannica en-GB per ascoltare questa lista. Non viene usata una voce americana in alternativa."
-            : `Nessuna voce utilizzabile per la lingua del materiale (${materialLanguage}). Scegli una variante o installa una voce per questa lingua sul dispositivo.`}
+            ? "Serve una voce britannica (en-GB). Ricarica le voci o installane una sul dispositivo."
+            : `Nessuna voce per la lingua ${materialLanguage}. Scegli una variante o installa una voce sul dispositivo.`}
         </p>
       )}
       <div className="voice-actions">
@@ -471,10 +459,6 @@ export default function App({
           value={preferences.rate}
           onChange={(event) => change("rate", Number(event.target.value))}
         />
-        <div className="range-limits">
-          <span>Più lenta</span>
-          <span>Più veloce</span>
-        </div>
       </fieldset>
       <div className="timing-fields">
         <label>
@@ -571,11 +555,6 @@ export default function App({
               />
             </label>
           </fieldset>
-          <p className="selection-summary" role="status">
-            Il dettato userà <strong>{sessionSize}</strong>{" "}
-            {sessionSize === 1 ? "parola" : "parole"} su {segments.length}{" "}
-            disponibili.
-          </p>
         </div>
       )}
       {error && (
@@ -590,13 +569,9 @@ export default function App({
       >
         <Icon name="play" /> Avvia il dettato
       </button>
-      <p className="start-hint">
-        {!segments.length
-          ? "Aggiungi il materiale per iniziare."
-          : !voice
-            ? "Scegli una voce disponibile per iniziare."
-            : `${sessionSize} ${preferences.mode === "list" ? (sessionSize === 1 ? "parola" : "parole") : sessionSize === 1 ? "segmento" : "segmenti"} · ${preferences.repetitions} letture · tutto pronto`}
-      </p>
+      {!segments.length && (
+        <p className="start-hint">Aggiungi il materiale per iniziare.</p>
+      )}
     </section>
   );
 
@@ -620,10 +595,6 @@ export default function App({
           </span>{" "}
           dettati<span className="brand-dot">.</span>
         </a>
-        <span className="header-note">
-          Uno spazio per imparare, una parola alla volta
-        </span>
-        <span className="free-label">Libero, senza account</span>
       </header>
       <main id="main">
         {session ? (
@@ -639,20 +610,14 @@ export default function App({
           />
         ) : view === "home" ? (
           <section className="home-screen" aria-labelledby="home-title">
-            <div className="home-spark" aria-hidden="true">
-              ✦
-            </div>
-            <span className="eyebrow">ASCOLTA. SCRIVI. SCOPRI.</span>
-            <h1 id="home-title" tabIndex={-1} ref={configHeading}>
-              Piccole parole.
-              <br />
-              <span>Grandi scoperte.</span>
+            <h1
+              className="sr-only"
+              id="home-title"
+              tabIndex={-1}
+              ref={configHeading}
+            >
+              Dettato
             </h1>
-            <p>
-              Un dettato per imparare, insieme o da soli.
-              <br />
-              Da cosa cominciamo oggi?
-            </p>
             <div className="home-choices">
               <button
                 className="choice-card home-choice words-choice"
@@ -661,8 +626,6 @@ export default function App({
               >
                 <ChoiceArt kind="words" />
                 <strong>Lista di parole</strong>
-                <span>Scegli un tema o crea la tua lista.</span>
-                <span className="home-choice-action">Cominciamo</span>
               </button>
               <button
                 className="choice-card home-choice text-choice"
@@ -671,13 +634,8 @@ export default function App({
               >
                 <ChoiceArt kind="text" />
                 <strong>Testo</strong>
-                <span>Incolla un brano e scegli il tuo ritmo.</span>
-                <span className="home-choice-action">Prepara un testo</span>
               </button>
             </div>
-            <p className="home-footnote">
-              Carta, penna e un po’ di curiosità. Al resto pensiamo insieme.
-            </p>
           </section>
         ) : view === "words" ? (
           <WordWizard
@@ -696,8 +654,6 @@ export default function App({
               <button className="text-button" onClick={goHome}>
                 Torna alla home
               </button>
-              <h1>Un testo, al tuo ritmo.</h1>
-              <p>Incolla un brano e scegli come ascoltarlo.</p>
             </section>
             <div className="workspace">
               <section
@@ -705,9 +661,9 @@ export default function App({
                 aria-labelledby="material-title"
               >
                 <div className="panel-heading">
-                  <h2 id="material-title" ref={configHeading} tabIndex={-1}>
-                    Il tuo testo
-                  </h2>
+                  <h1 id="material-title" ref={configHeading} tabIndex={-1}>
+                    Testo
+                  </h1>
                   <span className="line-icon">
                     <Icon name="book" />
                   </span>
@@ -727,27 +683,18 @@ export default function App({
                     ))}
                   </select>
                 </label>
-                <p className="field-hint">
-                  Scegli la lingua del testo: la voce si aggiorna
-                  automaticamente.
-                </p>
                 <label className="input-label" htmlFor="material">
                   Il testo da dettare
                 </label>
-                <p id="material-hint" className="field-hint">
-                  Incolla un testo: lo divideremo in frasi o segmenti brevi.
-                </p>
                 <textarea
                   id="material"
                   value={text}
                   onChange={(event) => setText(event.target.value)}
-                  aria-describedby="material-hint"
-                  placeholder="Ogni giorno è una nuova occasione per imparare."
                   spellCheck={false}
                 />
                 <div className="material-meta">
                   <span aria-live="polite">
-                    <strong>{segments.length}</strong> segmenti riconosciuti
+                    <strong>{segments.length}</strong> segmenti
                   </span>
                   <button
                     className="text-button"
@@ -757,46 +704,29 @@ export default function App({
                     Svuota
                   </button>
                 </div>
-                <aside className="quiet-note">
-                  <span aria-hidden="true">✦</span>
-                  <div>
-                    <strong>Prepara carta e penna.</strong>
-                    <p>
-                      Durante il dettato il testo sarà nascosto. Potrai
-                      consultare la soluzione quando vorrai.
-                    </p>
-                  </div>
-                </aside>
               </section>
               {settingsPanel}
             </div>
           </>
         )}
         <footer>
-          <span>
-            <strong>Il testo non viene salvato.</strong> Conserviamo solo le
-            preferenze sul dispositivo.
-          </span>
           <details>
-            <summary>Voci, privacy e compatibilità</summary>
+            <summary>Informazioni</summary>
             <p>
-              Le voci dipendono dal browser e dal sistema. Privilegiamo le voci
-              locali; quelle indicate come «servizio remoto» possono inviare il
-              testo al fornitore della voce e richiedere Internet. Anche il
-              funzionamento offline dipende dal dispositivo. Non usiamo account,
-              analytics, chiavi API o un backend.
+              Il materiale resta in memoria e non viene salvato. Sul dispositivo
+              conserviamo solo le preferenze.
             </p>
             <p>
-              Pronuncia e velocità effettiva variano: prova l’anteprima, anche
-              con parole isolate. Non viene generato un file audio scaricabile.
-              Per le lingue senza anteprima dedicata vengono letti i numeri 1, 2
-              e 3.
+              Le voci «servizio remoto» possono inviare il testo al fornitore e
+              richiedere Internet. Voci, pronuncia, velocità e disponibilità
+              offline dipendono dal browser e dal dispositivo. Non è disponibile
+              un file audio.
             </p>
             <p>
-              Se metti in pausa durante la lettura, alla ripresa il segmento
-              ricomincia. Se cambi scheda, la sessione viene messa in pausa. La
-              segmentazione automatica può richiedere qualche aggiustamento per
-              abbreviazioni particolari.
+              Il testo viene diviso in segmenti; verifica le abbreviazioni.
+              Durante il dettato resta nascosto finché scegli «Mostra
+              soluzione». Una lettura interrotta dalla pausa ricomincia alla
+              ripresa. Cambiare scheda mette in pausa la sessione.
             </p>
           </details>
         </footer>
@@ -863,34 +793,34 @@ function SessionView({
     heading.current?.focus();
   }, [completed]);
   const status = {
-    idle: "Pronto per iniziare",
-    speaking: "Ascolta con attenzione",
-    waiting:
-      state.waitKind === "repeat"
-        ? "Tra poco, un’altra lettura"
-        : "Il tempo per scrivere",
-    paused: "Prenditi una pausa",
+    idle: "Pronto",
+    speaking: "Ascolta",
+    waiting: state.waitKind === "repeat" ? "Pausa tra le letture" : "Scrivi",
+    paused: "In pausa",
     completed: "Dettato concluso.",
     error: "La voce si è interrotta",
   }[state.phase];
   return (
     <section className="session panel" aria-labelledby="session-title">
-      <span className="eyebrow">
-        {completed
-          ? "UN PASSO IN PIÙ, UNA PAROLA ALLA VOLTA"
-          : "IL TUO MOMENTO DI CONCENTRAZIONE"}
-      </span>
       <h1 id="session-title" ref={heading} tabIndex={-1}>
-        {completed ? "Ben fatto, ora confronta." : "Ascolta. Scrivi. Respira."}
+        Dettato
       </h1>
       <p className="session-status" role="status">
         {status}
       </p>
-      <div className={`session-orb ${state.phase}`} aria-hidden="true">
+      <div
+        className={`session-orb ${state.phase}`}
+        role={state.phase === "waiting" ? "timer" : undefined}
+        aria-label={state.phase === "waiting" ? "Secondi rimanenti" : undefined}
+        aria-hidden={state.phase === "waiting" ? undefined : true}
+      >
         {completed ? (
           "✓"
         ) : state.phase === "waiting" ? (
-          state.remaining
+          <>
+            {state.remaining}
+            <span className="timer-unit">sec</span>
+          </>
         ) : state.phase === "paused" ? (
           "Ⅱ"
         ) : (
@@ -911,21 +841,6 @@ function SessionView({
             value={state.index}
             aria-label="Segmenti completati"
           />
-          {state.phase === "waiting" && (
-            <p
-              className="countdown"
-              role="timer"
-              aria-label="Secondi alla prossima lettura"
-            >
-              {state.remaining} {state.remaining === 1 ? "secondo" : "secondi"}{" "}
-              rimanenti
-            </p>
-          )}
-          {state.phase === "paused" && (
-            <p className="countdown">
-              Alla ripresa, una lettura interrotta ricomincia dall’inizio.
-            </p>
-          )}
           {state.error && (
             <p className="notice" role="alert">
               {state.error}
@@ -973,11 +888,6 @@ function SessionView({
       )}
       {completed && (
         <>
-          <p>
-            Prenditi un momento per rileggere quello che hai scritto.
-            <br />
-            La soluzione è qui, quando sei pronto.
-          </p>
           <div className="session-controls">
             <button className="secondary" onClick={onBack}>
               Torna alla configurazione
