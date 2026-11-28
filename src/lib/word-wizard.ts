@@ -68,11 +68,9 @@ export function wizardTopics(
       result.push({ id: `${theme}.${id}`, theme, name, words: items });
     if (theme === "calendar") {
       add("days", "Giorni della settimana", words.slice(0, 7));
-      add("time", "Parole di tempo", [
-        ...words.slice(7, 10),
-        ...words.slice(22),
-      ]);
-      add("months", "Mesi", words.slice(10, 22));
+      add("months", "Mesi dell’anno", words.slice(10, 22));
+      add("relative", "Ieri, oggi e domani", words.slice(7, 10));
+      add("time", "Momenti della giornata", words.slice(22));
       add("seasons", "Stagioni", seasons);
     } else if (theme === "weather") {
       add("sky", "Cielo e condizioni", words.slice(0, 10));

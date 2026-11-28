@@ -45,12 +45,12 @@ La tassonomia iniziale è volutamente piccola:
 
 | Raccolta               | Sottoargomenti                                                                                      |
 | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| Giorni e mesi          | Giorni della settimana; parole di tempo (ieri/oggi/domani e momenti della giornata); mesi; stagioni |
+| Giorni e mesi          | Giorni della settimana; mesi dell’anno; ieri, oggi e domani; momenti della giornata; stagioni |
 | Il tempo e le stagioni | Cielo e condizioni; stagioni; fenomeni atmosferici                                                  |
 | I colori               | Colori comuni; tonalità e sfumature                                                                 |
 | Gli oggetti della casa | Mobili e arredi; oggetti di tutti i giorni                                                          |
 
-**Giorni e mesi** comprende 34 parole per lingua con tutti i sottoargomenti selezionati. I livelli storici di vocabolario Base/Intermedio/Avanzato e i vocabolari delle altre lingue restano nei dati e nei test: non vengono confusi con i sottoargomenti e non introducono un ulteriore passaggio obbligatorio nel wizard. Il wizard usa il vocabolario completo delle raccolte, organizzato per argomento. L’inglese britannico è una scelta didattica del progetto, senza affermare uno standard normativo unico per l’Europa.
+**Giorni e mesi** permette di selezionare 7 giorni della settimana, 12 mesi dell’anno e 3 parole per ieri, oggi e domani: 22 parole in inglese britannico o francese. Momenti della giornata e stagioni sono gruppi separati; con tutti i sottoargomenti selezionati le parole sono 34. I livelli storici di vocabolario Base/Intermedio/Avanzato e i vocabolari delle altre lingue restano nei dati e nei test: non vengono confusi con i sottoargomenti e non introducono un ulteriore passaggio obbligatorio nel wizard. Il wizard usa il vocabolario completo delle raccolte, organizzato per argomento. L’inglese britannico è una scelta didattica del progetto, senza affermare uno standard normativo unico per l’Europa.
 
 ### Testo e svolgimento
 

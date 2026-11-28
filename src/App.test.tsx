@@ -133,13 +133,26 @@ describe("home and guided word preparation", () => {
     render(<App engine={new MockEngine()} />);
     openWords();
     fireEvent.click(button(/Giorni e mesi/));
-    expect(screen.getAllByRole("checkbox")).toHaveLength(4);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(5);
     for (const checkbox of screen.getAllByRole("checkbox"))
       expect((checkbox as HTMLInputElement).checked).toBe(true);
     expect(
       screen.getAllByRole("button", { name: /Rimuovi parola/ }),
     ).toHaveLength(34);
     expect(screen.queryByLabelText("Numero di parole")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Momenti della giornata" }),
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Stagioni" }));
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(22);
+    for (const word of ["yesterday", "today", "tomorrow"])
+      expect(
+        screen.getByRole("button", {
+          name: new RegExp(`Rimuovi parola.*: ${word}$`),
+        }),
+      ).toBeTruthy();
     fireEvent.click(button("Rimuovi parola 1: Monday"));
     add("MYWORD, MYWORD");
     fireEvent.click(
