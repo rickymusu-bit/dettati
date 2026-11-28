@@ -193,17 +193,6 @@ export default function App({
   ]
     .filter((lang, index, all) => all.indexOf(lang) === index)
     .sort();
-  const variants = [
-    ...new Set(
-      voices
-        .filter(
-          (item) =>
-            baseLanguage(item.lang) === materialLanguage &&
-            (!requiredLocale || item.lang === requiredLocale),
-        )
-        .map((item) => item.lang),
-    ),
-  ].sort();
   const availableVoices = voices.filter(
     (item) =>
       item.lang === voiceSelection.lang &&
@@ -271,20 +260,6 @@ export default function App({
     cancelPreview();
     setError("");
     setPreferences((current) => ({ ...current, [key]: value }));
-  }
-  function chooseVariant(lang: string) {
-    if (
-      baseLanguage(lang) !== materialLanguage ||
-      (requiredLocale && lang !== requiredLocale)
-    )
-      return;
-    cancelPreview();
-    setError("");
-    setPreferences((current) => ({
-      ...current,
-      lang,
-      voiceId: voices.find((item) => item.lang === lang)?.id ?? "",
-    }));
   }
   function preview() {
     if (!voice) return;
@@ -361,55 +336,34 @@ export default function App({
           dispositivo.
         </p>
       ) : null}
-      <div className="two-columns">
+      {availableVoices.length > 1 ? (
         <label>
-          Lingua
-          <select value={materialLanguage} disabled>
-            <option value={materialLanguage}>
-              {languageName(materialLanguage)}
-            </option>
-          </select>
-        </label>
-        <label>
-          Variante
+          Voce
           <select
-            value={voiceSelection.lang}
-            onChange={(event) => chooseVariant(event.target.value)}
-            disabled={!!requiredLocale || !variants.length}
+            value={voice?.id ?? ""}
+            onChange={(event) => {
+              const id = event.target.value;
+              if (availableVoices.some((item) => item.id === id))
+                change("voiceId", id);
+            }}
           >
-            {!variants.includes(voiceSelection.lang) && (
-              <option value={voiceSelection.lang}>
-                {voiceSelection.lang || "Nessuna variante"} — non disponibile
-              </option>
-            )}
-            {variants.map((lang) => (
-              <option key={lang} value={lang}>
-                {lang}
+            {availableVoices.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} · {item.local ? "locale" : "servizio remoto"}
               </option>
             ))}
           </select>
         </label>
-      </div>
-      <label>
-        Voce
-        <select
-          value={voice?.id ?? ""}
-          onChange={(event) => change("voiceId", event.target.value)}
-          disabled={!availableVoices.length}
-        >
-          {!voice && <option value="">Scegli una voce disponibile</option>}
-          {availableVoices.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name} · {item.local ? "locale" : "servizio remoto"}
-            </option>
-          ))}
-        </select>
-      </label>
+      ) : voice ? (
+        <p className="field-hint">
+          {voice.name} · {voice.local ? "locale" : "servizio remoto"}
+        </p>
+      ) : null}
       {!voice && engine.supported && (requiredLocale || voices.length > 0) && (
         <p className="notice" role="status">
           {requiredLocale
             ? "Serve una voce britannica (en-GB). Ricarica le voci o installane una sul dispositivo."
-            : `Nessuna voce per la lingua ${materialLanguage}. Scegli una variante o installa una voce sul dispositivo.`}
+            : `Nessuna voce per la lingua ${materialLanguage}. Ricarica le voci o installane una sul dispositivo.`}
         </p>
       )}
       <div className="voice-actions">

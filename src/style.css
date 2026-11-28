@@ -461,12 +461,6 @@ textarea::placeholder {
   margin: 4px 0 0;
   line-height: 1.6;
 }
-.two-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 17px;
-}
 .settings label {
   display: block;
 }

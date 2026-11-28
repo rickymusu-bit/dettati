@@ -23,9 +23,11 @@ export function selectContentVoice(
     return {
       lang: locale,
       voiceId:
-        previousLocale === locale && previousVoiceId
+        previousLocale === locale &&
+        exact.some((voice) => voice.id === previousVoiceId)
           ? previousVoiceId
-          : (exact[0]?.id ?? ""),
+          : (exact[0]?.id ??
+            (previousLocale === locale ? previousVoiceId : "")),
     };
   }
   const matching = voices
@@ -33,11 +35,13 @@ export function selectContentVoice(
     .sort((a, b) => Number(b.local) - Number(a.local));
   if (languageOf(previousLocale) === language) {
     const exact = matching.filter((voice) => voice.lang === previousLocale);
-    // Preserve explicit regional choices, including a voice that went missing.
+    // Keep the current variant; replace a missing voice only within that variant.
     if (previousVoiceId || exact.length || previousLocale !== language) {
       return {
         lang: previousLocale,
-        voiceId: previousVoiceId || exact[0]?.id || "",
+        voiceId: exact.some((voice) => voice.id === previousVoiceId)
+          ? previousVoiceId
+          : (exact[0]?.id ?? previousVoiceId),
       };
     }
   }

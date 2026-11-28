@@ -311,14 +311,8 @@ describe("voices and existing dictation settings", () => {
     render(<App engine={engine} />);
     customWords("Monday");
     settings();
-    expect((screen.getByLabelText("Variante") as HTMLSelectElement).value).toBe(
-      "en-GB",
-    );
-    expect(
-      within(screen.getByLabelText("Variante")).queryByRole("option", {
-        name: "en-US",
-      }),
-    ).toBeNull();
+    expect(screen.queryByLabelText("Variante")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Voce" })).toBeNull();
     expect((button("Avvia il dettato") as HTMLButtonElement).disabled).toBe(
       true,
     );
@@ -336,7 +330,40 @@ describe("voices and existing dictation settings", () => {
       voice: { id: "gb", lang: "en-GB" },
     });
   });
-  it("preserves French regional choices and uses the declared French vocabulary", () => {
+  it("offers only voices of the current variant and automatically uses a sole voice", () => {
+    const secondBritish: Voice = {
+      ...british,
+      id: "gb-2",
+      name: "British 2",
+      local: false,
+    };
+    const engine = new MockEngine();
+    engine.available.push(secondBritish);
+    render(<App engine={engine} />);
+    customWords("Monday");
+    settings();
+    expect(screen.queryByLabelText("Variante")).toBeNull();
+    const selector = screen.getByRole("combobox", { name: "Voce" });
+    expect(
+      within(selector)
+        .getAllByRole("option")
+        .map((option) => (option as HTMLOptionElement).value),
+    ).toEqual(["gb", "gb-2"]);
+    fireEvent.change(selector, { target: { value: "gb-2" } });
+    fireEvent.click(button("Ascolta la voce"));
+    expect(engine.requests.at(-1)!.voice).toMatchObject({
+      id: "gb-2",
+      lang: "en-GB",
+    });
+    act(() => engine.refresh([american, british]));
+    expect(screen.queryByRole("combobox", { name: "Voce" })).toBeNull();
+    fireEvent.click(button("Avvia il dettato"));
+    expect(engine.requests.at(-1)).toMatchObject({
+      text: "Monday",
+      voice: { id: "gb", lang: "en-GB" },
+    });
+  });
+  it("keeps a saved French variant without offering a different variant as a voice", () => {
     localStorage.setItem(
       preferencesKey,
       JSON.stringify({ ...defaults, lang: "fr-CA", voiceId: "ca" }),
@@ -346,23 +373,20 @@ describe("voices and existing dictation settings", () => {
     openWords("fr");
     fireEvent.click(button(/Giorni e mesi/));
     settings();
-    expect((screen.getByLabelText("Variante") as HTMLSelectElement).value).toBe(
-      "fr-CA",
-    );
-    expect(
-      within(screen.getByLabelText("Variante"))
-        .getAllByRole("option")
-        .map((option) => (option as HTMLOptionElement).value),
-    ).toEqual(["fr-CA", "fr-FR"]);
-    fireEvent.change(screen.getByLabelText("Variante"), {
-      target: { value: "fr-FR" },
-    });
+    expect(screen.queryByLabelText("Variante")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Voce" })).toBeNull();
     fireEvent.click(button("Ascolta la voce"));
-    expect(engine.requests.at(-1)!.voice.lang).toBe("fr-FR");
+    expect(engine.requests.at(-1)!.voice.lang).toBe("fr-CA");
+    act(() => engine.refresh([french]));
+    expect((button("Avvia il dettato") as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect(screen.queryByRole("combobox", { name: "Voce" })).toBeNull();
+    act(() => engine.refresh([french, canadian]));
     fireEvent.click(button("Avvia il dettato"));
     expect(engine.requests.at(-1)).toMatchObject({
       text: "lundi",
-      voice: { lang: "fr-FR" },
+      voice: { lang: "fr-CA" },
     });
   });
   it("keeps speed, repeats and pauses independent, and retains them when going back", () => {
@@ -598,6 +622,7 @@ describe("session integration and privacy", () => {
 describe("existing text path", () => {
   it("opens the existing text configuration, keeps other languages and allows American English", () => {
     const engine = new MockEngine();
+    engine.available = [italian, american];
     render(<App engine={engine} />);
     fireEvent.click(button("Testo"));
     expect(screen.queryByText(/Passaggio/)).toBeNull();
@@ -610,9 +635,8 @@ describe("existing text path", () => {
     fireEvent.change(screen.getByLabelText("Lingua del materiale"), {
       target: { value: "en" },
     });
-    fireEvent.change(screen.getByLabelText("Variante"), {
-      target: { value: "en-US" },
-    });
+    expect(screen.queryByLabelText("Variante")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Voce" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
       target: { value: "Dr. Smith is here. Hello!" },
     });
