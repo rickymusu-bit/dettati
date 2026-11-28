@@ -13,6 +13,7 @@ export const themes = [
   { id: "weather", name: "Il tempo e le stagioni" },
   { id: "colors", name: "I colori" },
   { id: "home", name: "Gli oggetti della casa" },
+  { id: "calendar", name: "Giorni, mesi e momenti della giornata" },
 ] as const;
 export type Theme = (typeof themes)[number]["id"];
 export type CollectionId = Theme | "custom";
@@ -38,13 +39,19 @@ export const vocabularyLevels = [
 ] as const;
 export type VocabularyLevel = (typeof vocabularyLevels)[number]["id"];
 
-// Each tier adds ten words. The levels are cumulative, not CEFR certifications
+// Levels are cumulative. Calendar keeps all twelve months together.
+// These are not CEFR certifications
 // or statistical frequency rankings. Spelling variants are intentional.
 const catalog: Record<
   CollectionLanguage,
   Record<Theme, readonly [string, string, string]>
 > = {
   it: {
+    calendar: [
+      "lunedì,martedì,mercoledì,giovedì,venerdì,sabato,domenica,ieri,oggi,domani",
+      "gennaio,febbraio,marzo,aprile,maggio,giugno,luglio,agosto,settembre,ottobre,novembre,dicembre",
+      "mattina,mezzogiorno,pomeriggio,sera,notte,alba,tramonto,mezzanotte",
+    ],
     weather: [
       "sole,luna,cielo,vento,neve,pioggia,caldo,freddo,nube,mare",
       "nuvola,temporale,grandine,nebbia,autunno,primavera,inverno,estate,fulmine,arcobaleno",
@@ -62,6 +69,11 @@ const catalog: Record<
     ],
   },
   en: {
+    calendar: [
+      "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday,yesterday,today,tomorrow",
+      "January,February,March,April,May,June,July,August,September,October,November,December",
+      "morning,noon,afternoon,evening,night,dawn,sunset,midnight",
+    ],
     weather: [
       "sun,moon,sky,wind,snow,rain,heat,cold,cloud,sea",
       "thunder,lightning,rainbow,weather,winter,summer,spring,autumn,drizzle,storm",
@@ -79,6 +91,11 @@ const catalog: Record<
     ],
   },
   fr: {
+    calendar: [
+      "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche,hier,aujourd'hui,demain",
+      "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre",
+      "matin,midi,après-midi,soir,nuit,aube,coucher du soleil,minuit",
+    ],
     weather: [
       "soleil,lune,ciel,vent,neige,pluie,chaud,froid,nuage,mer",
       "orage,tonnerre,éclair,brouillard,automne,printemps,hiver,été,grêle,tempête",
@@ -96,6 +113,11 @@ const catalog: Record<
     ],
   },
   de: {
+    calendar: [
+      "Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag,gestern,heute,morgen",
+      "Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember",
+      "Morgen,Mittag,Nachmittag,Abend,Nacht,Morgendämmerung,Sonnenuntergang,Mitternacht",
+    ],
     weather: [
       "Sonne,Mond,Himmel,Wind,Schnee,Regen,Hitze,Kälte,Wolke,Meer",
       "Gewitter,Donner,Blitz,Nebel,Herbst,Frühling,Winter,Sommer,Hagel,Regenbogen",
@@ -113,6 +135,11 @@ const catalog: Record<
     ],
   },
   es: {
+    calendar: [
+      "lunes,martes,miércoles,jueves,viernes,sábado,domingo,ayer,hoy,mañana",
+      "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre",
+      "por la mañana,mediodía,tarde,atardecer,noche,amanecer,puesta de sol,medianoche",
+    ],
     weather: [
       "sol,luna,cielo,viento,nieve,lluvia,calor,frío,nube,mar",
       "tormenta,trueno,relámpago,niebla,otoño,primavera,invierno,verano,granizo,arcoíris",
@@ -130,6 +157,11 @@ const catalog: Record<
     ],
   },
   pt: {
+    calendar: [
+      "segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado,domingo,ontem,hoje,amanhã",
+      "janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro",
+      "manhã,meio-dia,tarde,noite,madrugada,amanhecer,pôr do sol,meia-noite",
+    ],
     weather: [
       "sol,lua,céu,vento,neve,chuva,calor,frio,nuvem,mar",
       "tempestade,trovão,relâmpago,nevoeiro,outono,primavera,inverno,verão,granizo,arco-íris",
@@ -163,6 +195,20 @@ export function effectiveWordCount(total: number, requested: number): number {
   return requested === 0
     ? total
     : Math.min(total, Math.max(1, Math.floor(requested)));
+}
+
+export function collectionLevels(theme: CollectionId) {
+  if (theme !== "calendar") return vocabularyLevels;
+  const descriptions = [
+    "I sette giorni della settimana, ieri, oggi e domani.",
+    "Aggiungiamo tutti i dodici mesi dell’anno.",
+    "Aggiungiamo i momenti della giornata, dall’alba alla mezzanotte.",
+  ];
+  return vocabularyLevels.map((level, index) => ({
+    ...level,
+    count: [10, 22, 30][index],
+    description: descriptions[index],
+  }));
 }
 
 /** Order the full pool once, then take the requested number, without replacement. */

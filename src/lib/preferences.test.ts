@@ -85,4 +85,13 @@ describe("preferences", () => {
       wordCount: 7,
     });
   });
+  it("migrates the declared language for old custom material and persists it independently of voice locale", () => {
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ collectionId: "custom", lang: "en-US", voiceId: "us" }),
+    );
+    expect(loadPreferences().contentLanguage).toBe("en");
+    savePreferences({ ...defaults, contentLanguage: "fr", lang: "it-IT" });
+    expect(loadPreferences().contentLanguage).toBe("fr");
+  });
 });

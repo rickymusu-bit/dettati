@@ -144,7 +144,7 @@ describe("dictation UI", () => {
       target: { value: "privato" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Difficile" }));
-    fireEvent.change(screen.getByLabelText("Lingua"), {
+    fireEvent.change(screen.getByLabelText("Lingua del materiale"), {
       target: { value: "en" },
     });
     fireEvent.change(screen.getByLabelText("Variante"), {
@@ -173,7 +173,13 @@ describe("dictation UI", () => {
   it("does not silently replace a missing voice or regional variant", () => {
     localStorage.setItem(
       preferencesKey,
-      JSON.stringify({ ...defaults, lang: "en-AU", voiceId: "australian" }),
+      JSON.stringify({
+        ...defaults,
+        collectionId: "custom",
+        contentLanguage: "en",
+        lang: "en-AU",
+        voiceId: "australian",
+      }),
     );
     const engine = new MockEngine();
     render(<App engine={engine} />);
@@ -376,8 +382,9 @@ describe("dictation UI", () => {
       ).disabled,
     ).toBe(true);
   });
-  it("requires a voice matching a collection language without changing the variant silently", () => {
-    render(<App engine={new MockEngine()} />);
+  it("automatically follows the collection language and keeps variants within it", () => {
+    const engine = new MockEngine();
+    render(<App engine={engine} />);
     fireEvent.change(screen.getByLabelText("Raccolta di parole"), {
       target: { value: "colors" },
     });
@@ -388,18 +395,13 @@ describe("dictation UI", () => {
       screen.getByRole("button", { name: "Rimuovi parola 1: red" }),
     ).toBeTruthy();
     expect(
-      screen.getByText(/La lingua della voce non corrisponde/),
-    ).toBeTruthy();
+      (screen.getByLabelText("Lingua", { exact: true }) as HTMLSelectElement)
+        .value,
+    ).toBe("en");
     expect(
-      (
-        screen.getByRole("button", {
-          name: "Avvia il dettato",
-        }) as HTMLButtonElement
-      ).disabled,
+      (screen.getByLabelText("Lingua", { exact: true }) as HTMLSelectElement)
+        .disabled,
     ).toBe(true);
-    fireEvent.change(screen.getByLabelText("Lingua", { exact: true }), {
-      target: { value: "en" },
-    });
     expect((screen.getByLabelText("Variante") as HTMLSelectElement).value).toBe(
       "en-GB",
     );
@@ -410,5 +412,137 @@ describe("dictation UI", () => {
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(false);
+    fireEvent.change(screen.getByLabelText("Variante"), {
+      target: { value: "en-US" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Avvia il dettato" }));
+    // Both the selected words and the exact regional voice follow English.
+    expect(engine.requests.at(-1)).toMatchObject({
+      text: "red",
+      voice: { lang: "en-US", id: "us" },
+    });
+  });
+  it("blocks start and preview if only voices in another language are available, then loads a matching voice", () => {
+    const engine = new MockEngine();
+    engine.available = [british];
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ ...defaults, lang: "en-GB", voiceId: "gb" }),
+    );
+    render(<App engine={engine} />);
+    expect(
+      (screen.getByLabelText("Lingua", { exact: true }) as HTMLSelectElement)
+        .value,
+    ).toBe("it");
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Avvia il dettato",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Ascolta la voce",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    act(() => engine.refresh([british, italian]));
+    fireEvent.click(screen.getByRole("button", { name: "Avvia il dettato" }));
+    expect(engine.requests[0]).toMatchObject({
+      text: "sole",
+      voice: { lang: "it-IT" },
+    });
+  });
+  it("synchronizes a stored foreign voice to the collection before any preview", () => {
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ ...defaults, lang: "en-US", voiceId: "us" }),
+    );
+    const engine = new MockEngine();
+    render(<App engine={engine} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ascolta la voce" }));
+    expect(engine.requests[0].voice.lang).toBe("it-IT");
+    const stale = engine.requests[0];
+    fireEvent.change(screen.getByLabelText("Lingua della raccolta"), {
+      target: { value: "en" },
+    });
+    expect(
+      screen.queryByRole("button", { name: "Interrompi anteprima" }),
+    ).toBeNull();
+    act(() => stale.onError("errore superato"));
+    expect(screen.queryByText("errore superato")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ascolta la voce" }));
+    expect(engine.requests.at(-1)!.voice.lang).toBe("en-GB");
+  });
+  it("uses the declared material language for custom lists and pasted text", () => {
+    const engine = new MockEngine();
+    render(<App engine={engine} />);
+    fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
+      target: { value: "Monday,Tuesday" },
+    });
+    fireEvent.change(screen.getByLabelText("Lingua del materiale"), {
+      target: { value: "en" },
+    });
+    fireEvent.change(screen.getByLabelText("Variante"), {
+      target: { value: "en-US" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Avvia il dettato" }));
+    expect(engine.requests.at(-1)).toMatchObject({
+      text: "Monday",
+      voice: { lang: "en-US" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Torna alla configurazione" }),
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Testo" }));
+    fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
+      target: { value: "Today is Monday." },
+    });
+    expect(
+      (screen.getByLabelText("Lingua del materiale") as HTMLSelectElement)
+        .value,
+    ).toBe("en");
+    fireEvent.click(screen.getByRole("button", { name: "Avvia il dettato" }));
+    expect(engine.requests.at(-1)).toMatchObject({
+      text: "Today is Monday.",
+      voice: { lang: "en-US" },
+    });
+  });
+  it("offers complete weekdays, months and day periods in the calendar collection", () => {
+    const engine = new MockEngine();
+    render(<App engine={engine} />);
+    fireEvent.change(screen.getByLabelText("Raccolta di parole"), {
+      target: { value: "calendar" },
+    });
+    expect(
+      screen.getByRole("button", { name: "Rimuovi parola 1: lunedì" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Rimuovi parola.*domani/ }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: /Intermedio.*22/ }));
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(22);
+    expect(
+      screen.getByRole("button", { name: /Rimuovi parola.*dicembre/ }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: /Avanzato/ }));
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(30);
+    expect(
+      screen.getByRole("button", { name: /Rimuovi parola.*mezzanotte/ }),
+    ).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Lingua della raccolta"), {
+      target: { value: "en" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Avvia il dettato" }));
+    expect(engine.requests.at(-1)).toMatchObject({
+      text: "Monday",
+      voice: { lang: "en-GB" },
+    });
   });
 });
