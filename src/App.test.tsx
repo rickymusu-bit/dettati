@@ -469,6 +469,60 @@ describe("voices and existing dictation settings", () => {
 });
 
 describe("session integration and privacy", () => {
+  it("continues speech, pauses between words and completion while the page is hidden", () => {
+    vi.useFakeTimers();
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ ...defaults, repetitions: 1, writePause: 2 }),
+    );
+    const engine = new MockEngine();
+    render(<App engine={engine} />);
+    customWords("one,two");
+    settings();
+    fireEvent.click(button("Avvia il dettato"));
+    engine.cancel.mockClear();
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(engine.cancel).not.toHaveBeenCalled();
+    expect(engine.active).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe("Ascolta");
+    act(() => engine.end());
+    act(() => vi.advanceTimersByTime(1000));
+    fireEvent(document, new Event("visibilitychange"));
+    expect(screen.getByRole("timer").textContent).toBe("1sec");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(engine.requests.at(-1)!.text).toBe("two");
+    expect(engine.active).toBe(true);
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(engine.requests).toHaveLength(2);
+    act(() => engine.end());
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByRole("status").textContent).toBe("Dettato concluso.");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it("keeps manual pause on visibility changes and still stops speech when leaving the page", () => {
+    vi.useFakeTimers();
+    const engine = new MockEngine();
+    const app = render(<App engine={engine} />);
+    customWords("one,two");
+    settings();
+    fireEvent.click(button("Avvia il dettato"));
+    fireEvent.click(button("Pausa"));
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    fireEvent(document, new Event("visibilitychange"));
+    act(() => vi.advanceTimersByTime(10000));
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(screen.getByRole("status").textContent).toBe("In pausa");
+    expect(engine.requests).toHaveLength(1);
+    fireEvent.click(button("Riprendi"));
+    fireEvent(window, new Event("pagehide"));
+    expect(engine.active).toBe(false);
+    expect(screen.getByRole("status").textContent).toBe("In pausa");
+    app.unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
   it("shows one accessible countdown, preserves it during pause and removes it on completion", () => {
     vi.useFakeTimers();
     localStorage.setItem(

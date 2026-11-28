@@ -161,14 +161,9 @@ export default function App({
       session?.pause();
       engine.cancel();
     };
-    const hide = () => {
-      if (document.hidden) session?.pause();
-    };
     window.addEventListener("pagehide", leave);
-    document.addEventListener("visibilitychange", hide);
     return () => {
       window.removeEventListener("pagehide", leave);
-      document.removeEventListener("visibilitychange", hide);
     };
   }, [engine, session]);
 
@@ -680,7 +675,8 @@ export default function App({
               Il testo viene diviso in segmenti; verifica le abbreviazioni.
               Durante il dettato resta nascosto finché scegli «Mostra
               soluzione». Una lettura interrotta dalla pausa ricomincia alla
-              ripresa. Cambiare scheda mette in pausa la sessione.
+              ripresa. L’app continua il dettato in background; il sistema può
+              sospendere la sintesi vocale a schermo spento.
             </p>
           </details>
         </footer>
