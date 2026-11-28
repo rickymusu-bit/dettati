@@ -22,19 +22,18 @@ import {
 } from "./lib/word-wizard";
 import { languageOf, selectContentVoice } from "./lib/voice-selection";
 import { effectiveWordCount, selectDictationWords } from "./lib/collections";
-import {
-  BrowserSpeechEngine,
-  type SpeechEngine,
-  type Voice,
-} from "./lib/speech";
-import { DictationSession } from "./lib/session";
+import { type SpeechEngine, type Voice } from "./lib/speech";
+import { DictationSession, type PlaybackSession } from "./lib/session";
+import { LocalSpeechEngine, hasAudioRenderer } from "./lib/local-speech";
+import { AudioSession } from "./lib/audio-session";
+import { prepareAudio, type PreparedAudio } from "./lib/prepared-audio";
 import {
   loadPreferences,
   savePreferences,
   type Preferences,
 } from "./lib/preferences";
 
-const defaultEngine = new BrowserSpeechEngine();
+const defaultEngine = new LocalSpeechEngine();
 function baseLanguage(code: string) {
   return languageOf(code);
 }
@@ -103,7 +102,13 @@ export default function App({
   );
   const draft = wizard.drafts[wizardKey(wizard)] ?? createReview(topics);
   const [voices, setVoices] = useState<Voice[]>(() => engine.voices());
-  const [session, setSession] = useState<DictationSession | null>(null);
+  const [session, setSession] = useState<PlaybackSession | null>(null);
+  const [preparation, setPreparation] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const preparationController = useRef<AbortController | null>(null);
+  const preparedClip = useRef<PreparedAudio | null>(null);
   const [solution, setSolution] = useState<string[]>([]);
   const [revealed, setRevealed] = useState(false);
   const [previewing, setPreviewing] = useState(false);
@@ -111,10 +116,12 @@ export default function App({
   const previewToken = useRef(0);
   const configHeading = useRef<HTMLHeadingElement>(null);
   const materialLanguage = selectedLanguage.contentLanguage;
-  const requiredLocale = selectedLanguage.requiredLocale;
+  const requiredLocale =
+    selectedLanguage.requiredLocale ??
+    (hasAudioRenderer(engine) ? "fr-FR" : undefined);
   useEffect(() => {
     configHeading.current?.focus();
-  }, [view]);
+  }, [view, preparation !== null]);
 
   useEffect(() => {
     const refresh = () => setVoices(engine.voices());
@@ -123,6 +130,8 @@ export default function App({
     return () => {
       unsubscribe();
       ++previewToken.current;
+      preparationController.current?.abort();
+      preparationController.current = null;
       engine.cancel();
     };
   }, [engine]);
@@ -224,11 +233,13 @@ export default function App({
     setView("text");
   }
   function returnTo(destination: "home" | "mode") {
+    cancelPreparation();
     cancelPreview();
     session?.dispose();
     setSession(null);
     setRevealed(false);
     setError("");
+    preparedClip.current = null;
     setView(destination);
   }
   function goHome() {
@@ -288,10 +299,17 @@ export default function App({
       },
     });
   }
-  function begin(reuse = false) {
+  function cancelPreparation() {
+    preparationController.current?.abort();
+    preparationController.current = null;
+    setPreparation(null);
+  }
+  async function begin(reuse = false) {
     if (!voice || (!reuse && !canStart)) return;
+    cancelPreparation();
     cancelPreview();
     session?.dispose();
+    setSession(null);
     const ordered = reuse
       ? solution
       : preferences.mode === "list"
@@ -301,18 +319,58 @@ export default function App({
             preferences.random,
           )
         : [...segments];
-    const next = new DictationSession(engine, ordered, {
-      ...preferences,
-      voice,
-    });
+    const settings = { ...preferences, voice };
     setSolution(ordered);
     setRevealed(false);
     setError("");
-    setSession(next);
-    next.start(); // Explicit user gesture, including on mobile browsers.
+    if (hasAudioRenderer(engine)) {
+      if (reuse && preparedClip.current) {
+        const next = new AudioSession(preparedClip.current);
+        setSession(next);
+        next.start();
+        return;
+      }
+      preparedClip.current = null;
+      const controller = new AbortController();
+      preparationController.current = controller;
+      setPreparation({ done: 0, total: ordered.length });
+      try {
+        const clip = await prepareAudio(
+          engine.render,
+          ordered,
+          settings,
+          controller.signal,
+          (done) => {
+            if (preparationController.current === controller)
+              setPreparation({ done, total: ordered.length });
+          },
+        );
+        if (controller.signal.aborted) return;
+        preparedClip.current = clip;
+        // Explicit second gesture starts a fully prepared stream on mobile Safari too.
+        setSession(new AudioSession(clip));
+      } catch (cause) {
+        if (!controller.signal.aborted)
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Impossibile preparare l’audio. Riprova.",
+          );
+      } finally {
+        if (preparationController.current === controller) {
+          preparationController.current = null;
+          setPreparation(null);
+        }
+      }
+    } else {
+      const next = new DictationSession(engine, ordered, settings);
+      setSession(next);
+      next.start();
+    }
   }
   function back() {
     session?.dispose();
+    preparedClip.current = null;
     setSession(null);
     setRevealed(false);
     requestAnimationFrame(() => configHeading.current?.focus());
@@ -378,12 +436,14 @@ export default function App({
           <Icon name="sound" />
           {previewing ? "Interrompi anteprima" : "Ascolta la voce"}
         </button>
-        <button
-          className="text-button"
-          onClick={() => setVoices(engine.voices())}
-        >
-          Ricarica voci
-        </button>
+        {!hasAudioRenderer(engine) && (
+          <button
+            className="text-button"
+            onClick={() => setVoices(engine.voices())}
+          >
+            Ricarica voci
+          </button>
+        )}
       </div>
       <fieldset className="difficulty">
         <legend>Velocità di lettura</legend>
@@ -524,7 +584,8 @@ export default function App({
         disabled={!canStart}
         onClick={() => begin()}
       >
-        <Icon name="play" /> Avvia il dettato
+        <Icon name="play" />{" "}
+        {hasAudioRenderer(engine) ? "Prepara il dettato" : "Avvia il dettato"}
       </button>
       {!segments.length && (
         <p className="start-hint">Aggiungi il materiale per iniziare.</p>
@@ -554,7 +615,13 @@ export default function App({
         </a>
       </header>
       <main id="main">
-        {session ? (
+        {preparation ? (
+          <PreparationView
+            done={preparation.done}
+            total={preparation.total}
+            onCancel={cancelPreparation}
+          />
+        ) : session ? (
           <SessionView
             session={session}
             repetitions={preferences.repetitions}
@@ -678,26 +745,56 @@ export default function App({
           <details>
             <summary>Informazioni</summary>
             <p>
-              Il materiale resta in memoria e non viene salvato. Sul dispositivo
+              Il materiale e l’audio restano in memoria. Sul dispositivo
               conserviamo solo le preferenze.
             </p>
             <p>
-              Le voci «servizio remoto» possono inviare il testo al fornitore e
-              richiedere Internet. Voci, pronuncia, velocità e disponibilità
-              offline dipendono dal browser e dal dispositivo. Non è disponibile
-              un file audio.
+              Le voci locali vengono caricate dal sito al primo utilizzo. Il
+              testo non viene inviato a servizi di sintesi. Il dettato viene
+              preparato come un unico audio, comprese le pause, e può continuare
+              a schermo bloccato. Il risparmio energetico o la chiusura del
+              browser possono interromperlo.
             </p>
             <p>
-              Il testo viene diviso in segmenti; verifica le abbreviazioni.
-              Durante il dettato resta nascosto finché scegli «Mostra
-              soluzione». Una lettura interrotta dalla pausa ricomincia alla
-              ripresa. L’app continua il dettato in background; il sistema può
-              sospendere la sintesi vocale a schermo spento.
+              Il testo resta nascosto finché scegli «Mostra soluzione». La pausa
+              e la ripresa conservano il punto esatto dell’audio.
+              <a href={`${import.meta.env.BASE_URL}vendor/espeak/SOURCE.txt`}>
+                Voci e licenza
+              </a>
             </p>
           </details>
         </footer>
       </main>
     </>
+  );
+}
+
+function PreparationView({
+  done,
+  total,
+  onCancel,
+}: {
+  done: number;
+  total: number;
+  onCancel: () => void;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  return (
+    <section className="session panel" aria-labelledby="preparation-title">
+      <h1 id="preparation-title" ref={heading} tabIndex={-1}>
+        Preparazione audio
+      </h1>
+      <p role="status">
+        {done}/{total}
+      </p>
+      <progress max={total} value={done} aria-label="Audio preparato" />
+      <button className="secondary" onClick={onCancel}>
+        Annulla
+      </button>
+    </section>
   );
 }
 
@@ -743,7 +840,7 @@ function SessionView({
   onRestart,
   canRestart,
 }: {
-  session: DictationSession;
+  session: PlaybackSession;
   repetitions: number;
   revealed: boolean;
   solution: string[];
@@ -759,7 +856,7 @@ function SessionView({
     heading.current?.focus();
   }, [completed]);
   const status = {
-    idle: "Pronto",
+    idle: "Audio pronto",
     speaking: "Ascolta",
     waiting: state.waitKind === "repeat" ? "Pausa tra le letture" : "Scrivi",
     paused: "In pausa",
@@ -793,7 +890,12 @@ function SessionView({
           <Icon name="sound" />
         )}
       </div>
-      {!completed && (
+      {state.phase === "idle" && (
+        <button className="primary" onClick={() => session.start()}>
+          Avvia il dettato
+        </button>
+      )}
+      {!completed && state.phase !== "idle" && (
         <>
           <p className="progress-label">
             Segmento <strong>{state.index + 1}</strong> di{" "}

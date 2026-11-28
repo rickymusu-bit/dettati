@@ -19,6 +19,18 @@ export interface SessionSettings {
   writePause: number;
 }
 
+export interface PlaybackSession {
+  getSnapshot: () => SessionState;
+  subscribe: (listener: () => void) => () => void;
+  start(): void;
+  pause(): void;
+  resume(): void;
+  repeat(): void;
+  navigate(delta: -1 | 1): void;
+  finish(): void;
+  dispose(): void;
+}
+
 /** The only owner of speech and timing. Every cancellation invalidates callbacks. */
 export class DictationSession {
   private state: SessionState = {
