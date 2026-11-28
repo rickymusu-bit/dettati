@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import {
   collectionLanguages,
   themes,
-  vocabularyLevels,
+  collectionLevels,
   type CollectionId,
   type CollectionLanguage,
   type VocabularyLevel,
@@ -37,6 +37,7 @@ export default function WordListEditor({
   const words = parseWords(value);
   const custom = preferences.collectionId === "custom";
   const changed = !custom && value !== preset;
+  const levels = collectionLevels(preferences.collectionId);
 
   return (
     <div className="word-editor">
@@ -82,7 +83,7 @@ export default function WordListEditor({
             <fieldset className="vocabulary-level">
               <legend>Difficoltà delle parole</legend>
               <div className="difficulty-buttons">
-                {vocabularyLevels.map((level) => (
+                {levels.map((level) => (
                   <label
                     key={level.id}
                     className={
@@ -107,7 +108,7 @@ export default function WordListEditor({
               </div>
               <p className="field-hint">
                 {
-                  vocabularyLevels.find(
+                  levels.find(
                     (level) => level.id === preferences.vocabularyLevel,
                   )?.description
                 }{" "}

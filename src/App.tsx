@@ -7,8 +7,10 @@ import {
 } from "react";
 import { parseWords, segmentText } from "./lib/segments";
 import WordListEditor from "./WordListEditor";
+import { languageOf, selectContentVoice } from "./lib/voice-selection";
 import {
   collectionWords,
+  collectionLanguages,
   effectiveWordCount,
   selectDictationWords,
 } from "./lib/collections";
@@ -37,7 +39,7 @@ function languageName(code: string) {
   }
 }
 function baseLanguage(code: string) {
-  return code.split("-")[0];
+  return languageOf(code);
 }
 const previewText: Record<string, string> = {
   it: "Ciao! Ascolta e scrivi con calma. Sole, città, perché.",
@@ -92,6 +94,11 @@ export default function App({
   const [error, setError] = useState("");
   const previewToken = useRef(0);
   const configHeading = useRef<HTMLHeadingElement>(null);
+  const themedList =
+    preferences.mode === "list" && preferences.collectionId !== "custom";
+  const materialLanguage = themedList
+    ? preferences.collectionLanguage
+    : preferences.contentLanguage;
 
   useEffect(() => {
     const refresh = () => setVoices(engine.voices());
@@ -113,22 +120,18 @@ export default function App({
     [session],
   );
   useEffect(() => {
-    if (!voices.length) return;
     setPreferences((current) => {
-      const lang =
-        current.lang ||
-        voices.find((voice) => baseLanguage(voice.lang) === "it")?.lang ||
-        voices[0].lang;
-      // Never silently replace an unavailable stored voice or language variant.
-      const voiceId =
-        current.voiceId ||
-        voices.find((voice) => voice.lang === lang)?.id ||
-        "";
+      const { lang, voiceId } = selectContentVoice(
+        voices,
+        materialLanguage,
+        current.lang,
+        current.voiceId,
+      );
       return current.lang === lang && current.voiceId === voiceId
         ? current
         : { ...current, lang, voiceId };
     });
-  }, [voices]);
+  }, [voices, materialLanguage]);
   useEffect(() => {
     const leave = () => {
       session?.pause();
@@ -145,23 +148,36 @@ export default function App({
     };
   }, [engine, session]);
 
+  const voiceSelection = selectContentVoice(
+    voices,
+    materialLanguage,
+    preferences.lang,
+    preferences.voiceId,
+  );
   const voice = voices.find(
-    (item) => item.id === preferences.voiceId && item.lang === preferences.lang,
+    (item) =>
+      item.id === voiceSelection.voiceId &&
+      item.lang === voiceSelection.lang &&
+      baseLanguage(item.lang) === materialLanguage,
   );
   const languages = [
+    ...collectionLanguages,
+    preferences.contentLanguage,
     ...new Set(voices.map((item) => baseLanguage(item.lang))),
-  ].sort();
+  ]
+    .filter((lang, index, all) => all.indexOf(lang) === index)
+    .sort();
   const variants = [
     ...new Set(
       voices
-        .filter(
-          (item) => baseLanguage(item.lang) === baseLanguage(preferences.lang),
-        )
+        .filter((item) => baseLanguage(item.lang) === materialLanguage)
         .map((item) => item.lang),
     ),
   ].sort();
   const availableVoices = voices.filter(
-    (item) => item.lang === preferences.lang,
+    (item) =>
+      item.lang === voiceSelection.lang &&
+      baseLanguage(item.lang) === materialLanguage,
   );
   const collectionKey =
     preferences.collectionId === "custom"
@@ -187,20 +203,14 @@ export default function App({
     () =>
       preferences.mode === "list"
         ? parseWords(listText)
-        : segmentText(text, preferences.lang || "it"),
-    [text, listText, preferences.mode, preferences.lang],
+        : segmentText(text, voiceSelection.lang),
+    [text, listText, preferences.mode, voiceSelection.lang],
   );
   const sessionSize =
     preferences.mode === "list"
       ? effectiveWordCount(segments.length, preferences.wordCount)
       : segments.length;
-  const collectionMismatch =
-    preferences.mode === "list" &&
-    preferences.collectionId !== "custom" &&
-    !!voice &&
-    baseLanguage(voice.lang) !== preferences.collectionLanguage;
-  const canStart =
-    !!voice && sessionSize > 0 && engine.supported && !collectionMismatch;
+  const canStart = !!voice && sessionSize > 0 && engine.supported;
 
   function cancelPreview() {
     ++previewToken.current;
@@ -213,6 +223,7 @@ export default function App({
     setPreferences((current) => ({ ...current, [key]: value }));
   }
   function chooseVariant(lang: string) {
+    if (baseLanguage(lang) !== materialLanguage) return;
     cancelPreview();
     setError("");
     setPreferences((current) => ({
@@ -348,6 +359,29 @@ export default function App({
                     ))}
                   </div>
                 </fieldset>
+                {!themedList && (
+                  <>
+                    <label>
+                      Lingua del materiale
+                      <select
+                        value={preferences.contentLanguage}
+                        onChange={(event) =>
+                          change("contentLanguage", event.target.value)
+                        }
+                      >
+                        {languages.map((lang) => (
+                          <option key={lang} value={lang}>
+                            {languageName(lang)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="field-hint">
+                      Scegli la lingua delle parole o del testo: la voce si
+                      aggiorna automaticamente.
+                    </p>
+                  </>
+                )}
                 {preferences.mode === "list" ? (
                   <WordListEditor
                     preferences={preferences}
@@ -460,42 +494,22 @@ export default function App({
                 <div className="two-columns">
                   <label>
                     Lingua
-                    <select
-                      value={baseLanguage(preferences.lang)}
-                      onChange={(event) =>
-                        chooseVariant(
-                          voices.find(
-                            (item) =>
-                              baseLanguage(item.lang) === event.target.value,
-                          )!.lang,
-                        )
-                      }
-                      disabled={!voices.length}
-                    >
-                      {!languages.includes(baseLanguage(preferences.lang)) && (
-                        <option value={baseLanguage(preferences.lang)}>
-                          {preferences.lang
-                            ? `${languageName(baseLanguage(preferences.lang))} — non disponibile`
-                            : "Scegli una lingua"}
-                        </option>
-                      )}
-                      {languages.map((lang) => (
-                        <option key={lang} value={lang}>
-                          {languageName(lang)}
-                        </option>
-                      ))}
+                    <select value={materialLanguage} disabled>
+                      <option value={materialLanguage}>
+                        {languageName(materialLanguage)}
+                      </option>
                     </select>
                   </label>
                   <label>
                     Variante
                     <select
-                      value={preferences.lang}
+                      value={voiceSelection.lang}
                       onChange={(event) => chooseVariant(event.target.value)}
                       disabled={!variants.length}
                     >
-                      {!variants.includes(preferences.lang) && (
-                        <option value={preferences.lang}>
-                          {preferences.lang || "Nessuna variante"} — non
+                      {!variants.includes(voiceSelection.lang) && (
+                        <option value={voiceSelection.lang}>
+                          {voiceSelection.lang || "Nessuna variante"} — non
                           disponibile
                         </option>
                       )}
@@ -507,6 +521,11 @@ export default function App({
                     </select>
                   </label>
                 </div>
+                <p className="field-hint">
+                  La lingua della voce segue sempre quella del materiale. Puoi
+                  scegliere una variante e una voce disponibili per questa
+                  lingua.
+                </p>
                 <label>
                   Voce
                   <select
@@ -531,11 +550,11 @@ export default function App({
                     questa variante oppure cambia lingua.
                   </p>
                 )}
-                {collectionMismatch && (
+                {!voice && engine.supported && (
                   <p className="notice" role="status">
-                    La lingua della voce non corrisponde alla raccolta. Scegli
-                    una voce nella stessa lingua oppure cambia la lingua della
-                    raccolta.
+                    Nessuna voce utilizzabile per la lingua del materiale (
+                    {materialLanguage}). Scegli una variante o installa una voce
+                    per questa lingua sul dispositivo.
                   </p>
                 )}
                 <div className="voice-actions">
@@ -642,9 +661,7 @@ export default function App({
                     ? "Aggiungi il materiale per iniziare."
                     : !voice
                       ? "Scegli una voce disponibile per iniziare."
-                      : collectionMismatch
-                        ? "Scegli una voce nella lingua della raccolta."
-                        : `${sessionSize} ${preferences.mode === "list" ? (sessionSize === 1 ? "parola" : "parole") : sessionSize === 1 ? "segmento" : "segmenti"} · ${preferences.repetitions} letture · tutto pronto`}
+                      : `${sessionSize} ${preferences.mode === "list" ? (sessionSize === 1 ? "parola" : "parole") : sessionSize === 1 ? "segmento" : "segmenti"} · ${preferences.repetitions} letture · tutto pronto`}
                 </p>
               </section>
             </div>

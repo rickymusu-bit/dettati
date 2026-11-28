@@ -21,6 +21,7 @@ export interface Preferences {
   collectionLanguage: CollectionLanguage;
   vocabularyLevel: VocabularyLevel;
   wordCount: number;
+  contentLanguage: string;
 }
 export const defaults: Preferences = {
   mode: "list",
@@ -35,6 +36,7 @@ export const defaults: Preferences = {
   collectionLanguage: "it",
   vocabularyLevel: "easy",
   wordCount: 0,
+  contentLanguage: "it",
 };
 export const preferencesKey = "dettati.preferences.v1";
 
@@ -88,6 +90,14 @@ export function loadPreferences(): Preferences {
         ? stored.vocabularyLevel
         : defaults.vocabularyLevel,
       wordCount: bounded(stored.wordCount, 0, 100000, defaults.wordCount, true),
+      contentLanguage:
+        typeof stored.contentLanguage === "string" &&
+        /^[a-z]{2,3}$/u.test(stored.contentLanguage)
+          ? stored.contentLanguage
+          : typeof stored.lang === "string" &&
+              /^[a-z]{2,3}(?:-|$)/iu.test(stored.lang)
+            ? stored.lang.split("-")[0].toLowerCase()
+            : defaults.contentLanguage,
     };
   } catch {
     return { ...defaults };
