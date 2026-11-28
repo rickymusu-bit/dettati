@@ -1,0 +1,56 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  defaults,
+  loadPreferences,
+  preferencesKey,
+  savePreferences,
+} from "./preferences";
+
+afterEach(() => {
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
+describe("preferences", () => {
+  it("round-trips only settings", () => {
+    savePreferences({
+      ...defaults,
+      lang: "en-GB",
+      voiceId: "local-uk",
+      rate: 1.2,
+      random: true,
+    });
+    expect(loadPreferences()).toMatchObject({
+      lang: "en-GB",
+      voiceId: "local-uk",
+      rate: 1.2,
+      random: true,
+    });
+    expect(
+      Object.keys(JSON.parse(localStorage.getItem(preferencesKey)!)),
+    ).toEqual(Object.keys(defaults));
+  });
+  it("recovers from corrupt and out-of-range preferences", () => {
+    localStorage.setItem(preferencesKey, "{broken");
+    expect(loadPreferences()).toEqual(defaults);
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({
+        rate: 100,
+        repetitions: 2.5,
+        writePause: -2,
+        random: "true",
+      }),
+    );
+    expect(loadPreferences()).toEqual(defaults);
+  });
+  it("works when localStorage is blocked", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(loadPreferences()).toEqual(defaults);
+    expect(() => savePreferences(defaults)).not.toThrow();
+  });
+});
