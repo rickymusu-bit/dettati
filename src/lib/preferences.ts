@@ -1,4 +1,12 @@
 import type { Mode } from "./segments";
+import {
+  collectionLanguages,
+  themes,
+  vocabularyLevels,
+  type CollectionId,
+  type CollectionLanguage,
+  type VocabularyLevel,
+} from "./collections";
 
 export interface Preferences {
   mode: Mode;
@@ -9,6 +17,10 @@ export interface Preferences {
   repeatPause: number;
   writePause: number;
   random: boolean;
+  collectionId: CollectionId;
+  collectionLanguage: CollectionLanguage;
+  vocabularyLevel: VocabularyLevel;
+  wordCount: number;
 }
 export const defaults: Preferences = {
   mode: "list",
@@ -19,6 +31,10 @@ export const defaults: Preferences = {
   repeatPause: 2,
   writePause: 8,
   random: false,
+  collectionId: "weather",
+  collectionLanguage: "it",
+  vocabularyLevel: "easy",
+  wordCount: 0,
 };
 export const preferencesKey = "dettati.preferences.v1";
 
@@ -56,6 +72,22 @@ export function loadPreferences(): Preferences {
       repeatPause: bounded(stored.repeatPause, 0, 30, defaults.repeatPause),
       writePause: bounded(stored.writePause, 0, 120, defaults.writePause),
       random: stored.random === true,
+      collectionId:
+        stored.collectionId === "custom" ||
+        themes.some((theme) => theme.id === stored.collectionId)
+          ? stored.collectionId
+          : defaults.collectionId,
+      collectionLanguage: collectionLanguages.includes(
+        stored.collectionLanguage,
+      )
+        ? stored.collectionLanguage
+        : defaults.collectionLanguage,
+      vocabularyLevel: vocabularyLevels.some(
+        (level) => level.id === stored.vocabularyLevel,
+      )
+        ? stored.vocabularyLevel
+        : defaults.vocabularyLevel,
+      wordCount: bounded(stored.wordCount, 0, 100000, defaults.wordCount, true),
     };
   } catch {
     return { ...defaults };

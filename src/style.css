@@ -250,6 +250,173 @@ textarea::placeholder {
 .material-meta strong {
   color: var(--green);
 }
+.collection-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+  margin-bottom: 22px;
+}
+.collection-fields label {
+  display: block;
+  min-width: 0;
+}
+.collection-fields > label:first-child {
+  grid-column: 1 / -1;
+}
+.vocabulary-level {
+  grid-column: 1 / -1;
+}
+.vocabulary-level legend {
+  margin-bottom: 10px;
+}
+.vocabulary-level .difficulty-buttons label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  padding: 10px 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+.vocabulary-level .difficulty-buttons label.selected {
+  background: #edf5ef;
+  border-color: #83b3a0;
+  color: #145b48;
+}
+.vocabulary-level input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.vocabulary-level label:has(:focus-visible) {
+  outline: 3px solid #bd671a;
+  outline-offset: 3px;
+}
+.vocabulary-level label span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.word-textarea {
+  min-height: 150px;
+}
+.word-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.word-list-heading h3 {
+  font-size: 0.9375rem;
+  margin: 0;
+}
+.word-list-heading h3 span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.edited-note {
+  font-size: 0.8125rem;
+  color: var(--green);
+  margin: 0 0 8px;
+}
+.word-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 18px;
+}
+.word-chips li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  background: #eff5f1;
+  border: 1px solid #dce7df;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  max-width: 100%;
+}
+.word-chips li > span {
+  padding: 5px 0 5px 10px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.word-chips button {
+  background: transparent;
+  color: #315849;
+  border: 0;
+  font-size: 1.25rem;
+  min-height: 40px;
+  min-width: 36px;
+  border-radius: 6px;
+}
+.word-chips button:hover {
+  background: #d9e9df;
+}
+.add-words label {
+  display: block;
+}
+.add-words > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 7px;
+}
+.add-words input,
+.count-input input {
+  border: 1px solid #ccd9d2;
+  border-radius: 8px;
+  padding: 9px 10px;
+  min-width: 0;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.add-words input {
+  flex: 1;
+  width: 100%;
+}
+.add-words button {
+  padding: 9px 12px;
+}
+.word-count {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 18px;
+}
+.word-count legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.all-words {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  clear: both;
+}
+.count-input {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+}
+.count-input input {
+  width: 85px;
+}
+.selection-summary {
+  border-radius: 8px;
+  background: #edf5ef;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  margin: 0 0 20px;
+}
 .text-button {
   background: none;
   border: 0;
