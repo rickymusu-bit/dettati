@@ -10,8 +10,24 @@ export function selectContentVoice(
   contentLanguage: string,
   previousLocale: string,
   previousVoiceId: string,
+  requiredLocale?: string,
 ): { lang: string; voiceId: string } {
   const language = languageOf(contentLanguage);
+  if (requiredLocale) {
+    const locale = canonicalLanguage(requiredLocale);
+    const exact = voices
+      .filter(
+        (voice) => voice.lang === locale && languageOf(voice.lang) === language,
+      )
+      .sort((a, b) => Number(b.local) - Number(a.local));
+    return {
+      lang: locale,
+      voiceId:
+        previousLocale === locale && previousVoiceId
+          ? previousVoiceId
+          : (exact[0]?.id ?? ""),
+    };
+  }
   const matching = voices
     .filter((voice) => languageOf(voice.lang) === language)
     .sort((a, b) => Number(b.local) - Number(a.local));

@@ -4,12 +4,21 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type SetStateAction,
 } from "react";
 import { parseWords, segmentText } from "./lib/segments";
-import WordListEditor from "./WordListEditor";
+import WordWizard from "./WordWizard";
+import ChoiceArt from "./ChoiceArt";
+import {
+  createReview,
+  createWizardState,
+  wizardKey,
+  wizardTopics,
+  type WizardState,
+  type ReviewDraft,
+} from "./lib/word-wizard";
 import { languageOf, selectContentVoice } from "./lib/voice-selection";
 import {
-  collectionWords,
   collectionLanguages,
   effectiveWordCount,
   selectDictationWords,
@@ -85,7 +94,15 @@ export default function App({
 }) {
   const [preferences, setPreferences] = useState(loadPreferences);
   const [text, setText] = useState("");
-  const [wordDrafts, setWordDrafts] = useState<Record<string, string>>({});
+  const [view, setView] = useState<"home" | "words" | "text">("home");
+  const [wizard, setWizard] = useState(() =>
+    createWizardState(languageOf(preferences.lang) === "fr" ? "fr" : "en-GB"),
+  );
+  const topics = useMemo(
+    () => wizardTopics(wizard.language, wizard.themeIds),
+    [wizard.language, wizard.themeIds],
+  );
+  const draft = wizard.drafts[wizardKey(wizard)] ?? createReview(topics);
   const [voices, setVoices] = useState<Voice[]>(() => engine.voices());
   const [session, setSession] = useState<DictationSession | null>(null);
   const [solution, setSolution] = useState<string[]>([]);
@@ -94,11 +111,17 @@ export default function App({
   const [error, setError] = useState("");
   const previewToken = useRef(0);
   const configHeading = useRef<HTMLHeadingElement>(null);
-  const themedList =
-    preferences.mode === "list" && preferences.collectionId !== "custom";
-  const materialLanguage = themedList
-    ? preferences.collectionLanguage
-    : preferences.contentLanguage;
+  const materialLanguage =
+    preferences.mode === "list"
+      ? languageOf(wizard.language)
+      : preferences.contentLanguage;
+  const requiredLocale =
+    preferences.mode === "list" && wizard.language === "en-GB"
+      ? "en-GB"
+      : undefined;
+  useEffect(() => {
+    configHeading.current?.focus();
+  }, [view]);
 
   useEffect(() => {
     const refresh = () => setVoices(engine.voices());
@@ -126,12 +149,13 @@ export default function App({
         materialLanguage,
         current.lang,
         current.voiceId,
+        requiredLocale,
       );
       return current.lang === lang && current.voiceId === voiceId
         ? current
         : { ...current, lang, voiceId };
     });
-  }, [voices, materialLanguage]);
+  }, [voices, materialLanguage, requiredLocale]);
   useEffect(() => {
     const leave = () => {
       session?.pause();
@@ -153,12 +177,14 @@ export default function App({
     materialLanguage,
     preferences.lang,
     preferences.voiceId,
+    requiredLocale,
   );
   const voice = voices.find(
     (item) =>
       item.id === voiceSelection.voiceId &&
       item.lang === voiceSelection.lang &&
-      baseLanguage(item.lang) === materialLanguage,
+      baseLanguage(item.lang) === materialLanguage &&
+      (!requiredLocale || item.lang === requiredLocale),
   );
   const languages = [
     ...collectionLanguages,
@@ -170,47 +196,71 @@ export default function App({
   const variants = [
     ...new Set(
       voices
-        .filter((item) => baseLanguage(item.lang) === materialLanguage)
+        .filter(
+          (item) =>
+            baseLanguage(item.lang) === materialLanguage &&
+            (!requiredLocale || item.lang === requiredLocale),
+        )
         .map((item) => item.lang),
     ),
   ].sort();
   const availableVoices = voices.filter(
     (item) =>
       item.lang === voiceSelection.lang &&
-      baseLanguage(item.lang) === materialLanguage,
+      baseLanguage(item.lang) === materialLanguage &&
+      (!requiredLocale || item.lang === requiredLocale),
   );
-  const collectionKey =
-    preferences.collectionId === "custom"
-      ? "custom"
-      : `${preferences.collectionLanguage}:${preferences.collectionId}:${preferences.vocabularyLevel}`;
-  const preset =
-    preferences.collectionId === "custom"
-      ? ""
-      : collectionWords(
-          preferences.collectionLanguage,
-          preferences.collectionId,
-          preferences.vocabularyLevel,
-        ).join("\n");
-  const listText = wordDrafts[collectionKey] ?? preset;
-  function updateList(value: string) {
-    setWordDrafts((current) => ({ ...current, [collectionKey]: value }));
-  }
-  function updateCollection(patch: Partial<Preferences>) {
+  function changeWizard(update: SetStateAction<WizardState>) {
     cancelPreview();
-    setPreferences((current) => ({ ...current, ...patch }));
+    setError("");
+    setWizard(update);
+  }
+  function updateDraft(update: (draft: ReviewDraft) => ReviewDraft) {
+    setWizard((current) => {
+      const key = wizardKey(current);
+      const currentDraft =
+        current.drafts[key] ??
+        createReview(wizardTopics(current.language, current.themeIds));
+      return {
+        ...current,
+        drafts: { ...current.drafts, [key]: update(currentDraft) },
+      };
+    });
+  }
+  function enterWords() {
+    cancelPreview();
+    setPreferences((current) => ({ ...current, mode: "list" }));
+    setWizard((current) => ({ ...current, step: 1, combining: false }));
+    setView("words");
+  }
+  function enterText() {
+    cancelPreview();
+    setPreferences((current) => ({ ...current, mode: "text" }));
+    setView("text");
+  }
+  function goHome() {
+    cancelPreview();
+    session?.dispose();
+    setSession(null);
+    setRevealed(false);
+    setView("home");
   }
   const segments = useMemo(
     () =>
       preferences.mode === "list"
-        ? parseWords(listText)
+        ? parseWords(draft.text)
         : segmentText(text, voiceSelection.lang),
-    [text, listText, preferences.mode, voiceSelection.lang],
+    [text, draft.text, preferences.mode, voiceSelection.lang],
   );
   const sessionSize =
     preferences.mode === "list"
       ? effectiveWordCount(segments.length, preferences.wordCount)
       : segments.length;
-  const canStart = !!voice && sessionSize > 0 && engine.supported;
+  const canStart =
+    !!voice &&
+    sessionSize > 0 &&
+    engine.supported &&
+    (view === "text" || (view === "words" && wizard.step === 4));
 
   function cancelPreview() {
     ++previewToken.current;
@@ -223,7 +273,11 @@ export default function App({
     setPreferences((current) => ({ ...current, [key]: value }));
   }
   function chooseVariant(lang: string) {
-    if (baseLanguage(lang) !== materialLanguage) return;
+    if (
+      baseLanguage(lang) !== materialLanguage ||
+      (requiredLocale && lang !== requiredLocale)
+    )
+      return;
     cancelPreview();
     setError("");
     setPreferences((current) => ({
@@ -286,6 +340,266 @@ export default function App({
     requestAnimationFrame(() => configHeading.current?.focus());
   }
 
+  const settingsPanel = (
+    <section className="panel settings" aria-labelledby="settings-title">
+      <div className="panel-heading">
+        <div>
+          <span className="eyebrow">TROVA IL TUO RITMO</span>
+          <h2 id="settings-title">Voce e lettura</h2>
+        </div>
+        <span className="line-icon">
+          <Icon name="sound" />
+        </span>
+      </div>
+      {!engine.supported ? (
+        <p className="notice" role="alert">
+          Questo browser non supporta la sintesi vocale. Prova una versione
+          aggiornata di Chrome, Edge o Safari.
+        </p>
+      ) : voices.length === 0 && !requiredLocale ? (
+        <p className="notice" role="status">
+          Nessuna voce disponibile al momento. Le voci vengono caricate dal
+          dispositivo; puoi premere «Ricarica voci» o installare una voce nelle
+          impostazioni del sistema.
+        </p>
+      ) : null}
+      <div className="two-columns">
+        <label>
+          Lingua
+          <select value={materialLanguage} disabled>
+            <option value={materialLanguage}>
+              {languageName(materialLanguage)}
+            </option>
+          </select>
+        </label>
+        <label>
+          Variante
+          <select
+            value={voiceSelection.lang}
+            onChange={(event) => chooseVariant(event.target.value)}
+            disabled={!!requiredLocale || !variants.length}
+          >
+            {!variants.includes(voiceSelection.lang) && (
+              <option value={voiceSelection.lang}>
+                {voiceSelection.lang || "Nessuna variante"} — non disponibile
+              </option>
+            )}
+            {variants.map((lang) => (
+              <option key={lang} value={lang}>
+                {lang}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="field-hint">
+        La lingua della voce segue sempre quella del materiale. Puoi scegliere
+        una variante e una voce disponibili per questa lingua.
+      </p>
+      <label>
+        Voce
+        <select
+          value={voice?.id ?? ""}
+          onChange={(event) => change("voiceId", event.target.value)}
+          disabled={!availableVoices.length}
+        >
+          {!voice && <option value="">Scegli una voce disponibile</option>}
+          {availableVoices.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name} · {item.local ? "locale" : "servizio remoto"}
+            </option>
+          ))}
+        </select>
+      </label>
+      {preferences.voiceId && voices.length > 0 && !voice && (
+        <p className="notice" role="status">
+          La voce salvata non è disponibile. Scegli una voce per questa variante
+          oppure cambia lingua.
+        </p>
+      )}
+      {!voice && engine.supported && (requiredLocale || voices.length > 0) && (
+        <p className="notice" role="status">
+          {requiredLocale
+            ? "Serve una voce britannica en-GB per ascoltare questa lista. Non viene usata una voce americana in alternativa."
+            : `Nessuna voce utilizzabile per la lingua del materiale (${materialLanguage}). Scegli una variante o installa una voce per questa lingua sul dispositivo.`}
+        </p>
+      )}
+      <div className="voice-actions">
+        <button
+          className="secondary small"
+          onClick={preview}
+          disabled={!voice || !engine.supported}
+        >
+          <Icon name="sound" />
+          {previewing ? "Interrompi anteprima" : "Ascolta la voce"}
+        </button>
+        <button
+          className="text-button"
+          onClick={() => setVoices(engine.voices())}
+        >
+          Ricarica voci
+        </button>
+      </div>
+      <fieldset className="difficulty">
+        <legend>Velocità di lettura</legend>
+        <div className="difficulty-buttons">
+          {[
+            { name: "Facile", rate: 0.75 },
+            { name: "Intermedio", rate: 1 },
+            { name: "Difficile", rate: 1.2 },
+          ].map((item) => (
+            <button
+              key={item.name}
+              className={preferences.rate === item.rate ? "selected" : ""}
+              aria-pressed={preferences.rate === item.rate}
+              onClick={() => change("rate", item.rate)}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+        <label className="range-label" htmlFor="rate">
+          Regolazione fine{" "}
+          <output htmlFor="rate">{preferences.rate.toFixed(2)}×</output>
+        </label>
+        <input
+          id="rate"
+          type="range"
+          min="0.5"
+          max="1.5"
+          step="0.05"
+          value={preferences.rate}
+          onChange={(event) => change("rate", Number(event.target.value))}
+        />
+        <div className="range-limits">
+          <span>Più lenta</span>
+          <span>Più veloce</span>
+        </div>
+      </fieldset>
+      <div className="timing-fields">
+        <label>
+          {preferences.mode === "list"
+            ? "Letture per parola"
+            : "Letture per segmento"}
+          <select
+            value={preferences.repetitions}
+            onChange={(event) =>
+              change("repetitions", Number(event.target.value))
+            }
+          >
+            {[1, 2, 3].map((n) => (
+              <option key={n} value={n}>
+                {n} {n === 1 ? "lettura" : "letture"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <NumberField
+          label="Tra le letture"
+          value={preferences.repeatPause}
+          max={30}
+          onChange={(value) => change("repeatPause", value)}
+        />
+        <NumberField
+          label="Per scrivere"
+          value={preferences.writePause}
+          max={120}
+          onChange={(value) => change("writePause", value)}
+        />
+      </div>
+      {preferences.mode === "list" && (
+        <div className="word-session-options">
+          <fieldset className="order-field">
+            <legend>Ordine di lettura</legend>
+            <label>
+              <input
+                type="radio"
+                name="order"
+                checked={!preferences.random}
+                onChange={() => change("random", false)}
+              />{" "}
+              Come nella lista
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="order"
+                checked={preferences.random}
+                onChange={() => change("random", true)}
+              />{" "}
+              Casuale
+            </label>
+          </fieldset>
+          <fieldset className="word-count">
+            <legend>Quante parole dettare</legend>
+            <label className="all-words">
+              <input
+                type="checkbox"
+                checked={preferences.wordCount === 0}
+                onChange={(event) =>
+                  change(
+                    "wordCount",
+                    event.target.checked
+                      ? 0
+                      : Math.min(10, segments.length) || 1,
+                  )
+                }
+              />{" "}
+              Tutte le parole della lista
+            </label>
+            <label className="count-input" htmlFor="word-count">
+              Numero di parole
+              <input
+                id="word-count"
+                type="number"
+                min="1"
+                max={Math.max(1, segments.length)}
+                disabled={preferences.wordCount === 0 || !segments.length}
+                value={
+                  preferences.wordCount === 0
+                    ? segments.length
+                    : Math.min(preferences.wordCount, segments.length) || 1
+                }
+                onChange={(event) => {
+                  const count = event.target.valueAsNumber;
+                  if (Number.isFinite(count))
+                    change(
+                      "wordCount",
+                      Math.max(1, Math.min(segments.length, Math.floor(count))),
+                    );
+                }}
+              />
+            </label>
+          </fieldset>
+          <p className="selection-summary" role="status">
+            Il dettato userà <strong>{sessionSize}</strong>{" "}
+            {sessionSize === 1 ? "parola" : "parole"} su {segments.length}{" "}
+            disponibili.
+          </p>
+        </div>
+      )}
+      {error && (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      )}
+      <button
+        className="primary start-button"
+        disabled={!canStart}
+        onClick={() => begin()}
+      >
+        <Icon name="play" /> Avvia il dettato
+      </button>
+      <p className="start-hint">
+        {!segments.length
+          ? "Aggiungi il materiale per iniziare."
+          : !voice
+            ? "Scegli una voce disponibile per iniziare."
+            : `${sessionSize} ${preferences.mode === "list" ? (sessionSize === 1 ? "parola" : "parole") : sessionSize === 1 ? "segmento" : "segmenti"} · ${preferences.repetitions} letture · tutto pronto`}
+      </p>
+    </section>
+  );
+
   return (
     <>
       <a className="skip" href="#main">
@@ -298,7 +612,7 @@ export default function App({
           aria-label="Dettati, pagina iniziale"
           onClick={(event) => {
             event.preventDefault();
-            back();
+            goHome();
           }}
         >
           <span className="brand-icon">
@@ -312,16 +626,78 @@ export default function App({
         <span className="free-label">Libero, senza account</span>
       </header>
       <main id="main">
-        {!session ? (
+        {session ? (
+          <SessionView
+            session={session}
+            repetitions={preferences.repetitions}
+            revealed={revealed}
+            solution={solution}
+            onReveal={() => setRevealed((value) => !value)}
+            onBack={back}
+            onRestart={() => begin(true)}
+            canRestart={!!voice}
+          />
+        ) : view === "home" ? (
+          <section className="home-screen" aria-labelledby="home-title">
+            <div className="home-spark" aria-hidden="true">
+              ✦
+            </div>
+            <span className="eyebrow">ASCOLTA. SCRIVI. SCOPRI.</span>
+            <h1 id="home-title" tabIndex={-1} ref={configHeading}>
+              Piccole parole.
+              <br />
+              <span>Grandi scoperte.</span>
+            </h1>
+            <p>
+              Un dettato per imparare, insieme o da soli.
+              <br />
+              Da cosa cominciamo oggi?
+            </p>
+            <div className="home-choices">
+              <button
+                className="choice-card home-choice words-choice"
+                aria-label="Lista di parole"
+                onClick={enterWords}
+              >
+                <ChoiceArt kind="words" />
+                <strong>Lista di parole</strong>
+                <span>Scegli un tema o crea la tua lista.</span>
+                <span className="home-choice-action">Cominciamo</span>
+              </button>
+              <button
+                className="choice-card home-choice text-choice"
+                aria-label="Testo"
+                onClick={enterText}
+              >
+                <ChoiceArt kind="text" />
+                <strong>Testo</strong>
+                <span>Incolla un brano e scegli il tuo ritmo.</span>
+                <span className="home-choice-action">Prepara un testo</span>
+              </button>
+            </div>
+            <p className="home-footnote">
+              Carta, penna e un po’ di curiosità. Al resto pensiamo insieme.
+            </p>
+          </section>
+        ) : view === "words" ? (
+          <WordWizard
+            state={wizard}
+            onChange={changeWizard}
+            topics={topics}
+            draft={draft}
+            onDraft={updateDraft}
+            settings={settingsPanel}
+            britishAvailable={voices.some((item) => item.lang === "en-GB")}
+            onHome={goHome}
+          />
+        ) : (
           <>
-            <section className="intro">
-              <span className="eyebrow">ASCOLTA · SCRIVI · IMPARA</span>
-              <h1>Ogni parola, al tuo ritmo.</h1>
-              <p>
-                Un dettato per la tua classe o un momento per esercitarti.
-                <br className="desktop-break" /> Scegli una raccolta o le tue
-                parole, trova una voce e mettiti in ascolto.
-              </p>
+            <section className="intro text-intro">
+              <button className="text-button" onClick={goHome}>
+                Torna alla home
+              </button>
+              <h1>Un testo, al tuo ritmo.</h1>
+              <p>Incolla un brano e scegli come ascoltarlo.</p>
             </section>
             <div className="workspace">
               <section
@@ -329,132 +705,58 @@ export default function App({
                 aria-labelledby="material-title"
               >
                 <div className="panel-heading">
-                  <div>
-                    <span className="eyebrow">IL PUNTO DI PARTENZA</span>
-                    <h2 id="material-title" ref={configHeading} tabIndex={-1}>
-                      Il tuo dettato
-                    </h2>
-                  </div>
+                  <h2 id="material-title" ref={configHeading} tabIndex={-1}>
+                    Il tuo testo
+                  </h2>
                   <span className="line-icon">
                     <Icon name="book" />
                   </span>
                 </div>
-                <fieldset className="mode-field">
-                  <legend className="sr-only">Modalità del dettato</legend>
-                  <div className="mode-switch">
-                    {(["list", "text"] as const).map((mode) => (
-                      <label
-                        key={mode}
-                        className={preferences.mode === mode ? "selected" : ""}
-                      >
-                        <input
-                          type="radio"
-                          name="mode"
-                          value={mode}
-                          checked={preferences.mode === mode}
-                          onChange={() => change("mode", mode)}
-                        />
-                        {mode === "list" ? "Lista di parole" : "Testo"}
-                      </label>
+                <label>
+                  Lingua del materiale
+                  <select
+                    value={preferences.contentLanguage}
+                    onChange={(event) =>
+                      change("contentLanguage", event.target.value)
+                    }
+                  >
+                    {languages.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {languageName(lang)}
+                      </option>
                     ))}
-                  </div>
-                </fieldset>
-                {!themedList && (
-                  <>
-                    <label>
-                      Lingua del materiale
-                      <select
-                        value={preferences.contentLanguage}
-                        onChange={(event) =>
-                          change("contentLanguage", event.target.value)
-                        }
-                      >
-                        {languages.map((lang) => (
-                          <option key={lang} value={lang}>
-                            {languageName(lang)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <p className="field-hint">
-                      Scegli la lingua delle parole o del testo: la voce si
-                      aggiorna automaticamente.
-                    </p>
-                  </>
-                )}
-                {preferences.mode === "list" ? (
-                  <WordListEditor
-                    preferences={preferences}
-                    value={listText}
-                    preset={preset}
-                    onChange={updateList}
-                    onSettings={updateCollection}
-                  />
-                ) : (
-                  <>
-                    <label className="input-label" htmlFor="material">
-                      Il testo da dettare
-                    </label>
-                    <p id="material-hint" className="field-hint">
-                      Incolla un testo: lo divideremo in frasi o segmenti brevi.
-                    </p>
-                    <textarea
-                      id="material"
-                      value={text}
-                      onChange={(event) => setText(event.target.value)}
-                      aria-describedby="material-hint"
-                      placeholder="Ogni giorno è una nuova occasione per imparare. Cominciamo da qui."
-                      spellCheck={false}
-                    />
-                  </>
-                )}
+                  </select>
+                </label>
+                <p className="field-hint">
+                  Scegli la lingua del testo: la voce si aggiorna
+                  automaticamente.
+                </p>
+                <label className="input-label" htmlFor="material">
+                  Il testo da dettare
+                </label>
+                <p id="material-hint" className="field-hint">
+                  Incolla un testo: lo divideremo in frasi o segmenti brevi.
+                </p>
+                <textarea
+                  id="material"
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  aria-describedby="material-hint"
+                  placeholder="Ogni giorno è una nuova occasione per imparare."
+                  spellCheck={false}
+                />
                 <div className="material-meta">
                   <span aria-live="polite">
-                    <strong>{segments.length}</strong>{" "}
-                    {preferences.mode === "list"
-                      ? "parole riconosciute"
-                      : "segmenti riconosciuti"}
+                    <strong>{segments.length}</strong> segmenti riconosciuti
                   </span>
                   <button
                     className="text-button"
-                    disabled={preferences.mode === "list" ? !listText : !text}
-                    onClick={() =>
-                      preferences.mode === "list" ? updateList("") : setText("")
-                    }
+                    disabled={!text}
+                    onClick={() => setText("")}
                   >
                     Svuota
                   </button>
                 </div>
-                {preferences.mode === "list" && (
-                  <p className="selection-summary" role="status">
-                    Il dettato userà <strong>{sessionSize}</strong>{" "}
-                    {sessionSize === 1 ? "parola" : "parole"} su{" "}
-                    {segments.length} disponibili.
-                  </p>
-                )}
-                {preferences.mode === "list" && (
-                  <fieldset className="order-field">
-                    <legend>Ordine di lettura</legend>
-                    <label>
-                      <input
-                        type="radio"
-                        name="order"
-                        checked={!preferences.random}
-                        onChange={() => change("random", false)}
-                      />{" "}
-                      Come nel testo
-                    </label>
-                    <label>
-                      <input
-                        type="radio"
-                        name="order"
-                        checked={preferences.random}
-                        onChange={() => change("random", true)}
-                      />{" "}
-                      Casuale
-                    </label>
-                  </fieldset>
-                )}
                 <aside className="quiet-note">
                   <span aria-hidden="true">✦</span>
                   <div>
@@ -466,217 +768,9 @@ export default function App({
                   </div>
                 </aside>
               </section>
-              <section
-                className="panel settings"
-                aria-labelledby="settings-title"
-              >
-                <div className="panel-heading">
-                  <div>
-                    <span className="eyebrow">TROVA IL TUO RITMO</span>
-                    <h2 id="settings-title">Voce e lettura</h2>
-                  </div>
-                  <span className="line-icon">
-                    <Icon name="sound" />
-                  </span>
-                </div>
-                {!engine.supported ? (
-                  <p className="notice" role="alert">
-                    Questo browser non supporta la sintesi vocale. Prova una
-                    versione aggiornata di Chrome, Edge o Safari.
-                  </p>
-                ) : voices.length === 0 ? (
-                  <p className="notice" role="status">
-                    Nessuna voce disponibile al momento. Le voci vengono
-                    caricate dal dispositivo; puoi premere «Ricarica voci» o
-                    installare una voce nelle impostazioni del sistema.
-                  </p>
-                ) : null}
-                <div className="two-columns">
-                  <label>
-                    Lingua
-                    <select value={materialLanguage} disabled>
-                      <option value={materialLanguage}>
-                        {languageName(materialLanguage)}
-                      </option>
-                    </select>
-                  </label>
-                  <label>
-                    Variante
-                    <select
-                      value={voiceSelection.lang}
-                      onChange={(event) => chooseVariant(event.target.value)}
-                      disabled={!variants.length}
-                    >
-                      {!variants.includes(voiceSelection.lang) && (
-                        <option value={voiceSelection.lang}>
-                          {voiceSelection.lang || "Nessuna variante"} — non
-                          disponibile
-                        </option>
-                      )}
-                      {variants.map((lang) => (
-                        <option key={lang} value={lang}>
-                          {lang}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <p className="field-hint">
-                  La lingua della voce segue sempre quella del materiale. Puoi
-                  scegliere una variante e una voce disponibili per questa
-                  lingua.
-                </p>
-                <label>
-                  Voce
-                  <select
-                    value={voice?.id ?? ""}
-                    onChange={(event) => change("voiceId", event.target.value)}
-                    disabled={!availableVoices.length}
-                  >
-                    {!voice && (
-                      <option value="">Scegli una voce disponibile</option>
-                    )}
-                    {availableVoices.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} ·{" "}
-                        {item.local ? "locale" : "servizio remoto"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {preferences.voiceId && voices.length > 0 && !voice && (
-                  <p className="notice" role="status">
-                    La voce salvata non è disponibile. Scegli una voce per
-                    questa variante oppure cambia lingua.
-                  </p>
-                )}
-                {!voice && engine.supported && (
-                  <p className="notice" role="status">
-                    Nessuna voce utilizzabile per la lingua del materiale (
-                    {materialLanguage}). Scegli una variante o installa una voce
-                    per questa lingua sul dispositivo.
-                  </p>
-                )}
-                <div className="voice-actions">
-                  <button
-                    className="secondary small"
-                    onClick={preview}
-                    disabled={!voice || !engine.supported}
-                  >
-                    <Icon name="sound" />
-                    {previewing ? "Interrompi anteprima" : "Ascolta la voce"}
-                  </button>
-                  <button
-                    className="text-button"
-                    onClick={() => setVoices(engine.voices())}
-                  >
-                    Ricarica voci
-                  </button>
-                </div>
-                <fieldset className="difficulty">
-                  <legend>Velocità di lettura</legend>
-                  <div className="difficulty-buttons">
-                    {[
-                      { name: "Facile", rate: 0.75 },
-                      { name: "Intermedio", rate: 1 },
-                      { name: "Difficile", rate: 1.2 },
-                    ].map((item) => (
-                      <button
-                        key={item.name}
-                        className={
-                          preferences.rate === item.rate ? "selected" : ""
-                        }
-                        aria-pressed={preferences.rate === item.rate}
-                        onClick={() => change("rate", item.rate)}
-                      >
-                        {item.name}
-                      </button>
-                    ))}
-                  </div>
-                  <label className="range-label" htmlFor="rate">
-                    Regolazione fine{" "}
-                    <output htmlFor="rate">
-                      {preferences.rate.toFixed(2)}×
-                    </output>
-                  </label>
-                  <input
-                    id="rate"
-                    type="range"
-                    min="0.5"
-                    max="1.5"
-                    step="0.05"
-                    value={preferences.rate}
-                    onChange={(event) =>
-                      change("rate", Number(event.target.value))
-                    }
-                  />
-                  <div className="range-limits">
-                    <span>Più lenta</span>
-                    <span>Più veloce</span>
-                  </div>
-                </fieldset>
-                <div className="timing-fields">
-                  <label>
-                    Letture per segmento
-                    <select
-                      value={preferences.repetitions}
-                      onChange={(event) =>
-                        change("repetitions", Number(event.target.value))
-                      }
-                    >
-                      {[1, 2, 3].map((n) => (
-                        <option key={n} value={n}>
-                          {n} {n === 1 ? "lettura" : "letture"}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <NumberField
-                    label="Tra le letture"
-                    value={preferences.repeatPause}
-                    max={30}
-                    onChange={(value) => change("repeatPause", value)}
-                  />
-                  <NumberField
-                    label="Per scrivere"
-                    value={preferences.writePause}
-                    max={120}
-                    onChange={(value) => change("writePause", value)}
-                  />
-                </div>
-                {error && (
-                  <p className="notice" role="alert">
-                    {error}
-                  </p>
-                )}
-                <button
-                  className="primary start-button"
-                  disabled={!canStart}
-                  onClick={() => begin()}
-                >
-                  <Icon name="play" /> Avvia il dettato
-                </button>
-                <p className="start-hint">
-                  {!segments.length
-                    ? "Aggiungi il materiale per iniziare."
-                    : !voice
-                      ? "Scegli una voce disponibile per iniziare."
-                      : `${sessionSize} ${preferences.mode === "list" ? (sessionSize === 1 ? "parola" : "parole") : sessionSize === 1 ? "segmento" : "segmenti"} · ${preferences.repetitions} letture · tutto pronto`}
-                </p>
-              </section>
+              {settingsPanel}
             </div>
           </>
-        ) : (
-          <SessionView
-            session={session}
-            repetitions={preferences.repetitions}
-            revealed={revealed}
-            solution={solution}
-            onReveal={() => setRevealed((value) => !value)}
-            onBack={back}
-            onRestart={() => begin(true)}
-            canRestart={!!voice}
-          />
         )}
         <footer>
           <span>
