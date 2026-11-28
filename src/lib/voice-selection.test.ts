@@ -12,6 +12,24 @@ const gb: Voice = { id: "gb", name: "British", lang: "en-GB", local: true };
 const us: Voice = { id: "us", name: "American", lang: "en-US", local: false };
 
 describe("content-driven voice selection", () => {
+  it("enforces British English even when an American voice is local or saved", () => {
+    expect(selectContentVoice([us, gb], "en", "en-US", "us", "en-GB")).toEqual({
+      lang: "en-GB",
+      voiceId: "gb",
+    });
+    expect(selectContentVoice([us], "en", "en-US", "us", "en-GB")).toEqual({
+      lang: "en-GB",
+      voiceId: "",
+    });
+    expect(selectContentVoice([], "en", "en-GB", "", "en-GB")).toEqual({
+      lang: "en-GB",
+      voiceId: "",
+    });
+    expect(selectContentVoice([us, gb], "en", "en-GB", "", "en-GB")).toEqual({
+      lang: "en-GB",
+      voiceId: "gb",
+    });
+  });
   it("switches language with the words and prefers available local voices", () => {
     expect(selectContentVoice([us, gb, itLocal], "en", "it-IT", "it")).toEqual({
       lang: "en-GB",

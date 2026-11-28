@@ -1,0 +1,247 @@
+import { collectionWords, themes, type Theme } from "./collections";
+import { parseWords } from "./segments";
+
+export type WizardLanguage = "en-GB" | "fr";
+export interface WordTopic {
+  id: string;
+  theme: Theme;
+  name: string;
+  words: string[];
+}
+export interface WordEntry {
+  text: string;
+  origin: "topic" | "manual";
+}
+export interface ReviewDraft {
+  topicIds: string[];
+  knownTopicIds: string[];
+  entries: WordEntry[];
+  omitted: string[];
+  text: string;
+}
+export interface WizardState {
+  step: 1 | 2 | 3 | 4;
+  language: WizardLanguage;
+  kind: "theme" | "custom" | "combine";
+  themeIds: Theme[];
+  combining: boolean;
+  drafts: Record<string, ReviewDraft>;
+}
+export function createWizardState(
+  language: WizardLanguage = "en-GB",
+): WizardState {
+  return {
+    step: 1,
+    language,
+    kind: "theme",
+    themeIds: ["calendar"],
+    combining: false,
+    drafts: {},
+  };
+}
+export function wizardKey(
+  state: Pick<WizardState, "language" | "kind" | "themeIds">,
+): string {
+  if (state.kind === "combine") return `${state.language}:combine`;
+  return `${state.language}:${state.kind}:${[...state.themeIds].sort().join(",")}`;
+}
+export function wizardThemeName(theme: Theme): string {
+  return theme === "calendar"
+    ? "Giorni e mesi"
+    : themes.find((item) => item.id === theme)!.name;
+}
+
+/** A small initial taxonomy. Existing vocabulary levels remain available in data. */
+export function wizardTopics(
+  language: WizardLanguage,
+  selectedThemes: readonly Theme[],
+): WordTopic[] {
+  const lang = language === "en-GB" ? "en" : "fr";
+  const seasons =
+    lang === "en"
+      ? ["spring", "summer", "autumn", "winter"]
+      : ["printemps", "été", "automne", "hiver"];
+  const result: WordTopic[] = [];
+  for (const theme of selectedThemes) {
+    const words = collectionWords(lang, theme, "hard");
+    const add = (id: string, name: string, items: string[]) =>
+      result.push({ id: `${theme}.${id}`, theme, name, words: items });
+    if (theme === "calendar") {
+      add("days", "Giorni della settimana", words.slice(0, 7));
+      add("time", "Parole di tempo", [
+        ...words.slice(7, 10),
+        ...words.slice(22),
+      ]);
+      add("months", "Mesi", words.slice(10, 22));
+      add("seasons", "Stagioni", seasons);
+    } else if (theme === "weather") {
+      add("sky", "Cielo e condizioni", words.slice(0, 10));
+      add("seasons", "Stagioni", seasons);
+      add(
+        "phenomena",
+        "Fenomeni atmosferici",
+        words.slice(10).filter((word) => !seasons.includes(word)),
+      );
+    } else if (theme === "colors") {
+      add("colors", "Colori comuni", words.slice(0, 10));
+      add("shades", "Tonalità e sfumature", words.slice(10));
+    } else {
+      const furniture = new Set(
+        lang === "en"
+          ? [
+              "bed",
+              "table",
+              "chair",
+              "door",
+              "sofa",
+              "wardrobe",
+              "window",
+              "mirror",
+              "carpet",
+              "lamp",
+              "sideboard",
+              "bookshelf",
+              "lampshade",
+              "upholstery",
+              "footstool",
+              "mantelpiece",
+            ]
+          : [
+              "lit",
+              "table",
+              "chaise",
+              "porte",
+              "canapé",
+              "armoire",
+              "fenêtre",
+              "miroir",
+              "tapis",
+              "lampe",
+              "commode",
+              "buffet",
+              "étagère",
+              "abat-jour",
+            ],
+      );
+      add(
+        "furniture",
+        "Mobili e arredi",
+        words.filter((word) => furniture.has(word)),
+      );
+      add(
+        "objects",
+        "Oggetti di tutti i giorni",
+        words.filter((word) => !furniture.has(word)),
+      );
+    }
+  }
+  return result;
+}
+
+function topicWords(
+  topics: readonly WordTopic[],
+  topicIds: readonly string[],
+): string[] {
+  return [
+    ...new Set(
+      topics
+        .filter((topic) => topicIds.includes(topic.id))
+        .flatMap((topic) => topic.words),
+    ),
+  ];
+}
+export function createReview(topics: readonly WordTopic[]): ReviewDraft {
+  const topicIds = topics.map((topic) => topic.id);
+  const words = topicWords(topics, topicIds);
+  return {
+    topicIds,
+    knownTopicIds: topicIds,
+    entries: words.map((text) => ({ text, origin: "topic" })),
+    omitted: [],
+    text: words.join("\n"),
+  };
+}
+export function changeReviewTopics(
+  draft: ReviewDraft,
+  topics: readonly WordTopic[],
+  topicIds: string[],
+): ReviewDraft {
+  const pool = topicWords(topics, topicIds);
+  const entries = draft.entries.filter(
+    (entry) => entry.origin === "manual" || pool.includes(entry.text),
+  );
+  const existing = new Set(entries.map((entry) => entry.text));
+  for (const word of pool) {
+    if (!draft.omitted.includes(word) && !existing.has(word)) {
+      entries.push({ text: word, origin: "topic" });
+      existing.add(word);
+    }
+  }
+  return {
+    ...draft,
+    topicIds,
+    knownTopicIds: [
+      ...new Set([...draft.knownTopicIds, ...topics.map((topic) => topic.id)]),
+    ],
+    entries,
+    text: entries.map((entry) => entry.text).join("\n"),
+  };
+}
+export function editReview(
+  draft: ReviewDraft,
+  topics: readonly WordTopic[],
+  text: string,
+): ReviewDraft {
+  const pool = topicWords(topics, draft.topicIds);
+  const previous = new Map<string, WordEntry["origin"][]>();
+  for (const entry of draft.entries)
+    previous.set(entry.text, [
+      ...(previous.get(entry.text) ?? []),
+      entry.origin,
+    ]);
+  const claimed = new Set<string>();
+  const entries = parseWords(text).map((word) => {
+    const previousOrigin = previous.get(word)?.shift();
+    const origin =
+      previousOrigin ??
+      (pool.includes(word) && !claimed.has(word) ? "topic" : "manual");
+    if (origin === "topic") claimed.add(word);
+    return { text: word, origin };
+  });
+  const present = new Set(entries.map((entry) => entry.text));
+  const omitted = new Set(draft.omitted);
+  for (const word of pool) {
+    if (present.has(word)) omitted.delete(word);
+    else omitted.add(word);
+  }
+  return { ...draft, text, entries, omitted: [...omitted] };
+}
+export function removeReviewEntry(
+  draft: ReviewDraft,
+  index: number,
+): ReviewDraft {
+  const removed = draft.entries[index];
+  if (!removed) return draft;
+  const entries = draft.entries.filter((_, position) => position !== index);
+  const omitted =
+    removed.origin === "topic"
+      ? [...new Set([...draft.omitted, removed.text])]
+      : draft.omitted;
+  return {
+    ...draft,
+    entries,
+    omitted,
+    text: entries.map((entry) => entry.text).join("\n"),
+  };
+}
+export function addReviewWords(draft: ReviewDraft, text: string): ReviewDraft {
+  const entries = [
+    ...draft.entries,
+    ...parseWords(text).map((text) => ({ text, origin: "manual" as const })),
+  ];
+  return {
+    ...draft,
+    entries,
+    text: entries.map((entry) => entry.text).join("\n"),
+  };
+}
