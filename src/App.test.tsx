@@ -5,7 +5,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type { SpeechEngine, SpeechRequest, Voice } from "./lib/speech";
 import { defaults, preferencesKey } from "./lib/preferences";
@@ -67,6 +67,12 @@ afterEach(() => {
 });
 
 describe("dictation UI", () => {
+  beforeEach(() =>
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ ...defaults, collectionId: "custom" }),
+    ),
+  );
   it("requires content and a real voice, loads voices asynchronously", () => {
     const engine = new MockEngine();
     engine.available = [];
@@ -125,9 +131,10 @@ describe("dictation UI", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Torna alla configurazione" }),
     );
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe(
-      "SEGRETO,PERCHÉ",
-    );
+    expect(
+      (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toBe("SEGRETO,PERCHÉ");
     expect(localStorage.getItem(preferencesKey)).not.toContain("SEGRETO");
   });
   it("persists preferences but clears pasted material after a reload", () => {
@@ -148,7 +155,10 @@ describe("dictation UI", () => {
     );
     first.unmount();
     render(<App engine={engine} />);
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("");
+    expect(
+      (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toBe("");
     expect((screen.getByLabelText("Variante") as HTMLSelectElement).value).toBe(
       "en-US",
     );
@@ -178,7 +188,7 @@ describe("dictation UI", () => {
     const view = render(<App engine={engine} />);
     fireEvent.click(screen.getByRole("button", { name: "Ascolta la voce" }));
     const old = engine.requests[0];
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
       target: { value: "città" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Avvia il dettato" }));
@@ -205,7 +215,7 @@ describe("dictation UI", () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0);
     const engine = new MockEngine();
     render(<App engine={engine} />);
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
       target: { value: "uno,due,tre" },
     });
     fireEvent.click(screen.getByRole("radio", { name: "Casuale" }));
@@ -219,5 +229,186 @@ describe("dictation UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ripeti la sessione" }));
     expect(engine.requests.at(-1)!.text).toBe("due");
     expect(random.mock.calls.length).toBe(callsAfterStart);
+  });
+  it("starts with a built-in collection, adds harder words without changing speech rate", () => {
+    localStorage.clear();
+    render(<App engine={new MockEngine()} />);
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(10);
+    fireEvent.click(screen.getByRole("radio", { name: /Avanzato/ }));
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(30);
+    expect(
+      screen.getByRole("button", { name: /Rimuovi parola.*perturbazione/ }),
+    ).toBeTruthy();
+    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("0.75");
+  });
+  it("edits each collection and level independently, and restores only the current collection", () => {
+    render(<App engine={new MockEngine()} />);
+    fireEvent.change(screen.getByLabelText("Raccolta di parole"), {
+      target: { value: "colors" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Rimuovi parola 1: rosso" }),
+    );
+    fireEvent.change(screen.getByLabelText("Aggiungi parole"), {
+      target: { value: "blu notte,rosa antico" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(11);
+    fireEvent.click(screen.getByRole("radio", { name: /Intermedio.*20/ }));
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(20);
+    fireEvent.click(screen.getByRole("radio", { name: /Base.*10/ }));
+    expect(
+      screen.getByRole("button", { name: /Rimuovi parola.*blu notte/ }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Rimuovi parola 1: rosso" }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Ripristina raccolta" }),
+    );
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+    ).toHaveLength(10);
+    expect(
+      screen.queryByRole("button", { name: /Rimuovi parola.*blu notte/ }),
+    ).toBeNull();
+  });
+  it("keeps the custom list when switching themes and text mode, without saving its content", () => {
+    const engine = new MockEngine();
+    const view = render(<App engine={engine} />);
+    fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
+      target: { value: "MIOSEGRETO,città,città" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Rimuovi parola 2: città" }),
+    );
+    fireEvent.change(screen.getByLabelText("Raccolta di parole"), {
+      target: { value: "home" },
+    });
+    fireEvent.change(screen.getByLabelText("Raccolta di parole"), {
+      target: { value: "custom" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "Testo" }));
+    fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
+      target: { value: "Un testo separato." },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "Lista di parole" }));
+    expect(
+      (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toBe("MIOSEGRETO\ncittà");
+    expect(localStorage.getItem(preferencesKey)).not.toContain("MIOSEGRETO");
+    view.unmount();
+    render(<App engine={engine} />);
+    expect(
+      (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toBe("");
+  });
+  it("dictates only the chosen number and repeats the same selected subset", () => {
+    vi.useFakeTimers();
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({
+        ...defaults,
+        collectionId: "custom",
+        repetitions: 1,
+        writePause: 0,
+      }),
+    );
+    const engine = new MockEngine();
+    render(<App engine={engine} />);
+    fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
+      target: { value: "uno,due,tre,quattro" },
+    });
+    fireEvent.click(screen.getByLabelText("Tutte le parole della lista"));
+    fireEvent.change(screen.getByLabelText("Numero di parole"), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Avvia il dettato" }));
+    expect(screen.queryByLabelText("Parole della lista")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    act(() => {
+      engine.end();
+      vi.runOnlyPendingTimers();
+    });
+    act(() => {
+      engine.end();
+      vi.runOnlyPendingTimers();
+    });
+    expect(engine.requests.map((request) => request.text)).toEqual([
+      "uno",
+      "due",
+    ]);
+    expect(screen.getByText("Dettato concluso.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mostra soluzione" }));
+    expect(screen.queryByText("tre", { exact: true })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ripeti la sessione" }));
+    expect(engine.requests.at(-1)!.text).toBe("uno");
+    expect(engine.active).toBe(true);
+  });
+  it("reduces the effective count after removals and blocks an empty list", () => {
+    render(<App engine={new MockEngine()} />);
+    fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
+      target: { value: "uno,due,tre" },
+    });
+    fireEvent.click(screen.getByLabelText("Tutte le parole della lista"));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Rimuovi parola 3: tre" }),
+    );
+    expect(
+      (screen.getByLabelText("Numero di parole") as HTMLInputElement).value,
+    ).toBe("2");
+    fireEvent.click(screen.getByRole("button", { name: "Svuota" }));
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Avvia il dettato",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+  it("requires a voice matching a collection language without changing the variant silently", () => {
+    render(<App engine={new MockEngine()} />);
+    fireEvent.change(screen.getByLabelText("Raccolta di parole"), {
+      target: { value: "colors" },
+    });
+    fireEvent.change(screen.getByLabelText("Lingua della raccolta"), {
+      target: { value: "en" },
+    });
+    expect(
+      screen.getByRole("button", { name: "Rimuovi parola 1: red" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/La lingua della voce non corrisponde/),
+    ).toBeTruthy();
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Avvia il dettato",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    fireEvent.change(screen.getByLabelText("Lingua", { exact: true }), {
+      target: { value: "en" },
+    });
+    expect((screen.getByLabelText("Variante") as HTMLSelectElement).value).toBe(
+      "en-GB",
+    );
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Avvia il dettato",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false);
   });
 });

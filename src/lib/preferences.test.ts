@@ -53,4 +53,36 @@ describe("preferences", () => {
     expect(loadPreferences()).toEqual(defaults);
     expect(() => savePreferences(defaults)).not.toThrow();
   });
+  it("validates collection settings and word limits while migrating older preferences", () => {
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({
+        lang: "it-IT",
+        collectionId: "unknown",
+        collectionLanguage: "xx",
+        vocabularyLevel: "impossible",
+        wordCount: -1,
+      }),
+    );
+    expect(loadPreferences()).toMatchObject({
+      lang: "it-IT",
+      collectionId: "weather",
+      collectionLanguage: "it",
+      vocabularyLevel: "easy",
+      wordCount: 0,
+    });
+    savePreferences({
+      ...defaults,
+      collectionId: "home",
+      collectionLanguage: "fr",
+      vocabularyLevel: "hard",
+      wordCount: 7,
+    });
+    expect(loadPreferences()).toMatchObject({
+      collectionId: "home",
+      collectionLanguage: "fr",
+      vocabularyLevel: "hard",
+      wordCount: 7,
+    });
+  });
 });

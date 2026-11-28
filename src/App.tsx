@@ -5,7 +5,13 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { parseWords, segmentText, shuffle } from "./lib/segments";
+import { parseWords, segmentText } from "./lib/segments";
+import WordListEditor from "./WordListEditor";
+import {
+  collectionWords,
+  effectiveWordCount,
+  selectDictationWords,
+} from "./lib/collections";
 import {
   BrowserSpeechEngine,
   type SpeechEngine,
@@ -19,10 +25,13 @@ import {
 } from "./lib/preferences";
 
 const defaultEngine = new BrowserSpeechEngine();
-const languageNames = new Intl.DisplayNames(["it"], { type: "language" });
+const languageNames =
+  typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames(["it"], { type: "language" })
+    : null;
 function languageName(code: string) {
   try {
-    return languageNames.of(code) ?? code;
+    return languageNames?.of(code) ?? code;
   } catch {
     return code;
   }
@@ -74,6 +83,7 @@ export default function App({
 }) {
   const [preferences, setPreferences] = useState(loadPreferences);
   const [text, setText] = useState("");
+  const [wordDrafts, setWordDrafts] = useState<Record<string, string>>({});
   const [voices, setVoices] = useState<Voice[]>(() => engine.voices());
   const [session, setSession] = useState<DictationSession | null>(null);
   const [solution, setSolution] = useState<string[]>([]);
@@ -153,14 +163,44 @@ export default function App({
   const availableVoices = voices.filter(
     (item) => item.lang === preferences.lang,
   );
+  const collectionKey =
+    preferences.collectionId === "custom"
+      ? "custom"
+      : `${preferences.collectionLanguage}:${preferences.collectionId}:${preferences.vocabularyLevel}`;
+  const preset =
+    preferences.collectionId === "custom"
+      ? ""
+      : collectionWords(
+          preferences.collectionLanguage,
+          preferences.collectionId,
+          preferences.vocabularyLevel,
+        ).join("\n");
+  const listText = wordDrafts[collectionKey] ?? preset;
+  function updateList(value: string) {
+    setWordDrafts((current) => ({ ...current, [collectionKey]: value }));
+  }
+  function updateCollection(patch: Partial<Preferences>) {
+    cancelPreview();
+    setPreferences((current) => ({ ...current, ...patch }));
+  }
   const segments = useMemo(
     () =>
       preferences.mode === "list"
-        ? parseWords(text)
+        ? parseWords(listText)
         : segmentText(text, preferences.lang || "it"),
-    [text, preferences.mode, preferences.lang],
+    [text, listText, preferences.mode, preferences.lang],
   );
-  const canStart = !!voice && segments.length > 0 && engine.supported;
+  const sessionSize =
+    preferences.mode === "list"
+      ? effectiveWordCount(segments.length, preferences.wordCount)
+      : segments.length;
+  const collectionMismatch =
+    preferences.mode === "list" &&
+    preferences.collectionId !== "custom" &&
+    !!voice &&
+    baseLanguage(voice.lang) !== preferences.collectionLanguage;
+  const canStart =
+    !!voice && sessionSize > 0 && engine.supported && !collectionMismatch;
 
   function cancelPreview() {
     ++previewToken.current;
@@ -211,8 +251,12 @@ export default function App({
     session?.dispose();
     const ordered = reuse
       ? solution
-      : preferences.mode === "list" && preferences.random
-        ? shuffle(segments)
+      : preferences.mode === "list"
+        ? selectDictationWords(
+            segments,
+            preferences.wordCount,
+            preferences.random,
+          )
         : [...segments];
     const next = new DictationSession(engine, ordered, {
       ...preferences,
@@ -264,8 +308,8 @@ export default function App({
               <h1>Ogni parola, al tuo ritmo.</h1>
               <p>
                 Un dettato per la tua classe o un momento per esercitarti.
-                <br className="desktop-break" /> Aggiungi il materiale, scegli
-                una voce e mettiti in ascolto.
+                <br className="desktop-break" /> Scegli una raccolta o le tue
+                parole, trova una voce e mettiti in ascolto.
               </p>
             </section>
             <div className="workspace">
@@ -304,28 +348,32 @@ export default function App({
                     ))}
                   </div>
                 </fieldset>
-                <label className="input-label" htmlFor="material">
-                  {preferences.mode === "list"
-                    ? "Le parole da dettare"
-                    : "Il testo da dettare"}
-                </label>
-                <p id="material-hint" className="field-hint">
-                  {preferences.mode === "list"
-                    ? "Una parola per riga, oppure separale con una virgola."
-                    : "Incolla un testo: lo divideremo in frasi o segmenti brevi."}
-                </p>
-                <textarea
-                  id="material"
-                  value={text}
-                  onChange={(event) => setText(event.target.value)}
-                  aria-describedby="material-hint"
-                  placeholder={
-                    preferences.mode === "list"
-                      ? "sole\nluna\ncittà\nperché"
-                      : "Ogni giorno è una nuova occasione per imparare. Cominciamo da qui."
-                  }
-                  spellCheck={false}
-                />
+                {preferences.mode === "list" ? (
+                  <WordListEditor
+                    preferences={preferences}
+                    value={listText}
+                    preset={preset}
+                    onChange={updateList}
+                    onSettings={updateCollection}
+                  />
+                ) : (
+                  <>
+                    <label className="input-label" htmlFor="material">
+                      Il testo da dettare
+                    </label>
+                    <p id="material-hint" className="field-hint">
+                      Incolla un testo: lo divideremo in frasi o segmenti brevi.
+                    </p>
+                    <textarea
+                      id="material"
+                      value={text}
+                      onChange={(event) => setText(event.target.value)}
+                      aria-describedby="material-hint"
+                      placeholder="Ogni giorno è una nuova occasione per imparare. Cominciamo da qui."
+                      spellCheck={false}
+                    />
+                  </>
+                )}
                 <div className="material-meta">
                   <span aria-live="polite">
                     <strong>{segments.length}</strong>{" "}
@@ -335,12 +383,21 @@ export default function App({
                   </span>
                   <button
                     className="text-button"
-                    disabled={!text}
-                    onClick={() => setText("")}
+                    disabled={preferences.mode === "list" ? !listText : !text}
+                    onClick={() =>
+                      preferences.mode === "list" ? updateList("") : setText("")
+                    }
                   >
                     Svuota
                   </button>
                 </div>
+                {preferences.mode === "list" && (
+                  <p className="selection-summary" role="status">
+                    Il dettato userà <strong>{sessionSize}</strong>{" "}
+                    {sessionSize === 1 ? "parola" : "parole"} su{" "}
+                    {segments.length} disponibili.
+                  </p>
+                )}
                 {preferences.mode === "list" && (
                   <fieldset className="order-field">
                     <legend>Ordine di lettura</legend>
@@ -474,6 +531,13 @@ export default function App({
                     questa variante oppure cambia lingua.
                   </p>
                 )}
+                {collectionMismatch && (
+                  <p className="notice" role="status">
+                    La lingua della voce non corrisponde alla raccolta. Scegli
+                    una voce nella stessa lingua oppure cambia la lingua della
+                    raccolta.
+                  </p>
+                )}
                 <div className="voice-actions">
                   <button
                     className="secondary small"
@@ -578,7 +642,9 @@ export default function App({
                     ? "Aggiungi il materiale per iniziare."
                     : !voice
                       ? "Scegli una voce disponibile per iniziare."
-                      : `${segments.length} ${segments.length === 1 ? "segmento" : "segmenti"} · ${preferences.repetitions} letture · tutto pronto`}
+                      : collectionMismatch
+                        ? "Scegli una voce nella lingua della raccolta."
+                        : `${sessionSize} ${preferences.mode === "list" ? (sessionSize === 1 ? "parola" : "parole") : sessionSize === 1 ? "segmento" : "segmenti"} · ${preferences.repetitions} letture · tutto pronto`}
                 </p>
               </section>
             </div>
