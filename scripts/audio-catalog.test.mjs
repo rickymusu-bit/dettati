@@ -1,0 +1,116 @@
+// @vitest-environment node
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, expect, it, vi } from "vitest";
+import { generateCatalog, readManifest } from "./audio-catalog.mjs";
+import { encodeWav } from "../src/lib/prepared-audio";
+import { decodeWav } from "../src/lib/wav";
+import { decodeSynthesisResult } from "../src/lib/speech-result";
+
+const directories = [];
+afterEach(async () => {
+  for (const directory of directories.splice(0))
+    await rm(directory, { recursive: true, force: true });
+});
+async function setup(count = 2) {
+  const directory = await mkdtemp(join(tmpdir(), "dettati-audio-"));
+  directories.push(directory);
+  const entries = Array.from({ length: count }, (_, i) => ({
+    voice: { id: "voice", lang: "en-GB" },
+    text: `word ${i}`,
+    key: JSON.stringify(["voice", `word ${i}`]),
+  }));
+  const synthesize = vi.fn(async ({ segments }) => {
+    const bytes = await encodeWav(
+      [new Int16Array(segments.length * 8000).fill(1234)],
+      8000,
+    ).arrayBuffer();
+    return {
+      audio: Buffer.from(bytes).toString("base64"),
+      boundaries: segments.map((_, i) => ({ start: i, end: i + 1 })),
+    };
+  });
+  return {
+    directory,
+    entries,
+    synthesize,
+    encodeWav,
+    decodeWav,
+    decodeSynthesisResult,
+    delay: vi.fn(),
+  };
+}
+it("writes content-addressed WAVs and does not synthesize them again on a later run", async () => {
+  const options = await setup();
+  expect(await generateCatalog(options)).toEqual({
+    generated: 2,
+    reused: 0,
+    total: 2,
+  });
+  const index = await readManifest(options.directory);
+  for (const file of Object.values(index.clips)) {
+    const bytes = await readFile(join(options.directory, file));
+    expect(`${createHash("sha256").update(bytes).digest("hex")}.wav`).toBe(
+      file,
+    );
+    expect(
+      decodeWav(
+        bytes.buffer.slice(
+          bytes.byteOffset,
+          bytes.byteOffset + bytes.byteLength,
+        ),
+      ).samples.length,
+    ).toBe(8000);
+  }
+  options.synthesize.mockClear();
+  expect(await generateCatalog(options)).toEqual({
+    generated: 0,
+    reused: 2,
+    total: 2,
+  });
+  expect(options.synthesize).not.toHaveBeenCalled();
+});
+it("generates only added or corrupt recordings and retains valid entries", async () => {
+  const options = await setup();
+  await generateCatalog({ ...options, entries: options.entries.slice(0, 1) });
+  options.synthesize.mockClear();
+  expect(await generateCatalog(options)).toEqual({
+    generated: 1,
+    reused: 1,
+    total: 2,
+  });
+  expect(options.synthesize.mock.calls[0][0]).toEqual({
+    voice: "voice",
+    rate: 1,
+    segments: ["word 1"],
+  });
+  const index = await readManifest(options.directory);
+  await writeFile(
+    join(options.directory, index.clips[options.entries[0].key]),
+    "corrupt",
+  );
+  options.synthesize.mockClear();
+  // The fake source gives the same PCM to both words, so both share the damaged content hash.
+  expect((await generateCatalog(options)).generated).toBe(2);
+});
+it("saves completed batches and resumes after a failed request, with F0 pacing", async () => {
+  const options = await setup(101);
+  const original = options.synthesize.getMockImplementation();
+  options.synthesize
+    .mockImplementationOnce(original)
+    .mockRejectedValueOnce(new Error("quota"));
+  await expect(generateCatalog(options)).rejects.toThrow("quota");
+  expect(
+    Object.keys((await readManifest(options.directory)).clips),
+  ).toHaveLength(100);
+  expect(options.delay).toHaveBeenCalledOnce();
+  options.synthesize.mockReset().mockImplementation(original);
+  expect(await generateCatalog(options)).toEqual({
+    generated: 1,
+    reused: 100,
+    total: 101,
+  });
+  expect(options.synthesize.mock.calls[0][0].segments).toEqual(["word 100"]);
+});

@@ -2,7 +2,7 @@
 
 Un sito educativo in italiano per dettare parole e testi in più lingue, in classe o individualmente. Implementa l’MVP della [issue #1](https://github.com/rickymusu-bit/dettati/issues/1).
 
-React, TypeScript e Vite. Il frontend è statico. Con Azure Speech F0 configurato usa voci Neural e prepara un unico file WAV con pause e ripetizioni, riproducibile anche a schermo bloccato. La chiave resta su un backend separato. Senza configurazione Azure usa le voci del dispositivo, con i limiti del browser durante il blocco schermo. Non ci sono account utente, database o analytics.
+React, TypeScript e Vite. Il frontend è statico. Le voci Neural Azure dei contenuti predefiniti vengono generate una volta e pubblicate come file statici. Solo il materiale nuovo richiede Azure durante l’uso. Il browser prepara un unico WAV con pause e ripetizioni, riproducibile anche a schermo bloccato. La chiave resta su un backend separato. Gli audio predefiniti funzionano senza backend. Senza audio statici e senza backend usa le voci del dispositivo, con i limiti del browser durante il blocco schermo. Non ci sono account utente, database o analytics.
 
 Configurazione e pubblicazione del backend: [server/README.md](server/README.md).
 
@@ -57,7 +57,7 @@ La tassonomia iniziale è volutamente piccola:
 
 ### Testo e svolgimento
 
-**Testo** apre l’editor nella lingua scelta sulla home. Incolla il brano e scegli la voce, se ne esiste più di una per la stessa variante. I testi delle diverse lingue restano separati in memoria e si svuotano al ricaricamento. La segmentazione usa `Intl.Segmenter` con fallback, conserva contenuto e punteggiatura e divide le frasi lunghe agli spazi in segmenti di circa 180 caratteri. Gli spazi tra segmenti vengono normalizzati; la punteggiatura non viene annunciata con il suo nome.
+**Testo** apre l’editor nella lingua scelta sulla home. **Testo di esempio** carica un breve brano predefinito, modificabile. Incolla il brano e scegli la voce, se ne esiste più di una per la stessa variante. I testi delle diverse lingue restano separati in memoria e si svuotano al ricaricamento. La segmentazione usa `Intl.Segmenter` con fallback, conserva contenuto e punteggiatura e divide le frasi lunghe agli spazi in segmenti di circa 180 caratteri. Gli spazi tra segmenti vengono normalizzati; la punteggiatura non viene annunciata con il suo nome.
 
 Con Azure, **Prepara il dettato** genera un unico WAV con parole, ripetizioni e pause. Poi **Avvia il dettato** avvia la riproduzione con un gesto esplicito, necessario anche per Safari mobile. Durante la sessione l’intera configurazione viene rimossa dal DOM e dall’albero di accessibilità. La soluzione è inserita nella pagina solo dopo richiesta esplicita. La pausa conserva il punto esatto del file audio, anche nel mezzo di una parola. Ripetizione e precedente/successivo spostano il lettore ai punti del file che corrispondono ai segmenti. Il tempo per scrivere è previsto anche dopo l’ultimo segmento. Cambiare scheda o spegnere lo schermo non attiva una pausa dell’app. La pausa rimane esplicita; tornare alla home o abbandonare la pagina ferma la riproduzione. Parole e pause avanzano nel file audio anche se JavaScript viene sospeso; al ritorno nell’app l’interfaccia si riallinea al tempo del lettore.
 
@@ -75,7 +75,8 @@ L’interfaccia usa `Helvetica, Arial, sans-serif`, inclusi titoli, campi e cont
 - `src/lib/collections.ts`: vocabolari in sei lingue e selezione del sottoinsieme da dettare, con estrazione dopo il mescolamento.
 - `src/lib/voice-selection.ts`: selezione della voce guidata dalla lingua del materiale, preferenza per voci locali e conservazione delle varianti esplicite nella stessa lingua.
 - `src/lib/segments.ts`: parsing delle liste, segmentazione e Fisher–Yates su una copia del materiale.
-- `src/lib/azure-speech.ts`, `audio-speech.ts` e `wav.ts`: client HTTP, cache PCM in memoria e decodifica WAV. I segmenti distinti sono inviati a gruppi; le ripetizioni non richiedono nuove sintesi.
+- `src/lib/azure-speech.ts`, `audio-speech.ts` e `wav.ts`: client HTTP, cache PCM in memoria e decodifica WAV. I segmenti predefiniti vengono letti dai file statici; solo quelli nuovi sono inviati ad Azure a gruppi.
+- `src/lib/predefined-material.ts`, `static-audio.ts` e `scripts/generate-audio.mjs`: catalogo pubblico, manifest e generazione iniziale riutilizzabile. Il workflow manuale apre una PR con le registrazioni; non genera audio nei normali deploy.
 - `server/`: backend Node.js e SDK ufficiale Azure Speech, whitelist delle voci, SSML con bookmark, CORS e limite globale delle richieste.
 - `src/lib/prepared-audio.ts` e `src/lib/audio-session.ts`: WAV completo e mappa temporale; un solo elemento audio e comandi Media Session per la schermata di blocco.
 - `src/lib/session.ts`: adapter storico Web Speech e macchina a stati esplicita `idle → speaking → waiting → … → completed`, con `paused` ed `error`. È l’unico proprietario del timer di sessione. Ogni interruzione invalida i callback tramite un contatore di generazione. Le pause iniziano solo dopo `onEnd`, senza stimare la durata dell’audio.
@@ -84,13 +85,13 @@ L’interfaccia usa `Helvetica, Arial, sans-serif`, inclusi titoli, campi e cont
 
 ## Privacy e audio
 
-Con Azure il materiale viene inviato a Microsoft tramite il backend; non viene salvato dal codice del server. Nel browser parole, testi, campioni vocali e WAV restano solo in memoria; il ricaricamento li elimina. `localStorage` conserva esclusivamente le preferenze. La cache PCM è limitata a 8 MB. Il motore meccanico eSpeak è stato rimosso.
+Solo il materiale nuovo viene inviato a Microsoft tramite il backend; non viene salvato dal codice del server. Il materiale personale, i campioni PCM decodificati e il WAV del dettato restano in memoria; il ricaricamento li elimina. Le registrazioni pubbliche possono essere conservate nella cache HTTP del browser. `localStorage` conserva esclusivamente le preferenze. La cache PCM è limitata a 8 MB. Il motore meccanico eSpeak è stato rimosso.
 
-Il limite è 20 minuti per dettato. Le pause sono campioni audio: la riproduzione multimediale nativa e i comandi Media Session non dipendono dai timer della pagina. La preparazione è annullabile e un risultato tardivo non avvia audio. Il browser può comunque essere chiuso dal sistema; continuità e pronuncia devono essere verificate su Android e iOS reali con il backend attivo.
+Il limite è 20 minuti per dettato. Gli audio sono generati a velocità normale; il lettore nativo regola la velocità mantenendo l’altezza della voce. Le pause sono compensate per mantenere i secondi richiesti e sono campioni audio: la riproduzione multimediale nativa e i comandi Media Session non dipendono dai timer della pagina. La preparazione è annullabile e un risultato tardivo non avvia audio. Il browser può comunque essere chiuso dal sistema; continuità e pronuncia devono essere verificate su Android e iOS reali con gli audio Azure.
 
 ## Test
 
-`npm test` copre liste, segmentazione, voci e varianti, preferenze, UI, navigazione Back/Forward, annullamento, WAV, timeline, pausa/ripresa e Media Session con API simulate. I test Azure verificano raggruppamento e riuso dei segmenti, ripetizioni locali, limiti, input SSML, bookmark e cleanup dell'SDK. I test HTTP verificano CORS, dati UTF-8, assenza di dettagli privati negli errori, serializzazione e quota di richieste.
+`npm test` copre liste, segmentazione, voci e varianti, preferenze, UI, navigazione Back/Forward, annullamento, WAV, timeline, pausa/ripresa e Media Session con API simulate. I test Azure verificano riuso statico, chiamate solo per segmenti nuovi, nessun ripiego live per audio predefiniti mancanti, generazione riutilizzabile e ripresa dopo errori, velocità e pause indipendenti, limiti, input SSML, bookmark e cleanup dell’SDK. I test HTTP verificano CORS, dati UTF-8, assenza di dettagli privati negli errori, serializzazione e quota di richieste.
 
 I test non richiedono chiavi né consumano quota Azure. `npm run build` controlla TypeScript e i percorsi degli asset Pages. La verifica dal vivo di Azure e del blocco schermo richiede una risorsa F0 configurata e telefoni reali.
 
@@ -103,3 +104,5 @@ La GitHub Action `.github/workflows/pages.yml` esegue `npm ci`, test e build su 
 L’amministratore del repository deve attivare una volta **Settings → Pages → Build and deployment → Source: GitHub Actions** e consentire l’esecuzione delle Actions. Se l’ambiente `github-pages` ha regole di approvazione, il deploy attenderà l’approvazione prevista da quelle regole. Fare poi il merge della PR in `main`, oppure eseguire **Actions → Verify and deploy Pages → Run workflow** sul ramo `main`.
 
 Il percorso pubblico previsto è `https://rickymusu-bit.github.io/dettati/`. `vite.config.ts` imposta esplicitamente `base: '/dettati/'`; per un repository con altro nome o un dominio personalizzato adattare quel valore. Il frontend è statico. Per Azure configura la variabile pubblica Actions `TTS_BACKEND_URL` con l’URL HTTPS del backend seguito da `/synthesize`, poi esegui una nuova build. Le credenziali Azure devono restare sul backend: vedi [la guida](server/README.md).
+
+Gli audio predefiniti vanno generati una prima volta con **Actions → Generate predefined audio** e i segreti Azure F0. `npm run audio:plan` mostra il lavoro restante senza consumare quota; `npm run audio:generate` salva i file e riutilizza quelli esistenti. Il catalogo iniziale vuoto non contiene audio reali: vedi [la guida](server/README.md).

@@ -36,32 +36,34 @@ describe("Azure dictation audio", () => {
     vi.stubGlobal("fetch", fetcher);
     const speech = engine();
     const clip = await speech.prepare(
-      ["Monday", "Tuesday", "Monday"],
+      ["newwordone", "newwordtwo", "newwordone"],
       settings,
       signal(),
       vi.fn(),
     );
-    expect(clip.duration).toBe(21);
+    expect(clip.duration).toBe(18);
+    expect(clip.playbackRate).toBe(0.75);
+    expect(clip.duration / clip.playbackRate!).toBe(24);
     expect(clip.cues.filter((cue) => cue.phase === "speaking")).toHaveLength(9);
     expect(decodeWav(await clip.blob.arrayBuffer()).samples.length).toBe(
-      21 * 8000,
+      18 * 8000,
     );
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({
       voice: voice.id,
-      rate: 0.75,
-      segments: ["Monday", "Tuesday"],
+      rate: 1,
+      segments: ["newwordone", "newwordtwo"],
     });
     expect(fetcher.mock.calls[0][1]).toMatchObject({
       credentials: "omit",
       cache: "no-store",
     });
-    await speech.render("Monday", voice, 0.75, signal());
+    await speech.render("newwordone", voice, 1.5, signal());
     expect(fetcher).toHaveBeenCalledTimes(1);
     const canceled = new AbortController();
     canceled.abort();
     await expect(
-      speech.render("Monday", voice, 0.75, canceled.signal),
+      speech.render("newwordone", voice, 0.75, canceled.signal),
     ).rejects.toMatchObject({ name: "AbortError" });
   });
   it("batches long lists to respect the per-request segment limit", async () => {
@@ -90,14 +92,14 @@ describe("Azure dictation audio", () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
     await expect(
-      engine().render("Monday", { ...voice, lang: "en-US" }, 1, signal()),
+      engine().render("newwordone", { ...voice, lang: "en-US" }, 1, signal()),
     ).rejects.toThrow("Voce");
     await expect(
       engine().render("x".repeat(2001), voice, 1, signal()),
     ).rejects.toThrow("lunga");
     await expect(
       engine().prepare(
-        Array(11).fill("Monday"),
+        Array(11).fill("newwordone"),
         { ...settings, writePause: 120 },
         signal(),
         vi.fn(),
@@ -110,15 +112,15 @@ describe("Azure dictation audio", () => {
       .fn()
       .mockResolvedValueOnce(new Response("", { status: 429 }));
     vi.stubGlobal("fetch", fetcher);
-    await expect(engine().render("Monday", voice, 1, signal())).rejects.toThrow(
-      "un minuto",
-    );
+    await expect(
+      engine().render("newwordone", voice, 1, signal()),
+    ).rejects.toThrow("un minuto");
     const invalid = await response(1);
     invalid.boundaries[0].end = 100;
     fetcher.mockResolvedValueOnce(new Response(JSON.stringify(invalid)));
-    await expect(engine().render("Monday", voice, 1, signal())).rejects.toThrow(
-      "Tempi",
-    );
+    await expect(
+      engine().render("newwordone", voice, 1, signal()),
+    ).rejects.toThrow("Tempi");
   });
   it("only offers voices from the agreed regional variants", () => {
     const voices = engine().voices();

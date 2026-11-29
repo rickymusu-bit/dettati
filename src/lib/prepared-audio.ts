@@ -14,6 +14,7 @@ export interface PreparedAudio {
   cues: AudioCue[];
   duration: number;
   total: number;
+  playbackRate?: number;
 }
 const maximumSeconds = 20 * 60;
 
@@ -51,7 +52,14 @@ export async function prepareAudio(
   settings: SessionSettings,
   signal: AbortSignal,
   onProgress: (done: number) => void,
+  playbackRate = 1,
 ): Promise<PreparedAudio> {
+  if (
+    !Number.isFinite(playbackRate) ||
+    playbackRate < 0.5 ||
+    playbackRate > 1.5
+  )
+    throw new Error("Velocità non valida.");
   const parts: Int16Array<ArrayBuffer>[] = [];
   const cues: AudioCue[] = [];
   let sampleRate = 0;
@@ -63,7 +71,7 @@ export async function prepareAudio(
     cue: Omit<AudioCue, "start" | "end">,
   ) => {
     if (!samples.length) return;
-    if ((count + samples.length) / sampleRate > maximumSeconds)
+    if ((count + samples.length) / sampleRate > maximumSeconds * playbackRate)
       throw new Error(
         "Il dettato supera 20 minuti. Riduci le parole o le pause.",
       );
@@ -92,9 +100,13 @@ export async function prepareAudio(
       append(pcm.samples, { phase: "speaking", index, reading, waitKind });
       const length = Math.round(
         (waitKind === "repeat" ? settings.repeatPause : settings.writePause) *
-          sampleRate,
+          sampleRate *
+          playbackRate,
       );
-      if (length / sampleRate + count / sampleRate > maximumSeconds)
+      if (
+        length / sampleRate + count / sampleRate >
+        maximumSeconds * playbackRate
+      )
         throw new Error(
           "Il dettato supera 20 minuti. Riduci le parole o le pause.",
         );
@@ -113,5 +125,6 @@ export async function prepareAudio(
     cues,
     duration: count / (sampleRate || 22050),
     total: segments.length,
+    playbackRate,
   };
 }

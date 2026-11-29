@@ -27,3 +27,18 @@ for (const asset of assets) {
 console.log(
   `Build Pages verificata: ${assets.length} risorse compilate sotto /dettati/.`,
 );
+
+const audio = JSON.parse(
+  await readFile(resolve(directory, "audio/manifest.json"), "utf8"),
+);
+const recordings = new Set(Object.values(audio.clips));
+for (const file of recordings) {
+  assert(typeof file === "string" && /^[a-f0-9]{64}\.wav$/u.test(file));
+  assert(
+    (await stat(resolve(directory, "audio", file))).size > 44,
+    `Registrazione non pubblicata: ${file}`,
+  );
+}
+console.log(
+  `File audio statici inclusi nella build Pages: ${recordings.size}.`,
+);

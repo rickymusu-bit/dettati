@@ -119,3 +119,22 @@ describe("prepared dictation audio", () => {
     ).rejects.toThrow("generare");
   });
 });
+
+it.each([0.5, 0.75, 1.2, 1.5])(
+  "keeps real pause durations at native playback rate %s",
+  async (rate) => {
+    const clip = await prepareAudio(
+      render(),
+      ["word"],
+      { ...settings, rate },
+      new AbortController().signal,
+      vi.fn(),
+      rate,
+    );
+    expect(clip.playbackRate).toBe(rate);
+    expect(clip.duration / rate).toBeCloseTo(2 / rate + 5);
+    const waits = clip.cues.filter((cue) => cue.phase === "waiting");
+    expect((waits[0].end - waits[0].start) / rate).toBeCloseTo(2);
+    expect((waits[1].end - waits[1].start) / rate).toBeCloseTo(3);
+  },
+);

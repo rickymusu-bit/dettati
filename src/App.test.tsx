@@ -1017,3 +1017,17 @@ describe("prepared audio in the app", () => {
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   });
 });
+
+it("loads the language-specific example and keeps it editable", () => {
+  const engine = new MockEngine();
+  render(<App engine={engine} />);
+  fireEvent.click(button("Spagnolo"));
+  fireEvent.click(button("Testo"));
+  fireEvent.click(button("Testo di esempio"));
+  const input = screen.getByRole("textbox", {
+    name: "Il testo da dettare",
+  }) as HTMLTextAreaElement;
+  expect(input.value).toContain("Hoy es lunes.");
+  fireEvent.change(input, { target: { value: "Mi texto nuevo." } });
+  expect(input.value).toBe("Mi texto nuevo.");
+});

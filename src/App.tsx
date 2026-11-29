@@ -30,6 +30,8 @@ import {
 import { DictationSession, type PlaybackSession } from "./lib/session";
 import { hasAudioRenderer } from "./lib/audio-speech";
 import { AzureSpeechEngine } from "./lib/azure-speech";
+import { hasStaticAudio } from "./lib/static-audio";
+import { predefinedTexts, previewText } from "./lib/predefined-material";
 import { AudioSession } from "./lib/audio-session";
 import { useNavigationHistory } from "./lib/use-navigation-history";
 import { prepareAudio, type PreparedAudio } from "./lib/prepared-audio";
@@ -39,20 +41,13 @@ import {
   type Preferences,
 } from "./lib/preferences";
 
-const defaultEngine = import.meta.env.VITE_TTS_URL
-  ? new AzureSpeechEngine(import.meta.env.VITE_TTS_URL)
-  : new BrowserSpeechEngine();
+const defaultEngine =
+  import.meta.env.VITE_TTS_URL || hasStaticAudio
+    ? new AzureSpeechEngine(import.meta.env.VITE_TTS_URL)
+    : new BrowserSpeechEngine();
 function baseLanguage(code: string) {
   return languageOf(code);
 }
-const previewText: Record<string, string> = {
-  it: "Ciao! Ascolta e scrivi con calma. Sole, città, perché.",
-  en: "Hello! Listen and write at your own pace. Sun, school, thought.",
-  fr: "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
-  de: "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
-  es: "¡Hola! Escucha y escribe a tu ritmo. Sol, escuela, corazón.",
-  pt: "Olá! Ouve e escreve ao teu ritmo. Sol, escola, coração.",
-};
 
 function Icon({ name }: { name: "book" | "sound" | "play" }) {
   return (
@@ -766,6 +761,14 @@ export default function App({
                     <Icon name="book" />
                   </span>
                 </div>
+                <button
+                  className="text-button"
+                  onClick={() =>
+                    setText(predefinedTexts[selectedLanguage.contentLanguage])
+                  }
+                >
+                  Testo di esempio
+                </button>
                 <label className="input-label" htmlFor="material">
                   Il testo da dettare
                 </label>
@@ -801,7 +804,7 @@ export default function App({
             </p>
             <p>
               {hasAudioRenderer(engine)
-                ? "Il testo viene inviato a Microsoft Azure per generare la voce. Il dettato è un unico audio, comprese le pause, e può continuare a schermo bloccato. La chiusura del browser o il risparmio energetico possono interromperlo."
+                ? "I contenuti predefiniti usano audio già pronti. Solo il materiale nuovo viene inviato a Microsoft Azure. Il dettato è un unico audio e può continuare a schermo bloccato. La chiusura del browser o il risparmio energetico possono interromperlo."
                 : "La lettura usa le voci del dispositivo. La continuità a schermo bloccato dipende dal browser."}
             </p>
             <p>Il testo resta nascosto finché scegli «Mostra soluzione».</p>
