@@ -29,6 +29,8 @@ export class AudioSession implements PlaybackSession {
     };
     this.url = URL.createObjectURL(clip.blob);
     audio.src = this.url;
+    audio.playbackRate = clip.playbackRate ?? 1;
+    audio.preservesPitch = true;
     audio.preload = "auto";
     audio.hidden = true;
     audio.setAttribute("aria-hidden", "true");
@@ -102,7 +104,12 @@ export class AudioSession implements PlaybackSession {
       reading: cue.reading,
       waitKind: cue.waitKind,
       remaining:
-        cue.phase === "waiting" ? Math.max(0, Math.ceil(cue.end - time)) : 0,
+        cue.phase === "waiting"
+          ? Math.max(
+              0,
+              Math.ceil((cue.end - time) / (this.clip.playbackRate ?? 1)),
+            )
+          : 0,
     });
     if (
       mediaOwner === this &&
@@ -113,7 +120,7 @@ export class AudioSession implements PlaybackSession {
         this.media.setPositionState({
           duration: this.clip.duration,
           position: Math.min(time, this.clip.duration),
-          playbackRate: 1,
+          playbackRate: this.clip.playbackRate ?? 1,
         });
       } catch {
         /* Optional on older browsers. */

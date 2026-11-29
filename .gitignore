@@ -4,3 +4,9 @@ dist/
 .DS_Store
 coverage/
 public/vendor/
+
+.env
+.env.*
+server/.env
+server/.env.*
+!server/.env.example
