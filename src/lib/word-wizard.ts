@@ -46,6 +46,9 @@ export interface WordEntry {
   origin: "topic" | "manual";
 }
 export interface ReviewDraft {
+  mode: "theme" | "custom";
+  themeIds: Theme[];
+  topicSelections: Record<string, boolean>;
   topicIds: string[];
   knownTopicIds: string[];
   entries: WordEntry[];
@@ -55,9 +58,8 @@ export interface ReviewDraft {
 export interface WizardState {
   step: 1 | 2 | 3;
   language: WizardLanguage;
-  kind: "theme" | "custom" | "combine";
+  kind: "theme" | "custom";
   themeIds: Theme[];
-  combining: boolean;
   drafts: Record<string, ReviewDraft>;
 }
 export function createWizardState(
@@ -68,14 +70,13 @@ export function createWizardState(
     language,
     kind: "theme",
     themeIds: ["calendar"],
-    combining: false,
     drafts: {},
   };
 }
 export function wizardKey(
   state: Pick<WizardState, "language" | "kind" | "themeIds">,
 ): string {
-  if (state.kind === "combine") return `${state.language}:combine`;
+  if (state.kind === "custom") return `${state.language}:custom`;
   return `${state.language}:${state.kind}:${[...state.themeIds].sort().join(",")}`;
 }
 export function wizardThemeName(theme: Theme): string {
@@ -217,10 +218,16 @@ function topicWords(
     ),
   ];
 }
-export function createReview(topics: readonly WordTopic[]): ReviewDraft {
+export function createReview(
+  topics: readonly WordTopic[],
+  mode: ReviewDraft["mode"] = topics.length ? "theme" : "custom",
+): ReviewDraft {
   const topicIds = topics.map((topic) => topic.id);
   const words = topicWords(topics, topicIds);
   return {
+    mode,
+    themeIds: [...new Set(topics.map((topic) => topic.theme))],
+    topicSelections: Object.fromEntries(topicIds.map((id) => [id, true])),
     topicIds,
     knownTopicIds: topicIds,
     entries: words.map((text) => ({ text, origin: "topic" })),
@@ -235,7 +242,9 @@ export function changeReviewTopics(
 ): ReviewDraft {
   const pool = topicWords(topics, topicIds);
   const entries = draft.entries.filter(
-    (entry) => entry.origin === "manual" || pool.includes(entry.text),
+    (entry) =>
+      (draft.mode === "custom" && entry.origin === "manual") ||
+      (entry.origin === "topic" && pool.includes(entry.text)),
   );
   const existing = new Set(entries.map((entry) => entry.text));
   for (const word of pool) {
@@ -246,6 +255,12 @@ export function changeReviewTopics(
   }
   return {
     ...draft,
+    topicSelections: {
+      ...draft.topicSelections,
+      ...Object.fromEntries(
+        topics.map((topic) => [topic.id, topicIds.includes(topic.id)]),
+      ),
+    },
     topicIds,
     knownTopicIds: [
       ...new Set([...draft.knownTopicIds, ...topics.map((topic) => topic.id)]),
@@ -259,6 +274,7 @@ export function editReview(
   topics: readonly WordTopic[],
   text: string,
 ): ReviewDraft {
+  if (draft.mode !== "custom") return draft;
   const pool = topicWords(topics, draft.topicIds);
   const previous = new Map<string, WordEntry["origin"][]>();
   for (const entry of draft.entries)
@@ -302,6 +318,7 @@ export function removeReviewEntry(
   };
 }
 export function addReviewWords(draft: ReviewDraft, text: string): ReviewDraft {
+  if (draft.mode !== "custom") return draft;
   const entries = [
     ...draft.entries,
     ...parseWords(text).map((text) => ({ text, origin: "manual" as const })),

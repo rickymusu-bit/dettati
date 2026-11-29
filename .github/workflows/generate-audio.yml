@@ -1,0 +1,56 @@
+name: Generate predefined audio
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: predefined-audio
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Generate missing recordings
+        run: npm run audio:generate
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+      - name: Preserve generated files, including partial progress
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: predefined-audio
+          path: public/audio/
+          retention-days: 30
+      - run: npm run audio:check -- --complete
+      - run: npm test
+      - run: npm run build
+      - name: Open ready pull request with the audio files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.ref_name }}
+        run: |
+          git add public/audio
+          if git diff --cached --quiet; then exit 0; fi
+          branch="audio/generated-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "Add missing predefined Google Cloud voice recordings"
+          git push origin "$branch"
+          cat > /tmp/audio-pr-body.md <<'BODY'
+          Aggiunge gli audio predefiniti mancanti. Gli audio già validi sono stati riutilizzati; le registrazioni sono a velocità normale e includono solo materiale pubblico del catalogo.
+
+          Verifica: catalogo completo, hash SHA-256 e decodifica WAV. Nessun contenuto personalizzato o segreto è incluso.
+          BODY
+          gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Aggiunge gli audio predefiniti" --body-file /tmp/audio-pr-body.md

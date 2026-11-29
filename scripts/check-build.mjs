@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
@@ -28,18 +28,42 @@ console.log(
   `Build Pages verificata: ${assets.length} risorse compilate sotto /dettati/.`,
 );
 
-for (const asset of [
-  "speech-worker.js",
-  "vendor/espeak/espeak-ng.js",
-  "vendor/espeak/espeak-ng.data",
-  "vendor/espeak/COPYING",
-  "vendor/espeak/SOURCE.txt",
-]) {
+const audio = JSON.parse(
+  await readFile(resolve(directory, "audio/manifest.json"), "utf8"),
+);
+const recordings = new Set(Object.values(audio.clips));
+for (const file of recordings) {
+  assert(typeof file === "string" && /^[a-f0-9]{64}\.wav$/u.test(file));
   assert(
-    (await stat(resolve(directory, asset))).size > 0,
-    `Risorsa audio mancante: ${asset}`,
+    (await stat(resolve(directory, "audio", file))).size > 44,
+    `Registrazione non pubblicata: ${file}`,
   );
 }
 console.log(
-  "Worker audio locale, dati vocali e licenza inclusi nella build Pages.",
+  `File audio statici inclusi nella build Pages: ${recordings.size}.`,
+);
+
+for (const locale of ["en-GB", "fr-FR", "es-ES", "de-DE"]) {
+  for (const file of ["index.aff", "index.dic", "license", "readme.md"])
+    assert(
+      (await stat(resolve(directory, "vendor/spelling", locale, file))).size >
+        0,
+      `Dizionario o licenza mancante: ${locale}/${file}`,
+    );
+}
+for (const file of [
+  "NOTICE.txt",
+  "GPL-2.0.txt",
+  "MPL-1.1.txt",
+  "MPL-2.0.txt",
+  "nspell-license.txt",
+])
+  assert((await stat(resolve(directory, "vendor/spelling", file))).size > 0);
+console.log("Dizionari ortografici e licenze inclusi nella build Pages.");
+
+assert(
+  (await readdir(resolve(directory, "assets"))).some((file) =>
+    /^spelling-worker-.*\.js$/u.test(file),
+  ),
+  "Worker ortografico mancante nella build.",
 );

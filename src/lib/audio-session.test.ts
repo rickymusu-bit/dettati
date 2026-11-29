@@ -73,7 +73,7 @@ const clip: PreparedAudio = {
     },
   ],
 };
-function setup() {
+function setup(prepared = clip) {
   const audio = document.createElement("audio");
   vi.spyOn(audio, "play").mockImplementation(async () => {
     audio.dispatchEvent(new Event("playing"));
@@ -92,7 +92,7 @@ function setup() {
       else actions.delete(action);
     }),
   } as unknown as MediaSession;
-  const session = new AudioSession(clip, audio, media);
+  const session = new AudioSession(prepared, audio, media);
   const at = (seconds: number) => {
     audio.currentTime = seconds;
     audio.dispatchEvent(new Event("timeupdate"));
@@ -217,4 +217,19 @@ describe("single-file audio session", () => {
     expect(second.media.playbackState).toBe("playing");
     second.session.dispose();
   });
+});
+
+it("sets native speed with preserved pitch and reports countdowns in real seconds", () => {
+  const { audio, session, media, at } = setup({ ...clip, playbackRate: 0.5 });
+  expect(audio.playbackRate).toBe(0.5);
+  expect(audio.preservesPitch).toBe(true);
+  session.start();
+  at(1.5);
+  expect(session.getSnapshot().remaining).toBe(3);
+  expect(media.setPositionState).toHaveBeenLastCalledWith({
+    duration: 14,
+    position: 1.5,
+    playbackRate: 0.5,
+  });
+  session.dispose();
 });

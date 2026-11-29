@@ -9,8 +9,14 @@ import {
 import { parseWords, segmentText } from "./lib/segments";
 import WordWizard from "./WordWizard";
 import ChoiceArt from "./ChoiceArt";
+import SpellingReview from "./SpellingReview";
+import { createSpellChecker, type SpellChecker } from "./lib/spelling";
+import { useSpellingReview } from "./lib/use-spelling-review";
+import { replaceSpelling } from "./lib/spelling-core";
+import { analyzeGeneration } from "./lib/generation-analysis";
 import {
   createReview,
+  editReview,
   createWizardState,
   wizardKey,
   wizardLanguages,
@@ -21,10 +27,17 @@ import {
   type ReviewDraft,
 } from "./lib/word-wizard";
 import { languageOf, selectContentVoice } from "./lib/voice-selection";
-import { effectiveWordCount, selectDictationWords } from "./lib/collections";
-import { type SpeechEngine, type Voice } from "./lib/speech";
+import { selectDictationWords } from "./lib/collections";
+import {
+  BrowserSpeechEngine,
+  type SpeechEngine,
+  type Voice,
+} from "./lib/speech";
 import { DictationSession, type PlaybackSession } from "./lib/session";
-import { LocalSpeechEngine, hasAudioRenderer } from "./lib/local-speech";
+import { hasAudioRenderer } from "./lib/audio-speech";
+import { RecordedSpeechEngine } from "./lib/recorded-speech";
+import { hasStaticAudio } from "./lib/static-audio";
+import { predefinedTexts, previewText } from "./lib/predefined-material";
 import { AudioSession } from "./lib/audio-session";
 import { useNavigationHistory } from "./lib/use-navigation-history";
 import { prepareAudio, type PreparedAudio } from "./lib/prepared-audio";
@@ -34,18 +47,13 @@ import {
   type Preferences,
 } from "./lib/preferences";
 
-const defaultEngine = new LocalSpeechEngine();
+const defaultEngine =
+  import.meta.env.VITE_TTS_URL || hasStaticAudio
+    ? new RecordedSpeechEngine(import.meta.env.VITE_TTS_URL)
+    : new BrowserSpeechEngine();
 function baseLanguage(code: string) {
   return languageOf(code);
 }
-const previewText: Record<string, string> = {
-  it: "Ciao! Ascolta e scrivi con calma. Sole, città, perché.",
-  en: "Hello! Listen and write at your own pace. Sun, school, thought.",
-  fr: "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
-  de: "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
-  es: "¡Hola! Escucha y escribe a tu ritmo. Sol, escuela, corazón.",
-  pt: "Olá! Ouve e escreve ao teu ritmo. Sol, escola, coração.",
-};
 
 function Icon({ name }: { name: "book" | "sound" | "play" }) {
   return (
@@ -77,9 +85,19 @@ function Icon({ name }: { name: "book" | "sound" | "play" }) {
 
 export default function App({
   engine = defaultEngine,
+  spellChecker,
 }: {
   engine?: SpeechEngine;
+  spellChecker?: SpellChecker;
 }) {
+  const [checker] = useState(() => spellChecker ?? createSpellChecker());
+  useEffect(
+    () => () => {
+      if (!spellChecker) checker.dispose?.();
+    },
+    [checker, spellChecker],
+  );
+  const [, refreshAnalysis] = useState(0);
   const [preferences, setPreferences] = useState(loadPreferences);
   const [texts, setTexts] = useState<Partial<Record<WizardLanguage, string>>>(
     {},
@@ -101,7 +119,8 @@ export default function App({
     () => wizardTopics(wizard.language, wizard.themeIds),
     [wizard.language, wizard.themeIds],
   );
-  const draft = wizard.drafts[wizardKey(wizard)] ?? createReview(topics);
+  const draft =
+    wizard.drafts[wizardKey(wizard)] ?? createReview(topics, wizard.kind);
   const [voices, setVoices] = useState<Voice[]>(() => engine.voices());
   const [session, setSession] = useState<PlaybackSession | null>(null);
   const [preparation, setPreparation] = useState<{
@@ -123,7 +142,6 @@ export default function App({
       step: wizard.step,
       kind: wizard.kind,
       themeIds: wizard.themeIds,
-      combining: wizard.combining,
       playback: preparation !== null || session !== null,
     },
     (target) => {
@@ -134,14 +152,23 @@ export default function App({
       preparedClip.current = null;
       setRevealed(false);
       setError("");
-      setWizard((current) => ({
-        ...current,
-        language: target.language,
-        step: target.step,
-        kind: target.kind,
-        themeIds: target.themeIds,
-        combining: target.combining,
-      }));
+      setWizard((current) => {
+        const next = {
+          ...current,
+          language: target.language,
+          step: target.step,
+          kind: target.kind,
+          themeIds: target.themeIds,
+        };
+        const saved = current.drafts[wizardKey(next)];
+        return {
+          ...next,
+          themeIds:
+            target.kind === "custom"
+              ? (saved?.themeIds ?? target.themeIds)
+              : target.themeIds,
+        };
+      });
       setPreferences((current) => ({
         ...current,
         contentLanguage: wizardLanguage(target.language).contentLanguage,
@@ -240,7 +267,10 @@ export default function App({
       const key = wizardKey(current);
       const currentDraft =
         current.drafts[key] ??
-        createReview(wizardTopics(current.language, current.themeIds));
+        createReview(
+          wizardTopics(current.language, current.themeIds),
+          current.kind,
+        );
       return {
         ...current,
         drafts: { ...current.drafts, [key]: update(currentDraft) },
@@ -254,7 +284,6 @@ export default function App({
       ...current,
       language,
       step: 1,
-      combining: false,
     }));
     setPreferences((current) => ({
       ...current,
@@ -265,7 +294,7 @@ export default function App({
   function enterWords() {
     cancelPreview();
     setPreferences((current) => ({ ...current, mode: "list" }));
-    setWizard((current) => ({ ...current, step: 1, combining: false }));
+    setWizard((current) => ({ ...current, step: 1 }));
     setView("words");
   }
   function enterText() {
@@ -296,15 +325,53 @@ export default function App({
         : segmentText(text, voiceSelection.lang),
     [text, draft.text, preferences.mode, voiceSelection.lang],
   );
-  const sessionSize =
-    preferences.mode === "list"
-      ? effectiveWordCount(segments.length, preferences.wordCount)
-      : segments.length;
+  const planned = useMemo(
+    () =>
+      preferences.mode === "list"
+        ? selectDictationWords(
+            segments,
+            preferences.wordCount,
+            preferences.random,
+          )
+        : [...segments],
+    [segments, preferences.mode, preferences.wordCount, preferences.random],
+  );
+  const sessionSize = planned.length;
+  const configurationVisible =
+    view === "text" || (view === "words" && wizard.step === 3);
+  const locale = selectedLanguage.requiredLocale ?? "fr-FR";
+  const analysis =
+    voice && hasAudioRenderer(engine) && engine.analyze
+      ? engine.analyze(planned, voice)
+      : analyzeGeneration(planned, locale);
+  const spelling = useSpellingReview(
+    analysis.pending,
+    locale,
+    `${wizard.language}:${preferences.mode === "text" ? "text" : wizardKey(wizard)}`,
+    checker,
+    configurationVisible && !analysis.error && !!voice && engine.supported,
+  );
   const canStart =
     !!voice &&
     sessionSize > 0 &&
     engine.supported &&
-    (view === "text" || (view === "words" && wizard.step === 3));
+    configurationVisible &&
+    !analysis.error &&
+    spelling.ready;
+  function correctSpelling(word: string, suggestion: string) {
+    cancelPreview();
+    setError("");
+    if (preferences.mode === "text")
+      setText(replaceSpelling(text, locale, word, suggestion));
+    else
+      updateDraft((current) =>
+        editReview(
+          current,
+          topics,
+          replaceSpelling(current.text, locale, word, suggestion),
+        ),
+      );
+  }
 
   function cancelPreview() {
     ++previewToken.current;
@@ -351,15 +418,19 @@ export default function App({
     cancelPreview();
     session?.dispose();
     setSession(null);
-    const ordered = reuse
-      ? solution
-      : preferences.mode === "list"
-        ? selectDictationWords(
-            segments,
-            preferences.wordCount,
-            preferences.random,
-          )
-        : [...segments];
+    const ordered = reuse ? solution : planned;
+    const latest =
+      hasAudioRenderer(engine) && engine.analyze
+        ? engine.analyze(ordered, voice)
+        : analyzeGeneration(ordered, locale);
+    if (
+      !reuse &&
+      (latest.error ||
+        JSON.stringify(latest.pending) !== JSON.stringify(analysis.pending))
+    ) {
+      refreshAnalysis((n) => n + 1);
+      return;
+    }
     const settings = { ...preferences, voice };
     setSolution(ordered);
     setRevealed(false);
@@ -376,16 +447,19 @@ export default function App({
       preparationController.current = controller;
       setPreparation({ done: 0, total: ordered.length });
       try {
-        const clip = await prepareAudio(
-          engine.render,
-          ordered,
-          settings,
-          controller.signal,
-          (done) => {
-            if (preparationController.current === controller)
-              setPreparation({ done, total: ordered.length });
-          },
-        );
+        const progress = (done: number) => {
+          if (preparationController.current === controller)
+            setPreparation({ done, total: ordered.length });
+        };
+        const clip = engine.prepare
+          ? await engine.prepare(ordered, settings, controller.signal, progress)
+          : await prepareAudio(
+              engine.render,
+              ordered,
+              settings,
+              controller.signal,
+              progress,
+            );
         if (controller.signal.aborted) return;
         preparedClip.current = clip;
         // Explicit second gesture starts a fully prepared stream on mobile Safari too.
@@ -615,6 +689,16 @@ export default function App({
           </fieldset>
         </div>
       )}
+      <p className="generation-counter" role="status">
+        Caratteri da generare: {analysis.characters.toLocaleString("it-IT")}
+        /5.000
+      </p>
+      {analysis.error && (
+        <p className="notice" role="alert">
+          {analysis.error}
+        </p>
+      )}
+      <SpellingReview review={spelling} onCorrect={correctSpelling} />
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -756,6 +840,14 @@ export default function App({
                     <Icon name="book" />
                   </span>
                 </div>
+                <button
+                  className="text-button"
+                  onClick={() =>
+                    setText(predefinedTexts[selectedLanguage.contentLanguage])
+                  }
+                >
+                  Testo di esempio
+                </button>
                 <label className="input-label" htmlFor="material">
                   Il testo da dettare
                 </label>
@@ -790,17 +882,15 @@ export default function App({
               conserviamo solo le preferenze.
             </p>
             <p>
-              Le voci locali vengono caricate dal sito al primo utilizzo. Il
-              testo non viene inviato a servizi di sintesi. Il dettato viene
-              preparato come un unico audio, comprese le pause, e può continuare
-              a schermo bloccato. Il risparmio energetico o la chiusura del
-              browser possono interromperlo.
+              {hasAudioRenderer(engine)
+                ? "I contenuti predefiniti usano audio già pronti. Solo il materiale nuovo viene inviato a Google Cloud. Il dettato è un unico audio e può continuare a schermo bloccato. La chiusura del browser o il risparmio energetico possono interromperlo."
+                : "La lettura usa le voci del dispositivo. La continuità a schermo bloccato dipende dal browser."}
             </p>
+            <p>Il testo resta nascosto finché scegli «Mostra soluzione».</p>
             <p>
-              Il testo resta nascosto finché scegli «Mostra soluzione». La pausa
-              e la ripresa conservano il punto esatto dell’audio.
-              <a href={`${import.meta.env.BASE_URL}vendor/espeak/SOURCE.txt`}>
-                Voci e licenza
+              Il controllo ortografico avviene sul dispositivo.{" "}
+              <a href={`${import.meta.env.BASE_URL}vendor/spelling/NOTICE.txt`}>
+                Licenze dei dizionari
               </a>
             </p>
           </details>

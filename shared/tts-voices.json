@@ -1,0 +1,50 @@
+[
+  {
+    "id": "en-GB-Neural2-A",
+    "name": "Femminile",
+    "lang": "en-GB",
+    "local": false
+  },
+  {
+    "id": "en-GB-Neural2-B",
+    "name": "Maschile",
+    "lang": "en-GB",
+    "local": false
+  },
+  {
+    "id": "fr-FR-Neural2-F",
+    "name": "Femminile",
+    "lang": "fr-FR",
+    "local": false
+  },
+  {
+    "id": "fr-FR-Neural2-G",
+    "name": "Maschile",
+    "lang": "fr-FR",
+    "local": false
+  },
+  {
+    "id": "es-ES-Neural2-A",
+    "name": "Femminile",
+    "lang": "es-ES",
+    "local": false
+  },
+  {
+    "id": "es-ES-Neural2-F",
+    "name": "Maschile",
+    "lang": "es-ES",
+    "local": false
+  },
+  {
+    "id": "de-DE-Neural2-G",
+    "name": "Femminile",
+    "lang": "de-DE",
+    "local": false
+  },
+  {
+    "id": "de-DE-Neural2-H",
+    "name": "Maschile",
+    "lang": "de-DE",
+    "local": false
+  }
+]

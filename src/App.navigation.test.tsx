@@ -7,6 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+vi.mock("./lib/spelling", () => ({
+  createSpellChecker: () => ({ check: () => [] }),
+}));
 import type { SpeechEngine, SpeechRequest } from "./lib/speech";
 class Engine implements SpeechEngine {
   supported = true;
@@ -38,7 +41,7 @@ function words() {
 }
 function custom() {
   words();
-  click("Scrivi la tua lista");
+  click("Crea la tua lista");
   fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
     target: { value: "SECRETWORD,Monday" },
   });
@@ -63,6 +66,28 @@ afterEach(() => {
 });
 
 describe("browser and mobile Back navigation", () => {
+  it("keeps the custom draft's collection selection when navigating to an older settings entry", async () => {
+    render(<App engine={new Engine()} />);
+    words();
+    click("Crea la tua lista");
+    fireEvent.click(screen.getByRole("checkbox", { name: "I colori" }));
+    click("Conferma la lista");
+    await travel("back");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Giorni e mesi" }));
+    await travel("forward");
+    await travel("back");
+    expect(
+      (
+        screen.getByRole("checkbox", {
+          name: "Giorni e mesi",
+        }) as HTMLInputElement
+      ).checked,
+    ).toBe(true);
+    expect(
+      (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toContain("Monday");
+  });
   it("goes through every word-list view and retains edits on Forward", async () => {
     render(<App engine={new Engine()} />);
     const root = window.history.state;
@@ -109,17 +134,17 @@ describe("browser and mobile Back navigation", () => {
     ).toBe("Un texto privado.");
     expect(JSON.stringify(window.history.state)).not.toContain("privado");
   });
-  it("treats composition as a view and keeps checkbox changes out of the back stack", async () => {
+  it("keeps builder collection changes out of the back stack", async () => {
     render(<App engine={new Engine()} />);
     words();
-    click("Combina le raccolte");
+    click("Crea la tua lista");
     const length = window.history.length;
     fireEvent.click(screen.getByRole("checkbox", { name: "I colori" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Giorni e mesi" }));
     expect(window.history.length).toBe(length);
     await travel("back");
     expect(
-      screen.getByRole("button", { name: "Scrivi la tua lista" }),
+      screen.getByRole("button", { name: "Crea la tua lista" }),
     ).toBeTruthy();
     await travel("forward");
     expect(
@@ -152,12 +177,12 @@ describe("browser and mobile Back navigation", () => {
     click("I colori");
     const popped = nextPop();
     click("Indietro");
-    click("Scrivi la tua lista");
+    click("Crea la tua lista");
     await act(async () => {
       await popped;
     });
     expect(screen.getByLabelText("Le parole da dettare")).toBeTruthy();
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getByRole("group", { name: "Raccolte" })).toBeTruthy();
     await travel("back");
     expect(screen.getByText("1/3")).toBeTruthy();
     await travel("forward");

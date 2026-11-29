@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { prepareAudio, encodeWav } from "./prepared-audio";
-import type { RenderSpeech } from "./local-speech";
+import type { RenderSpeech } from "./audio-speech";
 const settings = {
   voice: { id: "en", name: "English", lang: "en-GB", local: true },
   rate: 0.75,
@@ -119,3 +119,22 @@ describe("prepared dictation audio", () => {
     ).rejects.toThrow("generare");
   });
 });
+
+it.each([0.5, 0.75, 1.2, 1.5])(
+  "keeps real pause durations at native playback rate %s",
+  async (rate) => {
+    const clip = await prepareAudio(
+      render(),
+      ["word"],
+      { ...settings, rate },
+      new AbortController().signal,
+      vi.fn(),
+      rate,
+    );
+    expect(clip.playbackRate).toBe(rate);
+    expect(clip.duration / rate).toBeCloseTo(2 / rate + 5);
+    const waits = clip.cues.filter((cue) => cue.phase === "waiting");
+    expect((waits[0].end - waits[0].start) / rate).toBeCloseTo(2);
+    expect((waits[1].end - waits[1].start) / rate).toBeCloseTo(3);
+  },
+);

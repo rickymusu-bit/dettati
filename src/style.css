@@ -1156,24 +1156,6 @@ progress::-webkit-progress-value {
   height: 19px;
   flex-shrink: 0;
 }
-.bulk-editor {
-  margin: 20px 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.bulk-editor summary {
-  text-align: left;
-  font-size: 0.875rem;
-  color: #326e45;
-}
-.bulk-editor label {
-  display: block;
-  margin: 16px 0 8px;
-}
-.bulk-editor textarea {
-  min-height: 150px;
-}
 .review-heading {
   display: flex;
   flex-wrap: wrap;
@@ -1294,3 +1276,8 @@ progress::-webkit-progress-value {
 .mode-title {
   font-size: clamp(1.25rem, 4vw, 1.75rem);
 }
+
+.spelling-issue { margin-block: 12px; }
+.spelling-issue > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.generation-counter { font-weight: 600; }
+.custom-collections { margin-block: 20px; }
