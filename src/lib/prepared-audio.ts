@@ -1,5 +1,5 @@
 import type { SessionSettings } from "./session";
-import type { RenderSpeech } from "./local-speech";
+import type { RenderSpeech } from "./audio-speech";
 
 export interface AudioCue {
   phase: "speaking" | "waiting";

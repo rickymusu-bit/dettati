@@ -2,7 +2,9 @@
 
 Un sito educativo in italiano per dettare parole e testi in più lingue, in classe o individualmente. Implementa l’MVP della [issue #1](https://github.com/rickymusu-bit/dettati/issues/1).
 
-React, TypeScript e Vite. Nessun account, backend, database, analytics o chiave API. La lettura usa eSpeak NG nel browser: il testo viene trasformato localmente in un file WAV, con pause e ripetizioni incluse. Nessun testo viene inviato a un servizio di sintesi.
+React, TypeScript e Vite. Il frontend è statico. Con Azure Speech F0 configurato usa voci Neural e prepara un unico file WAV con pause e ripetizioni, riproducibile anche a schermo bloccato. La chiave resta su un backend separato. Senza configurazione Azure usa le voci del dispositivo, con i limiti del browser durante il blocco schermo. Non ci sono account utente, database o analytics.
+
+Configurazione e pubblicazione del backend: [server/README.md](server/README.md).
 
 ## Criterio per i testi dell’interfaccia
 
@@ -30,7 +32,7 @@ npm run preview   # anteprima della build, percorso /dettati/
 
 La home mostra le lingue: **Inglese**, **Francese**, **Spagnolo** e **Tedesco**. Selezionandone una si sceglie tra **Lista di parole** e **Testo**. **Cambia lingua** riporta alla home; entrambi i percorsi usano la lingua selezionata senza un secondo selettore.
 
-Le voci locali sono `en-GB`, `fr-FR`, `es-ES` e `de-DE`. Non dipendono da voci installate nel sistema operativo.
+Le voci Azure sono `en-GB` (Sonia, Ryan), `fr-FR` (Denise, Henri), `es-ES` (Elvira, Álvaro) e `de-DE` (Katja, Conrad). La scelta mostra solo voci della stessa variante.
 
 ### Lista di parole
 
@@ -44,12 +46,12 @@ Le parole aggiunte manualmente restano quando cambi sottoargomento; quelle elimi
 
 La tassonomia iniziale è volutamente piccola:
 
-| Raccolta               | Sottoargomenti                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| Raccolta               | Sottoargomenti                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
 | Giorni e mesi          | Giorni della settimana; mesi dell’anno; ieri, oggi e domani; momenti della giornata; stagioni |
-| Il tempo e le stagioni | Cielo e condizioni; stagioni; fenomeni atmosferici                                                  |
-| I colori               | Colori comuni; tonalità e sfumature                                                                 |
-| Gli oggetti della casa | Mobili e arredi; oggetti di tutti i giorni                                                          |
+| Il tempo e le stagioni | Cielo e condizioni; stagioni; fenomeni atmosferici                                            |
+| I colori               | Colori comuni; tonalità e sfumature                                                           |
+| Gli oggetti della casa | Mobili e arredi; oggetti di tutti i giorni                                                    |
 
 **Giorni e mesi** permette di selezionare 7 giorni della settimana, 12 mesi dell’anno e 3 parole per ieri, oggi e domani: 22 parole in ciascuna delle quattro lingue del wizard. Momenti della giornata e stagioni sono gruppi separati; con tutti i sottoargomenti selezionati le parole sono 34. I livelli storici di vocabolario Base/Intermedio/Avanzato e i vocabolari delle altre lingue restano nei dati e nei test: non vengono confusi con i sottoargomenti e non introducono un ulteriore passaggio obbligatorio nel wizard. Il wizard usa il vocabolario completo delle raccolte, organizzato per argomento. L’inglese britannico è una scelta didattica del progetto, senza affermare uno standard normativo unico per l’Europa.
 
@@ -57,7 +59,7 @@ La tassonomia iniziale è volutamente piccola:
 
 **Testo** apre l’editor nella lingua scelta sulla home. Incolla il brano e scegli la voce, se ne esiste più di una per la stessa variante. I testi delle diverse lingue restano separati in memoria e si svuotano al ricaricamento. La segmentazione usa `Intl.Segmenter` con fallback, conserva contenuto e punteggiatura e divide le frasi lunghe agli spazi in segmenti di circa 180 caratteri. Gli spazi tra segmenti vengono normalizzati; la punteggiatura non viene annunciata con il suo nome.
 
-**Prepara il dettato** genera un unico WAV con parole, ripetizioni e pause. Poi **Avvia il dettato** avvia la riproduzione con un gesto esplicito, necessario anche per Safari mobile. Durante la sessione l’intera configurazione viene rimossa dal DOM e dall’albero di accessibilità. La soluzione è inserita nella pagina solo dopo richiesta esplicita. La pausa conserva il punto esatto del file audio, anche nel mezzo di una parola. Ripetizione e precedente/successivo spostano il lettore ai punti del file che corrispondono ai segmenti. Il tempo per scrivere è previsto anche dopo l’ultimo segmento. Cambiare scheda o spegnere lo schermo non attiva una pausa dell’app. La pausa rimane esplicita; tornare alla home o abbandonare la pagina ferma la riproduzione. Parole e pause avanzano nel file audio anche se JavaScript viene sospeso; al ritorno nell’app l’interfaccia si riallinea al tempo del lettore.
+Con Azure, **Prepara il dettato** genera un unico WAV con parole, ripetizioni e pause. Poi **Avvia il dettato** avvia la riproduzione con un gesto esplicito, necessario anche per Safari mobile. Durante la sessione l’intera configurazione viene rimossa dal DOM e dall’albero di accessibilità. La soluzione è inserita nella pagina solo dopo richiesta esplicita. La pausa conserva il punto esatto del file audio, anche nel mezzo di una parola. Ripetizione e precedente/successivo spostano il lettore ai punti del file che corrispondono ai segmenti. Il tempo per scrivere è previsto anche dopo l’ultimo segmento. Cambiare scheda o spegnere lo schermo non attiva una pausa dell’app. La pausa rimane esplicita; tornare alla home o abbandonare la pagina ferma la riproduzione. Parole e pause avanzano nel file audio anche se JavaScript viene sospeso; al ritorno nell’app l’interfaccia si riallinea al tempo del lettore.
 
 Ripetere la sessione conserva lo stesso ordine e sottoinsieme di parole; tornando alle impostazioni e avviando una nuova sessione si effettua una nuova estrazione casuale. Il nuovo percorso guidato per Testo e il ridisegno delle fasi di svolgimento/conclusione restano fuori dall’ambito della issue #5.
 
@@ -73,39 +75,24 @@ L’interfaccia usa `Helvetica, Arial, sans-serif`, inclusi titoli, campi e cont
 - `src/lib/collections.ts`: vocabolari in sei lingue e selezione del sottoinsieme da dettare, con estrazione dopo il mescolamento.
 - `src/lib/voice-selection.ts`: selezione della voce guidata dalla lingua del materiale, preferenza per voci locali e conservazione delle varianti esplicite nella stessa lingua.
 - `src/lib/segments.ts`: parsing delle liste, segmentazione e Fisher–Yates su una copia del materiale.
-- `src/lib/local-speech.ts` e `public/speech-worker.js`: client e motore di sintesi locale; il calcolo avviene in un worker separato. I dati vocali (circa 24 MB) e la licenza GPL-3.0 del motore sono copiati nella build da `scripts/prepare-speech.mjs`.
+- `src/lib/azure-speech.ts`, `audio-speech.ts` e `wav.ts`: client HTTP, cache PCM in memoria e decodifica WAV. I segmenti distinti sono inviati a gruppi; le ripetizioni non richiedono nuove sintesi.
+- `server/`: backend Node.js e SDK ufficiale Azure Speech, whitelist delle voci, SSML con bookmark, CORS e limite globale delle richieste.
 - `src/lib/prepared-audio.ts` e `src/lib/audio-session.ts`: WAV completo e mappa temporale; un solo elemento audio e comandi Media Session per la schermata di blocco.
 - `src/lib/session.ts`: adapter storico Web Speech e macchina a stati esplicita `idle → speaking → waiting → … → completed`, con `paused` ed `error`. È l’unico proprietario del timer di sessione. Ogni interruzione invalida i callback tramite un contatore di generazione. Le pause iniziano solo dopo `onEnd`, senza stimare la durata dell’audio.
-- `src/lib/speech.ts`: contratto del motore vocale e adapter Web Speech storico, mantenuto per compatibilità e test. In produzione viene usato il motore locale che restituisce PCM.
+- `src/lib/speech.ts`: contratto del motore vocale e adapter Web Speech, usato quando il backend Azure non è configurato.
 - `src/lib/preferences.ts`: preferenze validate e versionate in `localStorage`, con fallback quando lo storage è bloccato o corrotto.
 
-## Privacy e audio locale
+## Privacy e audio
 
-Parole, testi, campioni vocali e audio del dettato restano solo in memoria nella scheda. Il ricaricamento li elimina; `localStorage` conserva esclusivamente le preferenze. La cache dei campioni vocali è limitata a 8 MB e non viene scritta sul dispositivo.
+Con Azure il materiale viene inviato a Microsoft tramite il backend; non viene salvato dal codice del server. Nel browser parole, testi, campioni vocali e WAV restano solo in memoria; il ricaricamento li elimina. `localStorage` conserva esclusivamente le preferenze. La cache PCM è limitata a 8 MB. Il motore meccanico eSpeak è stato rimosso.
 
-Il motore e i dati vocali si caricano dal sito al primo utilizzo. La sintesi non richiede chiavi, abbonamenti o chiamate a server TTS. Le voci hanno una qualità meccanica. Il pacchetto `@echogarden/espeak-ng-emscripten` è fissato alla versione 0.3.5; il worker indipendente, la licenza GPL-3.0 e i riferimenti al sorgente compilabile sono distribuiti insieme ai dati sotto `vendor/espeak/`.
+Il limite è 20 minuti per dettato. Le pause sono campioni audio: la riproduzione multimediale nativa e i comandi Media Session non dipendono dai timer della pagina. La preparazione è annullabile e un risultato tardivo non avvia audio. Il browser può comunque essere chiuso dal sistema; continuità e pronuncia devono essere verificate su Android e iOS reali con il backend attivo.
 
-Ogni sessione viene preparata come un singolo file PCM WAV: anche le pause sono campioni audio. La prosecuzione a schermo spento usa la riproduzione multimediale nativa, senza dipendere dai timer della pagina. I comandi del dispositivo possono mettere in pausa, riprendere e cambiare segmento quando Media Session è supportata. Il browser può comunque essere chiuso dal sistema o da modalità di risparmio energetico particolarmente restrittive; blocco schermo e continuità vanno verificati su Android e iOS reali.
+## Test
 
-Il limite di preparazione è 20 minuti, per contenere memoria e tempo di generazione. Se viene superato, l’app chiede di ridurre parole o pause. La preparazione si può annullare; il worker viene fermato e un risultato tardivo non può avviare audio. La soluzione resta nascosta fino alla richiesta esplicita.
+`npm test` copre liste, segmentazione, voci e varianti, preferenze, UI, navigazione Back/Forward, annullamento, WAV, timeline, pausa/ripresa e Media Session con API simulate. I test Azure verificano raggruppamento e riuso dei segmenti, ripetizioni locali, limiti, input SSML, bookmark e cleanup dell'SDK. I test HTTP verificano CORS, dati UTF-8, assenza di dettagli privati negli errori, serializzazione e quota di richieste.
 
-## Test e verifica dei dispositivi
-
-La suite Vitest usa un motore vocale simulato e timer controllati. Copre parsing, accenti e duplicati, segmentazione multilingue con/fallback, conservazione del contenuto, abbreviazioni, mescolamento, ordine stabile al riavvio, fine effettiva della voce, ripetizioni, countdown, pausa/ripresa, navigazione rapida, callback obsoleti o duplicati, errori, cleanup, voci tardive e mancanti, soluzione assente dal DOM e persistenza senza salvare il materiale. L’adapter Web Speech è verificato separatamente con una API simulata.
-
-Verifiche eseguite nell’ambiente di sviluppo il 28 novembre 2026:
-
-| Ambiente                                       | Esito e limite                                                                                                                                                                                                                                                 |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vitest + React Testing Library                 | 135 test superati, più verifica del motore locale reale nelle quattro lingue.                                                                                                                                                                                                                             |
-| TypeScript + Vite                              | Build statica di produzione superata, base `/dettati/`.                                                                                                                                                                                                        |
-| Chromium 156.0.8078.79 desktop Linux del cloud | Verificati interfaccia, conteggio parole/frasi, controllo velocità da tastiera, preferenze dopo ricaricamento e testo non salvato. Il motore locale è verificato con dati reali in Node; la prova del nuovo lettore nel browser è in attesa di autorizzazione. |
-| Layout con zoom fino al 400%                   | Verificate disposizione a una colonna e assenza di overflow orizzontale anche a circa 312 px CSS. Non equivale a una prova su dispositivo mobile reale.                                                                                                        |
-| Chrome/Edge desktop        | Da verificare su dispositivo reale.                                                                                                                                                                                                                            |
-| Chrome Android                                 | Da verificare su dispositivo reale.                                                                                                                                                                                                                            |
-| Safari / iOS                                   | Da verificare su dispositivo reale.                                                                                                                                                                                                                            |
-
-Prima dell’uso in classe eseguire su ciascuno dei browser/dispositivi mancanti: anteprima e parole isolate (`Straße`, `mañana`, `thought`, `école` nelle lingue appropriate); testo con abbreviazioni; 1 e 3 letture; pause a zero e non zero; pausa/ripresa durante voce e countdown; pressioni rapide di ripeti/precedente/successivo; soluzione nascosta anche allo screen reader; cambio scheda e blocco/sblocco schermo durante voce e countdown, ritorno alla configurazione e ricaricamento. Annotare dispositivo, versione, voce e risultati: l’emulazione non certifica audio, pronuncia o comportamento di Safari/iOS.
+I test non richiedono chiavi né consumano quota Azure. `npm run build` controlla TypeScript e i percorsi degli asset Pages. La verifica dal vivo di Azure e del blocco schermo richiede una risorsa F0 configurata e telefoni reali.
 
 ## Deploy su GitHub Pages
 
@@ -115,12 +102,4 @@ La GitHub Action `.github/workflows/pages.yml` esegue `npm ci`, test e build su 
 
 L’amministratore del repository deve attivare una volta **Settings → Pages → Build and deployment → Source: GitHub Actions** e consentire l’esecuzione delle Actions. Se l’ambiente `github-pages` ha regole di approvazione, il deploy attenderà l’approvazione prevista da quelle regole. Fare poi il merge della PR in `main`, oppure eseguire **Actions → Verify and deploy Pages → Run workflow** sul ramo `main`.
 
-Il percorso pubblico previsto è `https://rickymusu-bit.github.io/dettati/`. `vite.config.ts` imposta esplicitamente `base: '/dettati/'`; per un repository con altro nome o un dominio personalizzato adattare quel valore. Il sito è interamente statico e non richiede segreti di deploy o servizi vocali a consumo.
-
-Verifica dell’aggiornamento raccolte del 28 novembre 2026: test di vocabolari, livelli, copie modificabili, limite delle parole, mescolamento prima dell’estrazione, modifiche indipendenti per lingua/tema/livello, lista personalizzata separata, ripetizione del sottoinsieme, mancata persistenza del materiale e corrispondenza tra lingua della voce e raccolta. Nella build di produzione aperta in Chromium sono stati controllati la raccolta Colori avanzata, rimozione di `rosso`, aggiunta di due espressioni e scelta di 5 parole su 31. Con zoom al 400% non è stato rilevato overflow orizzontale a circa 291 px CSS. Rimangono validi i limiti delle prove audio e su dispositivi reali indicati sopra.
-
-Verifica lingua e calendario del 28 novembre 2026: 81 test superati, inclusi cambio automatico di lingua della voce, preferenza per voci locali, preservazione delle varianti regionali nella stessa lingua, caricamento tardivo delle voci, blocco di anteprima/avvio senza una voce adatta, migrazione delle preferenze e gruppi completi del calendario nelle sei lingue. Nella build di produzione in Chromium sono stati verificati i 22 elementi del calendario intermedio in inglese e i 30 elementi avanzati in italiano: il campo della lingua vocale segue la raccolta, anche quando il browser non dispone di voci per riprodurla.
-
-Verifica della issue #5 del 28 novembre 2026: 92 test superati. Coperti home a due scelte, singola scheda attiva, tassonomia, conservazione delle modifiche tra sottoargomenti e composizioni, lista personale, blocco dell’elenco vuoto, impostazioni, voci britanniche mancanti/tardive, varianti francesi, estrazione casuale prima del limite, riavvio e privacy. Nella build di produzione in Chromium sono stati verificati accesso con Invio, scelta della lingua con i tasti freccia e focus visibile, percorso francese completo fino alle impostazioni, rimozione di lundi e aggiunta di École/New York senza perdita al cambio di sottoargomento, composizione Colori/Casa e preparazione britannica senza voci. Home e quattro passaggi non mostrano overflow orizzontale a circa 299 px CSS con zoom al 400%. Non si tratta di una certificazione di Chrome Android o Safari/iOS reali; audio e pronuncia restano da verificare con voci installate.
-
-Verifica economia informativa del 28 novembre 2026: 93 test e build Pages superati, incluso un test UI del conto alla rovescia unico durante pausa e ripresa. In Chromium verificati navigazione da tastiera, focus, modifica delle parole, avvio disabilitato senza voci e apertura di «Informazioni». Home, revisione parole, impostazioni e testo senza overflow orizzontale a 300 px CSS con zoom al 400%. Audio verificato solo con motore simulato.
+Il percorso pubblico previsto è `https://rickymusu-bit.github.io/dettati/`. `vite.config.ts` imposta esplicitamente `base: '/dettati/'`; per un repository con altro nome o un dominio personalizzato adattare quel valore. Il frontend è statico. Per Azure configura la variabile pubblica Actions `TTS_BACKEND_URL` con l’URL HTTPS del backend seguito da `/synthesize`, poi esegui una nuova build. Le credenziali Azure devono restare sul backend: vedi [la guida](server/README.md).

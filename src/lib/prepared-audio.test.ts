@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { prepareAudio, encodeWav } from "./prepared-audio";
-import type { RenderSpeech } from "./local-speech";
+import type { RenderSpeech } from "./audio-speech";
 const settings = {
   voice: { id: "en", name: "English", lang: "en-GB", local: true },
   rate: 0.75,

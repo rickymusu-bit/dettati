@@ -8,6 +8,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { prepareAudio } from "./lib/prepared-audio";
+import type { AudioSpeechEngine } from "./lib/audio-speech";
 import { wizardLanguages, type WizardLanguage } from "./lib/word-wizard";
 import type { SpeechEngine, SpeechRequest, Voice } from "./lib/speech";
 import { defaults, preferencesKey } from "./lib/preferences";
@@ -920,7 +922,7 @@ describe("text after selecting the language on home", () => {
   });
 });
 
-describe("prepared local audio in the app", () => {
+describe("prepared audio in the app", () => {
   function stubMedia() {
     const OriginalURL = URL;
     vi.stubGlobal(
@@ -934,45 +936,54 @@ describe("prepared local audio in the app", () => {
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
   }
-  it("prepares one file, waits for a playback gesture and reuses the clip on restart", async () => {
-    stubMedia();
-    localStorage.setItem(
-      preferencesKey,
-      JSON.stringify({ ...defaults, repetitions: 1, writePause: 2 }),
-    );
-    const engine = Object.assign(new MockEngine(), {
-      render: vi.fn(async () => ({
-        samples: new Int16Array(8000),
-        sampleRate: 8000,
-      })),
-    });
-    render(<App engine={engine} />);
-    customWords("SECRETONE,SECRETTWO");
-    settings();
-    await act(async () => {
-      fireEvent.click(button("Prepara il dettato"));
-    });
-    expect(screen.getByRole("status").textContent).toBe("Audio pronto");
-    expect(document.body.textContent).not.toContain("SECRETONE");
-    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-    fireEvent.click(button("Avvia il dettato"));
-    const audio = document.querySelector("audio")!;
-    expect(screen.getByRole("status").textContent).toBe("Ascolta");
-    act(() => {
-      audio.currentTime = 3.5;
-      audio.dispatchEvent(new Event("timeupdate"));
-    });
-    expect(
-      screen
-        .getByRole("progressbar", { name: "Segmenti completati" })
-        .getAttribute("value"),
-    ).toBe("1");
-    act(() => audio.dispatchEvent(new Event("ended")));
-    expect(screen.getByText("Dettato concluso.")).toBeTruthy();
-    fireEvent.click(button("Ripeti la sessione"));
-    expect(screen.getByRole("status").textContent).toBe("Ascolta");
-    expect(engine.render).toHaveBeenCalledTimes(2);
-  });
+  it.each([false, true])(
+    "prepares one file, waits for a playback gesture and reuses the clip on restart (batch=%s)",
+    async (batch) => {
+      stubMedia();
+      localStorage.setItem(
+        preferencesKey,
+        JSON.stringify({ ...defaults, repetitions: 1, writePause: 2 }),
+      );
+      const engine = Object.assign(new MockEngine(), {
+        render: vi.fn(async () => ({
+          samples: new Int16Array(8000),
+          sampleRate: 8000,
+        })),
+      });
+      const prepare = vi.fn<NonNullable<AudioSpeechEngine["prepare"]>>(
+        (segments, settings, signal, progress) =>
+          prepareAudio(engine.render, segments, settings, signal, progress),
+      );
+      if (batch) Object.assign(engine, { prepare });
+      render(<App engine={engine} />);
+      customWords("SECRETONE,SECRETTWO");
+      settings();
+      await act(async () => {
+        fireEvent.click(button("Prepara il dettato"));
+      });
+      expect(screen.getByRole("status").textContent).toBe("Audio pronto");
+      expect(document.body.textContent).not.toContain("SECRETONE");
+      expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+      fireEvent.click(button("Avvia il dettato"));
+      const audio = document.querySelector("audio")!;
+      expect(screen.getByRole("status").textContent).toBe("Ascolta");
+      act(() => {
+        audio.currentTime = 3.5;
+        audio.dispatchEvent(new Event("timeupdate"));
+      });
+      expect(
+        screen
+          .getByRole("progressbar", { name: "Segmenti completati" })
+          .getAttribute("value"),
+      ).toBe("1");
+      act(() => audio.dispatchEvent(new Event("ended")));
+      expect(screen.getByText("Dettato concluso.")).toBeTruthy();
+      fireEvent.click(button("Ripeti la sessione"));
+      expect(screen.getByRole("status").textContent).toBe("Ascolta");
+      expect(engine.render).toHaveBeenCalledTimes(2);
+      expect(prepare).toHaveBeenCalledTimes(batch ? 1 : 0);
+    },
+  );
   it("cancels preparation without allowing a late result to start playback", async () => {
     stubMedia();
     let complete!: (value: {

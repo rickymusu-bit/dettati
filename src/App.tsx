@@ -22,9 +22,14 @@ import {
 } from "./lib/word-wizard";
 import { languageOf, selectContentVoice } from "./lib/voice-selection";
 import { effectiveWordCount, selectDictationWords } from "./lib/collections";
-import { type SpeechEngine, type Voice } from "./lib/speech";
+import {
+  BrowserSpeechEngine,
+  type SpeechEngine,
+  type Voice,
+} from "./lib/speech";
 import { DictationSession, type PlaybackSession } from "./lib/session";
-import { LocalSpeechEngine, hasAudioRenderer } from "./lib/local-speech";
+import { hasAudioRenderer } from "./lib/audio-speech";
+import { AzureSpeechEngine } from "./lib/azure-speech";
 import { AudioSession } from "./lib/audio-session";
 import { useNavigationHistory } from "./lib/use-navigation-history";
 import { prepareAudio, type PreparedAudio } from "./lib/prepared-audio";
@@ -34,7 +39,9 @@ import {
   type Preferences,
 } from "./lib/preferences";
 
-const defaultEngine = new LocalSpeechEngine();
+const defaultEngine = import.meta.env.VITE_TTS_URL
+  ? new AzureSpeechEngine(import.meta.env.VITE_TTS_URL)
+  : new BrowserSpeechEngine();
 function baseLanguage(code: string) {
   return languageOf(code);
 }
@@ -376,16 +383,19 @@ export default function App({
       preparationController.current = controller;
       setPreparation({ done: 0, total: ordered.length });
       try {
-        const clip = await prepareAudio(
-          engine.render,
-          ordered,
-          settings,
-          controller.signal,
-          (done) => {
-            if (preparationController.current === controller)
-              setPreparation({ done, total: ordered.length });
-          },
-        );
+        const progress = (done: number) => {
+          if (preparationController.current === controller)
+            setPreparation({ done, total: ordered.length });
+        };
+        const clip = engine.prepare
+          ? await engine.prepare(ordered, settings, controller.signal, progress)
+          : await prepareAudio(
+              engine.render,
+              ordered,
+              settings,
+              controller.signal,
+              progress,
+            );
         if (controller.signal.aborted) return;
         preparedClip.current = clip;
         // Explicit second gesture starts a fully prepared stream on mobile Safari too.
@@ -790,19 +800,11 @@ export default function App({
               conserviamo solo le preferenze.
             </p>
             <p>
-              Le voci locali vengono caricate dal sito al primo utilizzo. Il
-              testo non viene inviato a servizi di sintesi. Il dettato viene
-              preparato come un unico audio, comprese le pause, e può continuare
-              a schermo bloccato. Il risparmio energetico o la chiusura del
-              browser possono interromperlo.
+              {hasAudioRenderer(engine)
+                ? "Il testo viene inviato a Microsoft Azure per generare la voce. Il dettato è un unico audio, comprese le pause, e può continuare a schermo bloccato. La chiusura del browser o il risparmio energetico possono interromperlo."
+                : "La lettura usa le voci del dispositivo. La continuità a schermo bloccato dipende dal browser."}
             </p>
-            <p>
-              Il testo resta nascosto finché scegli «Mostra soluzione». La pausa
-              e la ripresa conservano il punto esatto dell’audio.
-              <a href={`${import.meta.env.BASE_URL}vendor/espeak/SOURCE.txt`}>
-                Voci e licenza
-              </a>
-            </p>
+            <p>Il testo resta nascosto finché scegli «Mostra soluzione».</p>
           </details>
         </footer>
       </main>
