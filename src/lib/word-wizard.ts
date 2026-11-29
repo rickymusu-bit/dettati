@@ -4,7 +4,7 @@ import { parseWords } from "./segments";
 export const wizardLanguages = [
   {
     id: "en-GB",
-    name: "Inglese britannico",
+    name: "Inglese",
     contentLanguage: "en",
     requiredLocale: "en-GB",
     example: "sun\nhouse\ntoday",
@@ -18,14 +18,14 @@ export const wizardLanguages = [
   },
   {
     id: "es-ES",
-    name: "Spagnolo (castigliano)",
+    name: "Spagnolo",
     contentLanguage: "es",
     requiredLocale: "es-ES",
     example: "sol\ncasa\nhoy",
   },
   {
     id: "de-DE",
-    name: "Tedesco (Germania)",
+    name: "Tedesco",
     contentLanguage: "de",
     requiredLocale: "de-DE",
     example: "Sonne\nHaus\nheute",
