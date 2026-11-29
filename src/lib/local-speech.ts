@@ -20,15 +20,15 @@ export function hasAudioRenderer(
   return typeof (engine as Partial<AudioSpeechEngine>).render === "function";
 }
 const voices: Voice[] = [
-  { id: "local-en-GB", name: "Inglese britannico", lang: "en-GB", local: true },
+  { id: "local-en-GB", name: "Inglese", lang: "en-GB", local: true },
   { id: "local-fr-FR", name: "Francese", lang: "fr-FR", local: true },
   {
     id: "local-es-ES",
-    name: "Spagnolo (castigliano)",
+    name: "Spagnolo",
     lang: "es-ES",
     local: true,
   },
-  { id: "local-de-DE", name: "Tedesco (Germania)", lang: "de-DE", local: true },
+  { id: "local-de-DE", name: "Tedesco", lang: "de-DE", local: true },
 ];
 
 /** Produces PCM locally in a separate worker; never sends the material to a server. */

@@ -6,7 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { wizardLanguages, type WizardLanguage } from "./lib/word-wizard";
 import type { SpeechEngine, SpeechRequest, Voice } from "./lib/speech";
@@ -106,6 +106,10 @@ function add(text: string) {
   });
   fireEvent.click(button("Aggiungi"));
 }
+// Navigation is tested with real history separately; keep these synchronous UI tests isolated.
+beforeEach(() => {
+  vi.spyOn(window.history, "go").mockImplementation(() => {});
+});
 afterEach(() => {
   cleanup();
   localStorage.clear();

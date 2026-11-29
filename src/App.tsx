@@ -26,6 +26,7 @@ import { type SpeechEngine, type Voice } from "./lib/speech";
 import { DictationSession, type PlaybackSession } from "./lib/session";
 import { LocalSpeechEngine, hasAudioRenderer } from "./lib/local-speech";
 import { AudioSession } from "./lib/audio-session";
+import { useNavigationHistory } from "./lib/use-navigation-history";
 import { prepareAudio, type PreparedAudio } from "./lib/prepared-audio";
 import {
   loadPreferences,
@@ -115,6 +116,46 @@ export default function App({
   const [error, setError] = useState("");
   const previewToken = useRef(0);
   const configHeading = useRef<HTMLHeadingElement>(null);
+  useNavigationHistory(
+    {
+      view,
+      language: wizard.language,
+      step: wizard.step,
+      kind: wizard.kind,
+      themeIds: wizard.themeIds,
+      combining: wizard.combining,
+      playback: preparation !== null || session !== null,
+    },
+    (target) => {
+      cancelPreparation();
+      cancelPreview();
+      session?.dispose();
+      setSession(null);
+      preparedClip.current = null;
+      setRevealed(false);
+      setError("");
+      setWizard((current) => ({
+        ...current,
+        language: target.language,
+        step: target.step,
+        kind: target.kind,
+        themeIds: target.themeIds,
+        combining: target.combining,
+      }));
+      setPreferences((current) => ({
+        ...current,
+        contentLanguage: wizardLanguage(target.language).contentLanguage,
+        mode:
+          target.view === "text"
+            ? "text"
+            : target.view === "words"
+              ? "list"
+              : current.mode,
+      }));
+      setView(target.view);
+      requestAnimationFrame(() => configHeading.current?.focus());
+    },
+  );
   const materialLanguage = selectedLanguage.contentLanguage;
   const requiredLocale =
     selectedLanguage.requiredLocale ??
