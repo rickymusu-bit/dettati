@@ -233,3 +233,143 @@ it("sets native speed with preserved pitch and reports countdowns in real second
   });
   session.dispose();
 });
+
+function timeline(count = 4): PreparedAudio {
+  return {
+    blob: new Blob(["wav"]),
+    total: count,
+    duration: count * 2,
+    cues: Array.from({ length: count }, (_, index) => [
+      {
+        phase: "speaking" as const,
+        start: index * 2,
+        end: index * 2 + 1,
+        index,
+        reading: 1,
+        waitKind: "write" as const,
+      },
+      {
+        phase: "waiting" as const,
+        start: index * 2 + 1,
+        end: index * 2 + 2,
+        index,
+        reading: 1,
+        waitKind: "write" as const,
+      },
+    ]).flat(),
+  };
+}
+it("records first-heard order once and excludes words skipped with navigation", () => {
+  const { session, at } = setup(timeline());
+  session.start();
+  at(0.4);
+  session.navigate(1);
+  session.navigate(1);
+  at(4.5);
+  session.navigate(-1);
+  at(2.3);
+  session.repeat();
+  at(2.8);
+  session.finish();
+  expect(session.getSnapshot().heardIndices).toEqual([0, 2, 1]);
+  session.dispose();
+});
+it("collects uninterrupted playback while hidden at natural completion without callbacks", () => {
+  const { audio, session } = setup(timeline());
+  session.start();
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  document.dispatchEvent(new Event("visibilitychange"));
+  audio.currentTime = 8;
+  audio.dispatchEvent(new Event("ended"));
+  expect(session.getSnapshot().heardIndices).toEqual([0, 1, 2, 3]);
+  expect(vi.getTimerCount()).toBe(0);
+  session.dispose();
+});
+it("collects delayed media time before native pauses and lock-screen seeks, but not paused skips", () => {
+  const { audio, session, actions, at } = setup(timeline());
+  session.start();
+  audio.currentTime = 2.3;
+  audio.dispatchEvent(new Event("pause"));
+  expect(session.getSnapshot()).toMatchObject({
+    phase: "paused",
+    index: 1,
+    heardIndices: [0, 1],
+  });
+  session.navigate(1);
+  session.navigate(1);
+  expect(session.getSnapshot().heardIndices).toEqual([0, 1]);
+  session.resume();
+  at(6.2);
+  actions.get("seekto")!({ action: "seekto", seekTime: 4 });
+  at(4.4);
+  session.finish();
+  expect(session.getSnapshot().heardIndices).toEqual([0, 1, 3, 2]);
+  session.dispose();
+});
+it("does not count media before successful playback or after a failed start", async () => {
+  const { audio, session } = setup(timeline());
+  vi.mocked(audio.play).mockRejectedValueOnce(new Error("blocked"));
+  session.start();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(session.getSnapshot().phase).toBe("error");
+  session.finish();
+  expect(session.getSnapshot().heardIndices).toEqual([]);
+  session.dispose();
+});
+it.each(["muted", "volume"] as const)(
+  "blocks a silenced player (%s) and enables it with an explicit gesture",
+  (property) => {
+    const { audio, session, at } = setup(timeline());
+    if (property === "muted") audio.muted = true;
+    else audio.volume = 0;
+    audio.dispatchEvent(new Event("volumechange"));
+    session.start();
+    expect(audio.play).not.toHaveBeenCalled();
+    expect(session.getSnapshot()).toMatchObject({
+      phase: "idle",
+      silenced: true,
+      heardIndices: [],
+    });
+    session.enableAudio();
+    at(0.3);
+    expect(audio.play).toHaveBeenCalledOnce();
+    expect(session.getSnapshot()).toMatchObject({
+      silenced: false,
+      heardIndices: [0],
+    });
+    session.dispose();
+  },
+);
+it("pauses on mute without counting silence and resumes at the same media position", () => {
+  const { audio, session, at } = setup(timeline());
+  session.start();
+  audio.currentTime = 0.3;
+  audio.muted = true;
+  audio.dispatchEvent(new Event("volumechange"));
+  expect(session.getSnapshot()).toMatchObject({
+    phase: "paused",
+    silenced: true,
+    heardIndices: [0],
+  });
+  session.resume();
+  expect(audio.play).toHaveBeenCalledOnce();
+  session.enableAudio();
+  expect(audio.currentTime).toBe(0.3);
+  at(2.2);
+  session.finish();
+  expect(session.getSnapshot().heardIndices).toEqual([0, 1]);
+  session.dispose();
+});
+it("ignores late playing and volume events after manual pause or disposal", () => {
+  const { audio, session } = setup(timeline());
+  session.start();
+  session.pause();
+  audio.dispatchEvent(new Event("playing"));
+  expect(session.getSnapshot().phase).toBe("paused");
+  session.dispose();
+  const state = session.getSnapshot();
+  audio.muted = true;
+  audio.dispatchEvent(new Event("volumechange"));
+  expect(session.getSnapshot()).toBe(state);
+});

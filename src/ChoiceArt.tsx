@@ -105,13 +105,13 @@ export default function ChoiceArt({ kind }: { kind: ArtKind }) {
         <>
           <path
             d="M24 43 60 14l36 29v37H24V43Z"
-            fill="#bce8dc"
-            stroke="#43a78b"
+            fill="#E7C6D0"
+            stroke="#A5576F"
             strokeWidth="3"
           />
           <path
             d="m16 47 44-35 44 35"
-            stroke="#43a78b"
+            stroke="#A5576F"
             strokeWidth="7"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -129,22 +129,22 @@ export default function ChoiceArt({ kind }: { kind: ArtKind }) {
             height="62"
             rx="10"
             fill="#fff"
-            stroke="#a6b5df"
+            stroke="#DED1C8"
             strokeWidth="3"
           />
           <path
             d="M24 31a11 11 0 0 1 11-11h50a11 11 0 0 1 11 11v8H24v-8Z"
-            fill="#a591ee"
+            fill="#B38292"
           />
           <path
             d="M43 14v15m34-15v15"
-            stroke="#7d64d2"
+            stroke="#72263D"
             strokeWidth="6"
             strokeLinecap="round"
           />
           <path
             d="M41 52h9m17 0h9M41 66h9m17 0h9"
-            stroke="#aaa0d5"
+            stroke="#B38292"
             strokeWidth="6"
             strokeLinecap="round"
           />
@@ -188,13 +188,13 @@ export default function ChoiceArt({ kind }: { kind: ArtKind }) {
         <>
           <path
             d="M60 27C43 16 24 19 18 23v56c15-5 29-3 42 5 13-8 27-10 42-5V23c-6-4-25-7-42 4Z"
-            fill="#b8e6cb"
-            stroke="#48a878"
+            fill="#E7C6D0"
+            stroke="#A5576F"
             strokeWidth="3"
           />
           <path
             d="M60 28v56M30 38l18 2m-18 11 18 2m24-13 18-2M72 53l18-2"
-            stroke="#48a878"
+            stroke="#A5576F"
             strokeWidth="4"
             strokeLinecap="round"
           />
@@ -208,13 +208,13 @@ export default function ChoiceArt({ kind }: { kind: ArtKind }) {
             width="60"
             height="69"
             rx="9"
-            fill={kind === "mix" ? "#fff0bd" : "#e3d9fa"}
-            stroke={kind === "mix" ? "#d8ad43" : "#9a7fcf"}
+            fill={kind === "mix" ? "#fff0bd" : "#F1DBE1"}
+            stroke={kind === "mix" ? "#d8ad43" : "#A5576F"}
             strokeWidth="3"
           />
           <path
             d="M37 32h25M37 44h30M37 56h16"
-            stroke={kind === "mix" ? "#d8ad43" : "#9a7fcf"}
+            stroke={kind === "mix" ? "#d8ad43" : "#A5576F"}
             strokeWidth="4"
             strokeLinecap="round"
           />

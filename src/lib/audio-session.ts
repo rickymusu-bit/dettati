@@ -10,6 +10,9 @@ export class AudioSession implements PlaybackSession {
   private disposed = false;
   private playing = false;
   private generation = 0;
+  private recording = false;
+  private lastPosition = 0;
+  private heard = new Set<number>();
   private url: string;
   constructor(
     private clip: PreparedAudio,
@@ -26,6 +29,8 @@ export class AudioSession implements PlaybackSession {
       remaining: 0,
       waitKind: "repeat",
       error: "",
+      heardIndices: [],
+      silenced: audio.muted || audio.volume === 0,
     };
     this.url = URL.createObjectURL(clip.blob);
     audio.src = this.url;
@@ -40,6 +45,7 @@ export class AudioSession implements PlaybackSession {
     audio.addEventListener("pause", this.onPause);
     audio.addEventListener("ended", this.finish);
     audio.addEventListener("error", this.onError);
+    audio.addEventListener("volumechange", this.refreshVolume);
     document.addEventListener("visibilitychange", this.onVisibility);
   }
   getSnapshot = () => this.state;
@@ -54,12 +60,46 @@ export class AudioSession implements PlaybackSession {
     this.state = { ...this.state, ...patch };
     this.listeners.forEach((listener) => listener());
   }
+  /** Capture only continuous playback, before changing position or playback state. */
+  private captureHeard() {
+    const end = Math.max(
+      0,
+      Math.min(this.clip.duration, this.audio.currentTime),
+    );
+    const start = this.lastPosition;
+    this.lastPosition = end;
+    if (!this.recording || this.state.silenced || end <= start) return;
+    let changed = false;
+    for (const cue of this.clip.cues) {
+      if (cue.start >= end) break;
+      if (
+        cue.phase === "speaking" &&
+        cue.end > start &&
+        !this.heard.has(cue.index)
+      ) {
+        this.heard.add(cue.index);
+        changed = true;
+      }
+    }
+    if (changed) this.update({ heardIndices: [...this.heard] });
+  }
+  private refreshVolume = () => {
+    if (this.disposed || this.state.phase === "completed") return;
+    const silenced = this.audio.muted || this.audio.volume === 0;
+    // The interval preceding volumechange was played with the previous volume.
+    this.captureHeard();
+    if (silenced !== this.state.silenced) this.update({ silenced });
+    if (silenced && this.playing) this.pause();
+  };
   private onVisibility = () => {
     if (!document.hidden) this.sync();
   };
   private onPlaying = () => {
-    if (this.disposed || this.state.phase === "completed") return;
-    this.playing = true;
+    if (this.disposed || this.state.phase === "completed" || !this.playing)
+      return;
+    this.refreshVolume();
+    if (this.state.silenced) return;
+    this.recording = true;
     this.sync();
   };
   private onPause = () => {
@@ -70,16 +110,22 @@ export class AudioSession implements PlaybackSession {
       this.state.phase === "error"
     )
       return;
+    this.captureHeard();
+    this.recording = false;
     this.playing = false;
     this.update({ phase: "paused" });
+    this.sync();
     if (mediaOwner === this && this.media) this.media.playbackState = "paused";
   };
   private onError = () => {
+    this.captureHeard();
+    this.recording = false;
     this.playing = false;
     this.update({
       phase: "error",
       error: "Impossibile riprodurre l’audio. Premi Riprova.",
     });
+    this.sync();
     if (mediaOwner === this && this.media) this.media.playbackState = "paused";
   };
   private sync = () => {
@@ -89,6 +135,7 @@ export class AudioSession implements PlaybackSession {
       (this.state.phase === "idle" && !this.playing)
     )
       return;
+    this.captureHeard();
     const time = this.audio.currentTime;
     const cue = this.clip.cues.find(
       (item) => time >= item.start && time < item.end,
@@ -179,15 +226,25 @@ export class AudioSession implements PlaybackSession {
   }
   private play() {
     if (this.disposed || this.state.phase === "completed") return;
+    this.refreshVolume();
+    if (this.state.silenced) return;
     const token = ++this.generation;
     this.playing = true;
     this.update({ error: "" });
     this.sync();
     this.attachMedia();
     try {
-      void this.audio.play().catch(() => {
-        if (!this.disposed && token === this.generation) this.onError();
-      });
+      void this.audio
+        .play()
+        .then(() => {
+          if (!this.disposed && token === this.generation && this.playing) {
+            this.recording = true;
+            this.sync();
+          }
+        })
+        .catch(() => {
+          if (!this.disposed && token === this.generation) this.onError();
+        });
     } catch {
       if (token === this.generation) this.onError();
     }
@@ -197,10 +254,13 @@ export class AudioSession implements PlaybackSession {
   }
   pause() {
     if (this.disposed || !this.playing) return;
+    this.captureHeard();
     ++this.generation;
+    this.recording = false;
     this.playing = false;
     this.audio.pause();
     this.update({ phase: "paused" });
+    this.sync();
     if (mediaOwner === this && this.media) this.media.playbackState = "paused";
   }
   resume() {
@@ -211,12 +271,26 @@ export class AudioSession implements PlaybackSession {
     )
       this.play();
   }
+  enableAudio() {
+    if (this.disposed || this.state.phase === "completed") return;
+    this.audio.muted = false;
+    try {
+      this.audio.volume = 1;
+    } catch {
+      /* System-controlled volume. */
+    }
+    this.refreshVolume();
+    if (!this.state.silenced) this.resume();
+  }
   private seek(time: number) {
     if (this.disposed || this.state.phase === "completed") return;
+    this.captureHeard();
     this.audio.currentTime = Math.max(
       0,
       Math.min(this.clip.duration - 0.001, time),
     );
+    // A seek is not playback of the skipped interval.
+    this.lastPosition = this.audio.currentTime;
     this.sync();
   }
   repeat() {
@@ -246,7 +320,9 @@ export class AudioSession implements PlaybackSession {
   }
   finish = () => {
     if (this.disposed || this.state.phase === "completed") return;
+    this.captureHeard();
     ++this.generation;
+    this.recording = false;
     this.playing = false;
     this.update({ phase: "completed", remaining: 0 });
     this.audio.pause();
@@ -263,6 +339,7 @@ export class AudioSession implements PlaybackSession {
     this.audio.removeEventListener("pause", this.onPause);
     this.audio.removeEventListener("ended", this.finish);
     this.audio.removeEventListener("error", this.onError);
+    this.audio.removeEventListener("volumechange", this.refreshVolume);
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.audio.removeAttribute("src");
     this.audio.load();

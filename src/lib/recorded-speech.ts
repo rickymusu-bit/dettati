@@ -8,7 +8,7 @@ import type {
 } from "./audio-speech";
 import { encodeWav, prepareAudio } from "./prepared-audio";
 import { StaticAudioCatalog } from "./static-audio";
-import { canonicalSegment } from "./predefined-material";
+import { canonicalSegment, previewText } from "./predefined-material";
 import { wordKey } from "../../shared/word-key";
 
 export class RecordedSpeechEngine implements AudioSpeechEngine {
@@ -101,6 +101,9 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
       settings.rate,
     );
   }
+  async preloadPreview(voice: Voice, signal: AbortSignal) {
+    await this.load([previewText[voice.lang.split("-")[0]]], voice, signal);
+  }
   speak(request: SpeechRequest) {
     this.cancel();
     const preview = {
@@ -109,48 +112,58 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
       url: undefined as string | undefined,
     };
     this.preview = preview;
-    void this.render(
-      request.text,
-      request.voice,
-      request.rate,
-      preview.controller.signal,
-    )
-      .then(async (pcm) => {
-        if (this.preview !== preview) return;
-        preview.url = URL.createObjectURL(
-          encodeWav([pcm.samples], pcm.sampleRate),
-        );
-        preview.audio.src = preview.url;
-        preview.audio.playbackRate = request.rate;
-        preview.audio.preservesPitch = true;
-        preview.audio.onended = () => {
-          if (this.preview === preview) {
-            this.cancel();
-            request.onEnd();
-          }
-        };
-        preview.audio.onerror = () => {
-          if (this.preview === preview) {
-            this.cancel();
-            request.onError("Impossibile riprodurre l’anteprima. Riprova.");
-          }
-        };
-        try {
-          await preview.audio.play();
-        } catch {
-          throw new Error(
-            "Premi di nuovo «Ascolta la voce» per avviare l’anteprima.",
-          );
+    const play = async (pcm: SpeechSamples) => {
+      if (this.preview !== preview) return;
+      preview.url = URL.createObjectURL(
+        encodeWav([pcm.samples], pcm.sampleRate),
+      );
+      preview.audio.src = preview.url;
+      preview.audio.playbackRate = request.rate;
+      preview.audio.preservesPitch = true;
+      preview.audio.onended = () => {
+        if (this.preview === preview) {
+          this.cancel();
+          request.onEnd();
         }
-      })
-      .catch((error) => {
-        if (this.preview !== preview || preview.controller.signal.aborted)
-          return;
-        this.cancel();
-        request.onError(
-          error instanceof Error ? error.message : "Audio non disponibile.",
-        );
-      });
+      };
+      preview.audio.onerror = () => {
+        if (this.preview === preview) {
+          this.cancel();
+          request.onError("Impossibile riprodurre la prova. Riprova.");
+        }
+      };
+      try {
+        await preview.audio.play();
+      } catch {
+        throw new Error("Premi di nuovo il pulsante per ascoltare la prova.");
+      }
+    };
+    const fail = (error: unknown) => {
+      if (this.preview !== preview || preview.controller.signal.aborted) return;
+      this.cancel();
+      request.onError(
+        error instanceof Error ? error.message : "Audio non disponibile.",
+      );
+    };
+    const valid = recordedVoices.some(
+      (voice) =>
+        voice.id === request.voice.id && voice.lang === request.voice.lang,
+    );
+    const cached =
+      valid && canonicalSegment(request.text, request.voice.lang)
+        ? this.cache.get(this.key(request.text, request.voice))
+        : undefined;
+    // A warmed preview calls play synchronously in the user's click handler.
+    if (cached) void play(cached).catch(fail);
+    else
+      void this.render(
+        request.text,
+        request.voice,
+        request.rate,
+        preview.controller.signal,
+      )
+        .then(play)
+        .catch(fail);
   }
   cancel() {
     const previous = this.preview;

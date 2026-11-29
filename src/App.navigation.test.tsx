@@ -90,18 +90,15 @@ it("returns from predefined text to modes and languages", async () => {
   await travel("forward");
   expect(screen.getByText("Una giornata")).toBeTruthy();
 });
-it("uses the existing history entry for the visible ready-screen Back button", async () => {
+it("keeps mobile Back from the minimal ready screen without an extra UI button", async () => {
   const engine = mockEngine();
   render(<App engine={engine} />);
   mix();
   click("Conferma la lista");
   click("Continua");
   await screen.findByRole("button", { name: "Avvia il dettato" });
-  await act(async () => {
-    const popped = nextPop();
-    click("Indietro");
-    await popped;
-  });
+  expect(screen.queryByRole("button", { name: "Indietro" })).toBeNull();
+  await travel("back");
   expect(screen.getByRole("button", { name: "Continua" })).toBeTruthy();
   await travel("back");
   expect(screen.getByText("2/3")).toBeTruthy();
@@ -144,4 +141,34 @@ it("aborts loading on mobile Back and ignores late audio", async () => {
   );
   expect(document.querySelector("audio")).toBeNull();
   expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+});
+
+it("returns from solutions to the existing settings entry for a new dictation", async () => {
+  const engine = mockEngine();
+  render(<App engine={engine} />);
+  mix();
+  click("Conferma la lista");
+  click("Continua");
+  await screen.findByRole("button", { name: "Avvia il dettato" });
+  await act(async () => click("Avvia il dettato"));
+  act(() => {
+    const audio = document.querySelector("audio")!;
+    audio.currentTime = 0.05;
+    audio.dispatchEvent(new Event("timeupdate"));
+  });
+  click("Termina dettato");
+  expect(screen.getByRole("heading", { name: "Soluzioni" })).toBeTruthy();
+  await act(async () => {
+    const popped = nextPop();
+    click("Nuovo dettato");
+    await popped;
+  });
+  expect(screen.getByRole("button", { name: "Continua" })).toBeTruthy();
+  expect(document.querySelector("audio")).toBeNull();
+  await travel("back");
+  expect(screen.getByText("2/3")).toBeTruthy();
+  expect(
+    (screen.getByRole("checkbox", { name: "I colori" }) as HTMLInputElement)
+      .checked,
+  ).toBe(true);
 });

@@ -13,6 +13,7 @@ export type RenderSpeech = (
 ) => Promise<SpeechSamples>;
 export interface AudioSpeechEngine extends SpeechEngine {
   render: RenderSpeech;
+  preloadPreview?: (voice: Voice, signal: AbortSignal) => Promise<void>;
   prepare?: (
     segments: readonly string[],
     settings: SessionSettings,

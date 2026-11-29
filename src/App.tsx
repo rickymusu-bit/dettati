@@ -29,7 +29,7 @@ import { RecordedSpeechEngine } from "./lib/recorded-speech";
 import { predefinedTexts, previewText } from "./lib/predefined-material";
 import { AudioSession } from "./lib/audio-session";
 import { useNavigationHistory } from "./lib/use-navigation-history";
-import { prepareAudio, type PreparedAudio } from "./lib/prepared-audio";
+import { prepareAudio } from "./lib/prepared-audio";
 import {
   loadPreferences,
   savePreferences,
@@ -95,9 +95,8 @@ export default function App({
   const [session, setSession] = useState<PlaybackSession | null>(null);
   const [preparing, setPreparing] = useState(false);
   const preparationController = useRef<AbortController | null>(null);
-  const preparedClip = useRef<PreparedAudio | null>(null);
   const [solution, setSolution] = useState<string[]>([]);
-  const [revealed, setRevealed] = useState(false);
+  const [round, setRound] = useState(0);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState("");
   const previewToken = useRef(0);
@@ -116,8 +115,6 @@ export default function App({
       cancelPreview();
       session?.dispose();
       setSession(null);
-      preparedClip.current = null;
-      setRevealed(false);
       setError("");
       setWizard((current) => {
         const next = {
@@ -272,9 +269,7 @@ export default function App({
     cancelPreview();
     session?.dispose();
     setSession(null);
-    setRevealed(false);
     setError("");
-    preparedClip.current = null;
     setView(destination);
   }
   function goHome() {
@@ -293,13 +288,9 @@ export default function App({
   const planned = useMemo(
     () =>
       preferences.mode === "list"
-        ? selectDictationWords(
-            segments,
-            preferences.wordCount,
-            preferences.random,
-          )
+        ? selectDictationWords(segments, preferences.wordCount)
         : [...segments],
-    [segments, preferences.mode, preferences.wordCount, preferences.random],
+    [segments, preferences.mode, preferences.wordCount, round],
   );
   const sessionSize = planned.length;
   const configurationVisible =
@@ -346,24 +337,16 @@ export default function App({
     preparationController.current = null;
     setPreparing(false);
   }
-  async function begin(reuse = false) {
-    if (!voice || (!reuse && !canStart)) return;
+  async function begin() {
+    if (!voice || !canStart) return;
     cancelPreparation();
     cancelPreview();
     session?.dispose();
     setSession(null);
-    const ordered = reuse ? solution : planned;
+    const ordered = planned;
     const settings = { ...preferences, voice };
     setSolution(ordered);
-    setRevealed(false);
     setError("");
-    if (reuse && preparedClip.current) {
-      const next = new AudioSession(preparedClip.current);
-      setSession(next);
-      next.start();
-      return;
-    }
-    preparedClip.current = null;
     const controller = new AbortController();
     preparationController.current = controller;
     setPreparing(true);
@@ -381,7 +364,12 @@ export default function App({
             settings.rate,
           );
       if (controller.signal.aborted) return;
-      preparedClip.current = clip;
+      try {
+        await engine.preloadPreview?.(voice, controller.signal);
+      } catch {
+        /* Optional: the volume test can retry without blocking dictation. */
+      }
+      if (controller.signal.aborted) return;
       // Explicit second gesture starts a fully prepared stream on mobile Safari too.
       setSession(new AudioSession(clip));
     } catch (cause) {
@@ -399,11 +387,12 @@ export default function App({
     }
   }
 
-  function back() {
+  function newDictation() {
+    cancelPreview();
+    setError("");
     session?.dispose();
-    preparedClip.current = null;
     setSession(null);
-    setRevealed(false);
+    setRound((current) => current + 1);
     requestAnimationFrame(() => configHeading.current?.focus());
   }
 
@@ -494,7 +483,7 @@ export default function App({
         <label>
           {preferences.mode === "list"
             ? "Letture per parola"
-            : "Letture per segmento"}
+            : "Letture per frase"}
           <select
             value={preferences.repetitions}
             onChange={(event) =>
@@ -523,27 +512,6 @@ export default function App({
       </div>
       {preferences.mode === "list" && (
         <div className="word-session-options">
-          <fieldset className="order-field">
-            <legend>Ordine di lettura</legend>
-            <label>
-              <input
-                type="radio"
-                name="order"
-                checked={!preferences.random}
-                onChange={() => change("random", false)}
-              />{" "}
-              Come nella lista
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="order"
-                checked={preferences.random}
-                onChange={() => change("random", true)}
-              />{" "}
-              Casuale
-            </label>
-          </fieldset>
           <fieldset className="word-count">
             <legend>Quante parole dettare</legend>
             <label className="all-words">
@@ -635,13 +603,17 @@ export default function App({
         ) : session ? (
           <SessionView
             session={session}
-            repetitions={preferences.repetitions}
-            revealed={revealed}
+            mode={preferences.mode}
             solution={solution}
-            onReveal={() => setRevealed((value) => !value)}
-            onBack={back}
-            onRestart={() => begin(true)}
-            canRestart={!!voice}
+            previewing={previewing}
+            previewError={error}
+            onPreview={preview}
+            onStart={() => {
+              cancelPreview();
+              setError("");
+              session.start();
+            }}
+            onNew={newDictation}
           />
         ) : view === "home" ? (
           <section
@@ -770,108 +742,152 @@ function NumberField({
   max: number;
   onChange: (value: number) => void;
 }) {
+  const [draft, setDraft] = useState(String(value));
+  const editing = useRef(false);
+  useEffect(() => {
+    if (!editing.current) setDraft(String(value));
+  }, [value]);
+  function commit() {
+    editing.current = false;
+    const parsed = Number(draft);
+    const next =
+      draft.trim() && Number.isFinite(parsed)
+        ? Math.min(max, Math.max(0, Math.round(parsed)))
+        : value;
+    setDraft(String(next));
+    if (next !== value) onChange(next);
+  }
   return (
     <label>
       {label}
       <span className="number-field">
         <input
           type="number"
+          inputMode="numeric"
           min="0"
           max={max}
           step="1"
-          value={value}
+          value={draft}
+          onFocus={() => {
+            editing.current = true;
+          }}
           onChange={(event) => {
-            const n = event.target.valueAsNumber;
-            if (Number.isFinite(n)) onChange(Math.min(max, Math.max(0, n)));
+            setDraft(event.target.value);
+            const next = event.target.valueAsNumber;
+            if (Number.isInteger(next) && next >= 0 && next <= max)
+              onChange(next);
+          }}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
           }}
         />
-        <span>sec</span>
+        <span aria-hidden="true">sec</span>
       </span>
     </label>
   );
 }
 
+function VolumeAlert({ onEnable }: { onEnable: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => {
+      element.close();
+    };
+  }, []);
+  return (
+    <dialog
+      role="alertdialog"
+      ref={dialog}
+      className="volume-alert"
+      aria-labelledby="volume-title"
+      aria-describedby="volume-description"
+      onCancel={(event) => event.preventDefault()}
+    >
+      <h2 id="volume-title">Audio disattivato</h2>
+      <p id="volume-description">Riattiva l’audio o alza il volume.</p>
+      <button className="primary" onClick={onEnable} autoFocus>
+        Attiva audio
+      </button>
+    </dialog>
+  );
+}
+
 function SessionView({
   session,
-  repetitions,
-  revealed,
+  mode,
   solution,
-  onReveal,
-  onBack,
-  onRestart,
-  canRestart,
+  previewing,
+  previewError,
+  onPreview,
+  onStart,
+  onNew,
 }: {
   session: PlaybackSession;
-  repetitions: number;
-  revealed: boolean;
+  mode: Preferences["mode"];
   solution: string[];
-  onReveal: () => void;
-  onBack: () => void;
-  onRestart: () => void;
-  canRestart: boolean;
+  previewing: boolean;
+  previewError: string;
+  onPreview: () => void;
+  onStart: () => void;
+  onNew: () => void;
 }) {
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
-  const completed = state.phase === "completed";
+  const stage =
+    state.phase === "completed"
+      ? "completed"
+      : state.phase === "idle"
+        ? "ready"
+        : "active";
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
-  }, [completed]);
-  const status = {
-    idle: "",
-    speaking: "Ascolta",
-    waiting: state.waitKind === "repeat" ? "Pausa tra le letture" : "Scrivi",
-    paused: "In pausa",
-    completed: "Dettato concluso.",
-    error: "La voce si è interrotta",
-  }[state.phase];
+  }, [stage]);
+  const answers = state.heardIndices.map((index) => solution[index]);
   return (
-    <section className="session panel" aria-labelledby="session-title">
-      <h1 id="session-title" ref={heading} tabIndex={-1}>
-        Dettato
-      </h1>
-      {status && (
-        <p className="session-status" role="status">
-          {status}
-        </p>
-      )}
-      <div
-        className={`session-orb ${state.phase}`}
-        role={state.phase === "waiting" ? "timer" : undefined}
-        aria-label={state.phase === "waiting" ? "Secondi rimanenti" : undefined}
-        aria-hidden={state.phase === "waiting" ? undefined : true}
+    <section
+      className={`session panel session-${stage}`}
+      aria-labelledby="session-title"
+    >
+      <h1
+        id="session-title"
+        className={stage === "completed" ? undefined : "sr-only"}
+        ref={heading}
+        tabIndex={-1}
       >
-        {completed ? (
-          "✓"
-        ) : state.phase === "waiting" ? (
-          <>
-            {state.remaining}
-            <span className="timer-unit">sec</span>
-          </>
-        ) : state.phase === "paused" ? (
-          "Ⅱ"
-        ) : (
-          <Icon name="sound" />
-        )}
-      </div>
-      {state.phase === "idle" && (
-        <button className="primary" onClick={() => session.start()}>
-          Avvia il dettato
-        </button>
-      )}
-      {!completed && state.phase !== "idle" && (
+        {stage === "completed"
+          ? "Soluzioni"
+          : stage === "ready"
+            ? "Avvio del dettato"
+            : "Dettato in corso"}
+      </h1>
+      {stage === "ready" ? (
         <>
-          <p className="progress-label">
-            Segmento <strong>{state.index + 1}</strong> di{" "}
-            <strong>{state.total}</strong>
-            <span>
-              Lettura {state.reading} di {repetitions}
-            </span>
+          <p className="volume-advice">
+            Assicurati di sentire l’audio. Regola il volume del dispositivo.
           </p>
-          <progress
-            max={state.total}
-            value={state.index}
-            aria-label="Segmenti completati"
-          />
+          <div className="ready-controls">
+            <button className="secondary" onClick={onPreview}>
+              {previewing ? "Interrompi prova" : "Prova audio"}
+            </button>
+            <button className="primary" onClick={onStart}>
+              Avvia il dettato
+            </button>
+          </div>
+          {previewError && (
+            <p className="notice" role="alert">
+              {previewError}
+            </p>
+          )}
+        </>
+      ) : stage === "active" ? (
+        <>
+          <p className="word-position" role="status">
+            {mode === "list" ? "Parola" : "Frase"} {state.index + 1} di{" "}
+            {state.total}
+          </p>
           {state.error && (
             <p className="notice" role="alert">
               {state.error}
@@ -885,20 +901,20 @@ function SessionView({
             >
               Precedente
             </button>
-            {state.phase === "error" ? (
-              <button className="primary" onClick={() => session.repeat()}>
-                Riprova
-              </button>
-            ) : (
-              <button
-                className="primary"
-                onClick={() =>
-                  state.phase === "paused" ? session.resume() : session.pause()
-                }
-              >
-                {state.phase === "paused" ? "Riprendi" : "Pausa"}
-              </button>
-            )}
+            <button
+              className="primary"
+              onClick={() =>
+                state.phase === "paused" || state.phase === "error"
+                  ? session.resume()
+                  : session.pause()
+              }
+            >
+              {state.phase === "error"
+                ? "Riprova"
+                : state.phase === "paused"
+                  ? "Riprendi"
+                  : "Pausa"}
+            </button>
             <button
               className="secondary"
               onClick={() => session.navigate(1)}
@@ -907,62 +923,39 @@ function SessionView({
               Successivo
             </button>
           </div>
-          <div className="session-secondary">
-            <button className="text-button" onClick={() => session.repeat()}>
-              Ripeti segmento
-            </button>
-            <button className="text-button" onClick={() => session.finish()}>
-              Termina dettato
-            </button>
-          </div>
+          <button
+            className="text-button finish-button"
+            onClick={() => session.finish()}
+          >
+            Termina dettato
+          </button>
         </>
-      )}
-      {completed && (
+      ) : (
         <>
-          <div className="session-controls">
-            <button className="secondary" onClick={onBack}>
-              Indietro
-            </button>
-            <button
-              className="primary"
-              onClick={onRestart}
-              disabled={!canRestart}
-            >
-              Ripeti la sessione
-            </button>
-          </div>
-          {!canRestart && (
-            <p className="notice">
-              La voce non è più disponibile. Torna alla configurazione per
-              sceglierne una.
-            </p>
-          )}
-        </>
-      )}
-      <div className="solution-area">
-        <button
-          className="text-button"
-          onClick={onReveal}
-          aria-expanded={revealed}
-          aria-controls="solution"
-        >
-          {revealed ? "Nascondi soluzione" : "Mostra soluzione"}
-        </button>
-        {revealed && (
-          <div id="solution" className="solution">
-            <h2>La soluzione</h2>
-            <ol>
-              {solution.map((segment, index) => (
-                <li key={index}>{segment}</li>
+          {answers.length ? (
+            <ol className="solution">
+              {answers.map((answer, index) => (
+                <li key={index}>{answer}</li>
               ))}
             </ol>
-          </div>
-        )}
-      </div>
-      {!completed && (
-        <button className="secondary return-config" onClick={onBack}>
-          Indietro
-        </button>
+          ) : (
+            <p>
+              Nessuna {mode === "list" ? "parola ascoltata" : "frase ascoltata"}
+              .
+            </p>
+          )}
+          <button className="primary" onClick={onNew}>
+            Nuovo dettato
+          </button>
+        </>
+      )}
+      {state.silenced && stage !== "completed" && (
+        <VolumeAlert
+          onEnable={() => {
+            if (previewing) onPreview();
+            session.enableAudio();
+          }}
+        />
       )}
     </section>
   );

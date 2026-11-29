@@ -215,8 +215,7 @@ export function collectionLevels(theme: CollectionId) {
 export function selectDictationWords(
   words: readonly string[],
   count: number,
-  random: boolean,
 ): string[] {
-  const ordered = random ? shuffle(words) : [...words];
+  const ordered = shuffle(words);
   return ordered.slice(0, effectiveWordCount(words.length, count));
 }
