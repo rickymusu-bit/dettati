@@ -1,16 +1,13 @@
 import {
   useEffect,
   useRef,
-  useState,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
 } from "react";
 import ChoiceArt from "./ChoiceArt";
 import { themes, type Theme } from "./lib/collections";
-import { parseWords } from "./lib/segments";
 import {
-  addReviewWords,
   changeReviewTopics,
   createReview,
   editReview,
@@ -41,48 +38,47 @@ export default function WordWizard({
   settings: ReactNode;
   onBack: () => void;
 }) {
-  const [addition, setAddition] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     heading.current?.focus();
-  }, [state.step, state.combining]);
+  }, [state.step]);
   const names = ["Raccolta", "Parole", "Impostazioni"];
-  function review(kind: WizardState["kind"], themeIds: Theme[]) {
-    setAddition("");
+  function review(kind: WizardState["kind"], ids: Theme[]) {
     onChange((previous) => {
-      const next = {
-        ...previous,
-        kind,
-        themeIds,
-        combining: false,
-        step: 2 as const,
-      };
+      const next = { ...previous, kind, themeIds: ids, step: 2 as const };
       const key = wizardKey(next);
-      const nextTopics = wizardTopics(next.language, themeIds);
       const existing = previous.drafts[key];
       const prepared =
-        existing && kind === "combine"
-          ? changeReviewTopics(existing, nextTopics, [
-              ...existing.topicIds,
-              ...nextTopics
-                .filter((topic) => !existing.knownTopicIds.includes(topic.id))
-                .map((topic) => topic.id),
-            ])
-          : (existing ?? createReview(nextTopics));
+        existing ?? createReview(wizardTopics(next.language, ids), kind);
       return {
         ...next,
-        drafts: {
-          ...previous.drafts,
-          [key]: prepared,
-        },
+        themeIds: prepared.themeIds,
+        drafts: { ...previous.drafts, [key]: prepared },
+      };
+    });
+  }
+  function collections(ids: Theme[]) {
+    onChange((previous) => {
+      const key = wizardKey(previous);
+      const current = previous.drafts[key] ?? draft;
+      const nextTopics = wizardTopics(previous.language, ids);
+      const selected = nextTopics
+        .filter((topic) => current.topicSelections[topic.id] ?? true)
+        .map((topic) => topic.id);
+      const next = {
+        ...changeReviewTopics(current, nextTopics, selected),
+        themeIds: ids,
+      };
+      return {
+        ...previous,
+        themeIds: ids,
+        drafts: { ...previous.drafts, [key]: next },
       };
     });
   }
   function back() {
-    if (state.step === 1 && state.combining)
-      onChange((previous) => ({ ...previous, combining: false }));
-    else if (state.step === 1) onBack();
+    if (state.step === 1) onBack();
     else
       onChange((previous) => ({
         ...previous,
@@ -95,7 +91,7 @@ export default function WordWizard({
         <button className="text-button" onClick={onBack}>
           Torna alle modalità
         </button>
-        <span>{`${state.step}/3`}</span>
+        <span>{state.step}/3</span>
       </div>
       <ol
         className="wizard-progress"
@@ -120,74 +116,54 @@ export default function WordWizard({
         </h1>
         {state.step === 1 && (
           <>
-            {state.combining && (
-              <p className="field-hint">Seleziona almeno due raccolte.</p>
-            )}
             <div className="choice-grid collections-grid">
-              {themes.map((theme) =>
-                state.combining ? (
-                  <label
-                    className={`choice-card collection-choice ${state.themeIds.includes(theme.id) ? "chosen" : ""}`}
-                    key={theme.id}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={state.themeIds.includes(theme.id)}
-                      onChange={(event) => {
-                        const checked = event.target.checked;
-                        onChange((previous) => ({
-                          ...previous,
-                          themeIds: checked
-                            ? [...previous.themeIds, theme.id]
-                            : previous.themeIds.filter((id) => id !== theme.id),
-                        }));
-                      }}
-                    />
-                    <ChoiceArt kind={theme.id} />
-                    <strong>{wizardThemeName(theme.id)}</strong>
-                  </label>
-                ) : (
-                  <button
-                    className="choice-card collection-choice"
-                    key={theme.id}
-                    onClick={() => review("theme", [theme.id])}
-                  >
-                    <ChoiceArt kind={theme.id} />
-                    <strong>{wizardThemeName(theme.id)}</strong>
-                  </button>
-                ),
-              )}
+              {themes.map((theme) => (
+                <button
+                  className="choice-card collection-choice"
+                  key={theme.id}
+                  onClick={() => review("theme", [theme.id])}
+                >
+                  <ChoiceArt kind={theme.id} />
+                  <strong>{wizardThemeName(theme.id)}</strong>
+                </button>
+              ))}
             </div>
-            {!state.combining && (
-              <div className="choice-grid special-choices">
-                <button
-                  className="choice-card"
-                  onClick={() => review("custom", [])}
-                >
-                  <ChoiceArt kind="custom" />
-                  <strong>Scrivi la tua lista</strong>
-                </button>
-                <button
-                  className="choice-card"
-                  onClick={() =>
-                    onChange((previous) => ({
-                      ...previous,
-                      kind: "combine",
-                      themeIds:
-                        previous.kind === "combine" ? previous.themeIds : [],
-                      combining: true,
-                    }))
-                  }
-                >
-                  <ChoiceArt kind="combine" />
-                  <strong>Combina le raccolte</strong>
-                </button>
-              </div>
-            )}
+            <div className="choice-grid special-choices">
+              <button
+                className="choice-card"
+                onClick={() => review("custom", [])}
+              >
+                <ChoiceArt kind="custom" />
+                <strong>Crea la tua lista</strong>
+              </button>
+            </div>
           </>
         )}
         {state.step === 2 && (
           <>
+            {state.kind === "custom" && (
+              <fieldset className="custom-collections">
+                <legend>Raccolte</legend>
+                <div className="topic-options">
+                  {themes.map((theme) => (
+                    <label key={theme.id}>
+                      <input
+                        type="checkbox"
+                        checked={state.themeIds.includes(theme.id)}
+                        onChange={(event) =>
+                          collections(
+                            event.target.checked
+                              ? [...state.themeIds, theme.id]
+                              : state.themeIds.filter((id) => id !== theme.id),
+                          )
+                        }
+                      />
+                      <span>{wizardThemeName(theme.id)}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             {!!topics.length && (
               <div className="topic-groups">
                 {state.themeIds.map((theme) => (
@@ -224,13 +200,17 @@ export default function WordWizard({
                 ))}
               </div>
             )}
-            {state.kind === "custom" && (
+            {state.kind === "custom" ? (
               <>
                 <label htmlFor="review-text">Le parole da dettare</label>
                 <p className="field-hint" id="review-hint">
                   Separa con righe o virgole
                 </p>
                 <textarea
+                  spellCheck={false}
+                  lang={
+                    wizardLanguage(state.language).requiredLocale ?? "fr-FR"
+                  }
                   id="review-text"
                   aria-describedby="review-hint"
                   value={draft.text}
@@ -241,73 +221,50 @@ export default function WordWizard({
                     )
                   }
                 />
+                <p role="status">
+                  {draft.entries.length}{" "}
+                  {draft.entries.length === 1 ? "parola" : "parole"}
+                </p>
               </>
-            )}
-            <h2 className="review-heading">
-              La tua lista{" "}
-              <span role="status">
-                {draft.entries.length}{" "}
-                {draft.entries.length === 1 ? "parola" : "parole"}
-              </span>
-            </h2>
-            {draft.entries.length ? (
-              <ul
-                className="word-chips"
-                ref={list}
-                tabIndex={-1}
-                aria-label="Parole della lista"
-              >
-                {draft.entries.map((entry, index) => (
-                  <li key={index}>
-                    <span>{entry.text}</span>
-                    <button
-                      aria-label={`Rimuovi parola ${index + 1}: ${entry.text}`}
-                      onClick={() => {
-                        onDraft((current) => removeReviewEntry(current, index));
-                        requestAnimationFrame(() =>
-                          (list.current ?? heading.current)?.focus(),
-                        );
-                      }}
-                    >
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
             ) : (
-              <p className="empty-list">
-                {state.kind === "custom"
-                  ? "Aggiungi almeno una parola per continuare."
-                  : "Nessuna parola selezionata."}
-              </p>
-            )}
-            {state.kind === "custom" && (
-              <form
-                className="add-words"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (!parseWords(addition).length) return;
-                  onDraft((current) => addReviewWords(current, addition));
-                  setAddition("");
-                }}
-              >
-                <label htmlFor="add-words">Aggiungi parole</label>
-                <div>
-                  <input
-                    id="add-words"
-                    value={addition}
-                    onChange={(event) => setAddition(event.target.value)}
-                    placeholder="Separa con righe o virgole"
-                  />
-                  <button
-                    className="secondary"
-                    type="submit"
-                    disabled={!parseWords(addition).length}
+              <>
+                <h2 className="review-heading">
+                  La tua lista{" "}
+                  <span role="status">
+                    {draft.entries.length}{" "}
+                    {draft.entries.length === 1 ? "parola" : "parole"}
+                  </span>
+                </h2>
+                {draft.entries.length ? (
+                  <ul
+                    className="word-chips"
+                    ref={list}
+                    tabIndex={-1}
+                    aria-label="Parole della lista"
                   >
-                    Aggiungi
-                  </button>
-                </div>
-              </form>
+                    {draft.entries.map((entry, index) => (
+                      <li key={index}>
+                        <span>{entry.text}</span>
+                        <button
+                          aria-label={`Rimuovi parola ${index + 1}: ${entry.text}`}
+                          onClick={() => {
+                            onDraft((current) =>
+                              removeReviewEntry(current, index),
+                            );
+                            requestAnimationFrame(() =>
+                              (list.current ?? heading.current)?.focus(),
+                            );
+                          }}
+                        >
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="empty-list">Nessuna parola selezionata.</p>
+                )}
+              </>
             )}
           </>
         )}
@@ -316,15 +273,6 @@ export default function WordWizard({
           <button className="secondary" onClick={back}>
             Indietro
           </button>
-          {state.step === 1 && state.combining && (
-            <button
-              className="primary"
-              disabled={state.themeIds.length < 2}
-              onClick={() => review("combine", state.themeIds)}
-            >
-              Rivedi la lista
-            </button>
-          )}
           {state.step === 2 && (
             <button
               className="primary"

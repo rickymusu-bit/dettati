@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { wordKey } from "../../shared/word-key";
 import { afterEach, expect, it, vi } from "vitest";
 import { RecordedSpeechEngine } from "./recorded-speech";
 import { StaticAudioCatalog } from "./static-audio";
@@ -47,13 +48,16 @@ it("covers every public collection, example text segment and preview in the corr
       language.id,
       themes.map((theme) => theme.id),
     ))
-      for (const word of topic.words) expect(words.has(word)).toBe(true);
+      for (const word of topic.words)
+        expect(words.has(wordKey(word))).toBe(true);
     for (const phrase of segmentText(
       predefinedTexts[language.contentLanguage],
       locale,
     ))
-      expect(words.has(phrase)).toBe(true);
-    expect(words.has(previewText[language.contentLanguage])).toBe(true);
+      expect(words.has(wordKey(phrase))).toBe(true);
+    expect(words.has(wordKey(previewText[language.contentLanguage]))).toBe(
+      true,
+    );
   }
 });
 it("uses only static GETs for known material, across speed changes, repetitions and app reloads", async () => {

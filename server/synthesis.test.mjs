@@ -31,7 +31,6 @@ describe("Google Cloud synthesis", () => {
     { ...input, rate: 2 },
     { ...input, segments: [] },
     { ...input, segments: [" "] },
-    { ...input, segments: ["x".repeat(2001)] },
     { ...input, segments: Array(101).fill("word") },
     { ...input, segments: ["€".repeat(1700)] },
     { ...input, segments: ["&".repeat(1000)] },

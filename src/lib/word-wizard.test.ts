@@ -204,9 +204,9 @@ describe("thematic removals and custom editing", () => {
     expect(editReview(createReview([]), [], " ,\n ").entries).toEqual([]);
     const state = createWizardState();
     expect(
-      wizardKey({ ...state, kind: "combine", themeIds: ["home", "colors"] }),
+      wizardKey({ ...state, kind: "custom", themeIds: ["home", "colors"] }),
     ).toBe(
-      wizardKey({ ...state, kind: "combine", themeIds: ["colors", "home"] }),
+      wizardKey({ ...state, kind: "custom", themeIds: ["colors", "home"] }),
     );
     expect(wizardKey(state)).not.toBe(wizardKey({ ...state, language: "fr" }));
   });

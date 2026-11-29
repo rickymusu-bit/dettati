@@ -9,8 +9,14 @@ import {
 import { parseWords, segmentText } from "./lib/segments";
 import WordWizard from "./WordWizard";
 import ChoiceArt from "./ChoiceArt";
+import SpellingReview from "./SpellingReview";
+import { createSpellChecker, type SpellChecker } from "./lib/spelling";
+import { useSpellingReview } from "./lib/use-spelling-review";
+import { replaceSpelling } from "./lib/spelling-core";
+import { analyzeGeneration } from "./lib/generation-analysis";
 import {
   createReview,
+  editReview,
   createWizardState,
   wizardKey,
   wizardLanguages,
@@ -21,7 +27,7 @@ import {
   type ReviewDraft,
 } from "./lib/word-wizard";
 import { languageOf, selectContentVoice } from "./lib/voice-selection";
-import { effectiveWordCount, selectDictationWords } from "./lib/collections";
+import { selectDictationWords } from "./lib/collections";
 import {
   BrowserSpeechEngine,
   type SpeechEngine,
@@ -79,9 +85,19 @@ function Icon({ name }: { name: "book" | "sound" | "play" }) {
 
 export default function App({
   engine = defaultEngine,
+  spellChecker,
 }: {
   engine?: SpeechEngine;
+  spellChecker?: SpellChecker;
 }) {
+  const [checker] = useState(() => spellChecker ?? createSpellChecker());
+  useEffect(
+    () => () => {
+      if (!spellChecker) checker.dispose?.();
+    },
+    [checker, spellChecker],
+  );
+  const [, refreshAnalysis] = useState(0);
   const [preferences, setPreferences] = useState(loadPreferences);
   const [texts, setTexts] = useState<Partial<Record<WizardLanguage, string>>>(
     {},
@@ -103,7 +119,8 @@ export default function App({
     () => wizardTopics(wizard.language, wizard.themeIds),
     [wizard.language, wizard.themeIds],
   );
-  const draft = wizard.drafts[wizardKey(wizard)] ?? createReview(topics);
+  const draft =
+    wizard.drafts[wizardKey(wizard)] ?? createReview(topics, wizard.kind);
   const [voices, setVoices] = useState<Voice[]>(() => engine.voices());
   const [session, setSession] = useState<PlaybackSession | null>(null);
   const [preparation, setPreparation] = useState<{
@@ -125,7 +142,6 @@ export default function App({
       step: wizard.step,
       kind: wizard.kind,
       themeIds: wizard.themeIds,
-      combining: wizard.combining,
       playback: preparation !== null || session !== null,
     },
     (target) => {
@@ -136,14 +152,23 @@ export default function App({
       preparedClip.current = null;
       setRevealed(false);
       setError("");
-      setWizard((current) => ({
-        ...current,
-        language: target.language,
-        step: target.step,
-        kind: target.kind,
-        themeIds: target.themeIds,
-        combining: target.combining,
-      }));
+      setWizard((current) => {
+        const next = {
+          ...current,
+          language: target.language,
+          step: target.step,
+          kind: target.kind,
+          themeIds: target.themeIds,
+        };
+        const saved = current.drafts[wizardKey(next)];
+        return {
+          ...next,
+          themeIds:
+            target.kind === "custom"
+              ? (saved?.themeIds ?? target.themeIds)
+              : target.themeIds,
+        };
+      });
       setPreferences((current) => ({
         ...current,
         contentLanguage: wizardLanguage(target.language).contentLanguage,
@@ -242,7 +267,10 @@ export default function App({
       const key = wizardKey(current);
       const currentDraft =
         current.drafts[key] ??
-        createReview(wizardTopics(current.language, current.themeIds));
+        createReview(
+          wizardTopics(current.language, current.themeIds),
+          current.kind,
+        );
       return {
         ...current,
         drafts: { ...current.drafts, [key]: update(currentDraft) },
@@ -256,7 +284,6 @@ export default function App({
       ...current,
       language,
       step: 1,
-      combining: false,
     }));
     setPreferences((current) => ({
       ...current,
@@ -267,7 +294,7 @@ export default function App({
   function enterWords() {
     cancelPreview();
     setPreferences((current) => ({ ...current, mode: "list" }));
-    setWizard((current) => ({ ...current, step: 1, combining: false }));
+    setWizard((current) => ({ ...current, step: 1 }));
     setView("words");
   }
   function enterText() {
@@ -298,15 +325,53 @@ export default function App({
         : segmentText(text, voiceSelection.lang),
     [text, draft.text, preferences.mode, voiceSelection.lang],
   );
-  const sessionSize =
-    preferences.mode === "list"
-      ? effectiveWordCount(segments.length, preferences.wordCount)
-      : segments.length;
+  const planned = useMemo(
+    () =>
+      preferences.mode === "list"
+        ? selectDictationWords(
+            segments,
+            preferences.wordCount,
+            preferences.random,
+          )
+        : [...segments],
+    [segments, preferences.mode, preferences.wordCount, preferences.random],
+  );
+  const sessionSize = planned.length;
+  const configurationVisible =
+    view === "text" || (view === "words" && wizard.step === 3);
+  const locale = selectedLanguage.requiredLocale ?? "fr-FR";
+  const analysis =
+    voice && hasAudioRenderer(engine) && engine.analyze
+      ? engine.analyze(planned, voice)
+      : analyzeGeneration(planned, locale);
+  const spelling = useSpellingReview(
+    analysis.pending,
+    locale,
+    `${wizard.language}:${preferences.mode === "text" ? "text" : wizardKey(wizard)}`,
+    checker,
+    configurationVisible && !analysis.error && !!voice && engine.supported,
+  );
   const canStart =
     !!voice &&
     sessionSize > 0 &&
     engine.supported &&
-    (view === "text" || (view === "words" && wizard.step === 3));
+    configurationVisible &&
+    !analysis.error &&
+    spelling.ready;
+  function correctSpelling(word: string, suggestion: string) {
+    cancelPreview();
+    setError("");
+    if (preferences.mode === "text")
+      setText(replaceSpelling(text, locale, word, suggestion));
+    else
+      updateDraft((current) =>
+        editReview(
+          current,
+          topics,
+          replaceSpelling(current.text, locale, word, suggestion),
+        ),
+      );
+  }
 
   function cancelPreview() {
     ++previewToken.current;
@@ -353,15 +418,19 @@ export default function App({
     cancelPreview();
     session?.dispose();
     setSession(null);
-    const ordered = reuse
-      ? solution
-      : preferences.mode === "list"
-        ? selectDictationWords(
-            segments,
-            preferences.wordCount,
-            preferences.random,
-          )
-        : [...segments];
+    const ordered = reuse ? solution : planned;
+    const latest =
+      hasAudioRenderer(engine) && engine.analyze
+        ? engine.analyze(ordered, voice)
+        : analyzeGeneration(ordered, locale);
+    if (
+      !reuse &&
+      (latest.error ||
+        JSON.stringify(latest.pending) !== JSON.stringify(analysis.pending))
+    ) {
+      refreshAnalysis((n) => n + 1);
+      return;
+    }
     const settings = { ...preferences, voice };
     setSolution(ordered);
     setRevealed(false);
@@ -620,6 +689,16 @@ export default function App({
           </fieldset>
         </div>
       )}
+      <p className="generation-counter" role="status">
+        Caratteri da generare: {analysis.characters.toLocaleString("it-IT")}
+        /5.000
+      </p>
+      {analysis.error && (
+        <p className="notice" role="alert">
+          {analysis.error}
+        </p>
+      )}
+      <SpellingReview review={spelling} onCorrect={correctSpelling} />
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -808,6 +887,12 @@ export default function App({
                 : "La lettura usa le voci del dispositivo. La continuità a schermo bloccato dipende dal browser."}
             </p>
             <p>Il testo resta nascosto finché scegli «Mostra soluzione».</p>
+            <p>
+              Il controllo ortografico avviene sul dispositivo.{" "}
+              <a href={`${import.meta.env.BASE_URL}vendor/spelling/NOTICE.txt`}>
+                Licenze dei dizionari
+              </a>
+            </p>
           </details>
         </footer>
       </main>

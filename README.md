@@ -36,13 +36,13 @@ Le voci Google Neural2 sono `en-GB` (A/B), `fr-FR` (F/G), `es-ES` (A/F) e `de-DE
 
 ### Lista di parole
 
-1. **Raccolta**: scegli un riquadro tematico, **Scrivi la tua lista**, oppure **Combina le raccolte**. La composizione richiede almeno due raccolte e porta alla stessa revisione. Le raccolte iniziali sono Tempo e stagioni, Colori, Oggetti della casa e Giorni e mesi.
-2. **Parole**: al primo ingresso tutti i sottoargomenti sono selezionati. Leggi l’intera lista e il conteggio, deseleziona gli argomenti, togli singole parole. Le raccolte tematiche, anche combinate, non consentono aggiunte o modifiche libere. **Scrivi la tua lista** conserva il campo per inserire e modificare le proprie parole, oltre al comando **Aggiungi**. Parsing per righe e virgole, con accenti, maiuscole ed espressioni composte conservati; gli elementi vuoti vengono ignorati. Non puoi confermare una lista vuota.
+1. **Raccolta**: scegli un tema oppure **Crea la tua lista**. Le raccolte iniziali sono Tempo e stagioni, Colori, Oggetti della casa e Giorni e mesi.
+2. **Parole**: nei temi puoi selezionare i sottoargomenti e togliere parole. **Crea la tua lista** riunisce lista personale e composizione: scegli zero, una o più raccolte, poi aggiungi, modifica o cancella parole nello stesso editor multilinea. Parsing per righe e virgole, con accenti, maiuscole ed espressioni composte conservati. Le parole tematiche condivise compaiono una volta; le ripetizioni scritte manualmente sono conservate. Le scelte dei sottoargomenti e le rimozioni rimangono quando una raccolta viene tolta e riaggiunta. La lista deve contenere almeno una parola.
 3. **Impostazioni**: la scelta della voce compare solo con più voci della stessa variante; con una sola voce viene usata automaticamente, con zero voci adatte anteprima e avvio sono bloccati. Una voce salvata non più disponibile viene sostituita solo con una della stessa variante. Scegli anteprima, velocità, ripetizioni, pause, ordine e quantità. Non c’è una seconda scelta della lingua indipendente. L’ordine casuale mescola l’intero insieme prima di estrarre il numero di parole richiesto. Le letture sono 1–3; le pause tra letture 0–30 s e per scrivere 0–120 s. Velocità Facile 0.75×, Intermedio 1× e Difficile 1.2×, con regolazione fine 0.5–1.5×. Pause e ripetizioni restano indipendenti dalla velocità.
 
 **Indietro**, **Torna alle modalità** e **Cambia lingua** conservano le scelte e le modifiche nella pagina corrente. Il tasto Indietro del telefono/browser segue le viste interne e i passaggi della lista; Avanti recupera le scelte senza riavviare audio o preparazione. La cronologia contiene solo identificatori di navigazione, mai testi o parole personali. I materiali delle diverse lingue e delle diverse composizioni restano separati in memoria. Il ricaricamento riparte dalla home e non recupera le parole personali.
 
-Nelle raccolte tematiche le parole eliminate non vengono ripristinate da un semplice cambio di selezione. I cambi aggiornano solo le parole degli argomenti. Nelle composizioni una parola comune a più raccolte compare una sola volta. La lista personale conserva accenti, maiuscole, espressioni e ripetizioni intenzionali; ogni rimozione riguarda una singola occorrenza.
+Le parole eliminate non vengono ripristinate da un semplice cambio di selezione. Nell'editor personale, modificare una parola tematica la rende una voce personale e conserva la rimozione dell'originale. Le bozze personali sono separate per lingua e conservano le raccolte selezionate; il tasto Indietro/Avanti non cancella le modifiche.
 
 La tassonomia iniziale è volutamente piccola:
 
@@ -82,6 +82,18 @@ L’interfaccia usa `Helvetica, Arial, sans-serif`, inclusi titoli, campi e cont
 - `src/lib/session.ts`: adapter storico Web Speech e macchina a stati esplicita `idle → speaking → waiting → … → completed`, con `paused` ed `error`. È l’unico proprietario del timer di sessione. Ogni interruzione invalida i callback tramite un contatore di generazione. Le pause iniziano solo dopo `onEnd`, senza stimare la durata dell’audio.
 - `src/lib/speech.ts`: contratto del motore vocale e adapter Web Speech, usato quando il backend Google Cloud non è configurato.
 - `src/lib/preferences.ts`: preferenze validate e versionate in `localStorage`, con fallback quando lo storage è bloccato o corrotto.
+
+## Limite e controllo ortografico
+
+Il limite è **5.000 caratteri da generare per dettato**, contati come caratteri Unicode dopo la normalizzazione. Il contatore nelle impostazioni usa il sottoinsieme effettivamente scelto, anche casuale: cambiare velocità o ripetizioni non effettua una nuova estrazione. Il limite non tronca il materiale e non è un tetto mensile di spesa.
+
+Il riconoscimento cerca in tutte le raccolte della lingua selezionata. Le grafie Unicode equivalenti e gli apostrofi tipografici condividono l'audio; maiuscole e accenti restano distinti. Parole predefinite e campioni già in cache per la voce scelta non consumano il limite; i duplicati da sintetizzare sono contati una sola volta. Nei testi viene contato l'intero segmento nuovo, con spazi e punteggiatura, senza montare frasi da audio di singole parole. Un audio predefinito mancante resta un errore di pubblicazione e non produce una chiamata Google.
+
+Le parole nuove della selezione vengono controllate localmente con nspell e dizionari Hunspell per inglese britannico, francese, spagnolo e tedesco. Il dizionario viene caricato soltanto quando serve, in un Web Worker; il primo caricamento può richiedere alcuni secondi. Si può scegliere una correzione proposta o **Mantieni questa parola**, utile anche per nomi propri e parole rare. Per correggere liberamente si può tornare all'editor. Le conferme restano solo in memoria per bozza, lingua e grafia.
+
+La preparazione resta bloccata mentre il controllo è in corso, se il dizionario non si carica o se rimangono parole da rivedere. Un errore permette di riprovare il controllo. I suggerimenti sono al massimo tre; per termini oltre 32 caratteri non vengono calcolate alternative onerose, ma restano controllo e conferma. Numeri e punteggiatura non sono errori ortografici. Il materiale del controllo non viene inviato a un servizio esterno.
+
+Ogni richiesta Google rispetta comunque 5.000 byte UTF-8 compreso il markup, attraverso la suddivisione automatica. Restano il limite di 1.000 segmenti e di 20 minuti di audio. `npm run spelling:prepare` copia i dizionari e le relative licenze nella build; le dipendenze e le origini esatte sono indicate nel link **Licenze dei dizionari** dentro Informazioni.
 
 ## Privacy e audio
 

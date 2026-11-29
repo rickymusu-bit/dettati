@@ -29,6 +29,19 @@ async function response(count = 2) {
 }
 afterEach(() => vi.unstubAllGlobals());
 describe("Google Cloud dictation audio", () => {
+  it("rejects over-budget preparation before any download or synthesis", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const words = Array.from(
+      { length: 100 },
+      (_, i) => String(i).padStart(3, "0") + "x".repeat(47),
+    );
+    words[99] += "x";
+    await expect(
+      engine().prepare(["Monday", ...words], settings, signal(), vi.fn()),
+    ).rejects.toThrow("5.000");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("synthesizes each distinct word once, composes repetitions locally and reuses cached speech", async () => {
     const fetcher = vi
       .fn()
@@ -95,8 +108,8 @@ describe("Google Cloud dictation audio", () => {
       engine().render("newwordone", { ...voice, lang: "en-US" }, 1, signal()),
     ).rejects.toThrow("Voce");
     await expect(
-      engine().render("x".repeat(2001), voice, 1, signal()),
-    ).rejects.toThrow("lunga");
+      engine().render("x".repeat(5001), voice, 1, signal()),
+    ).rejects.toThrow("5.000");
     await expect(
       engine().prepare(
         Array(11).fill("newwordone"),

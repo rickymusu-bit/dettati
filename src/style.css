@@ -1276,3 +1276,8 @@ progress::-webkit-progress-value {
 .mode-title {
   font-size: clamp(1.25rem, 4vw, 1.75rem);
 }
+
+.spelling-issue { margin-block: 12px; }
+.spelling-issue > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.generation-counter { font-weight: 600; }
+.custom-collections { margin-block: 20px; }

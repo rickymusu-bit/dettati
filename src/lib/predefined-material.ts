@@ -1,3 +1,4 @@
+import { wordKey } from "../../shared/word-key";
 import { themes } from "./collections";
 import { segmentText } from "./segments";
 import { wizardLanguages, wizardTopics } from "./word-wizard";
@@ -31,11 +32,41 @@ export function predefinedSegments(locale: string): string[] {
         ).flatMap((topic) => topic.words),
         ...segmentText(predefinedTexts[language.contentLanguage], locale),
         previewText[language.contentLanguage],
-      ].map((text) => text.normalize("NFC")),
+      ].map((text) => wordKey(text)),
     ),
   ];
 }
 
 export function recordingKey(voice: string, text: string) {
-  return JSON.stringify([voice, text.normalize("NFC")]);
+  return JSON.stringify([voice, wordKey(text)]);
+}
+
+const indexes = new Map<string, Map<string, string>>();
+export function canonicalSegment(
+  text: string,
+  locale: string,
+): string | undefined {
+  let index = indexes.get(locale);
+  if (!index) {
+    index = new Map(
+      predefinedSegments(locale).map((item) => [wordKey(item), item]),
+    );
+    indexes.set(locale, index);
+  }
+  return index.get(wordKey(text));
+}
+export function predefinedWords(locale: string): Set<string> {
+  const language = wizardLanguages.find(
+    (item) => item.contentLanguage === locale.split("-")[0],
+  );
+  return new Set(
+    language
+      ? wizardTopics(
+          language.id,
+          themes.map((theme) => theme.id),
+        )
+          .flatMap((topic) => topic.words)
+          .map(wordKey)
+      : [],
+  );
 }

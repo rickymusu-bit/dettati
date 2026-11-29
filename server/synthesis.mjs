@@ -28,7 +28,7 @@ export function validateRequest(input) {
     !input.segments.length ||
     input.segments.length > 100 ||
     input.segments.some(
-      (item) => typeof item !== "string" || !item.trim() || item.length > 2000,
+      (item) => typeof item !== "string" || !item.trim(),
     ) ||
     speechRequestBytes(input.segments) > maximumSsmlBytes
   )

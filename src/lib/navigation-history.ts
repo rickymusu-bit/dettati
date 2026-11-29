@@ -1,16 +1,14 @@
 import type { WizardState } from "./word-wizard";
 
-export interface NavigationView extends Pick<
-  WizardState,
-  "language" | "step" | "kind" | "themeIds" | "combining"
-> {
+export interface NavigationView
+  extends Pick<WizardState, "language" | "step" | "kind" | "themeIds"> {
   view: "home" | "mode" | "words" | "text";
   playback: boolean;
 }
 const stateKey = "dettatiNavigation";
 function key(route: NavigationView) {
   if (route.view === "home") return "home";
-  const page = route.view === "words" ? `${route.step}:${route.combining}` : "";
+  const page = route.view === "words" ? `${route.step}` : "";
   return `${route.view}:${route.language}:${page}:${route.playback}`;
 }
 function copy(route: NavigationView): NavigationView {

@@ -9,7 +9,8 @@ import type {
 import { encodeWav, prepareAudio } from "./prepared-audio";
 import { StaticAudioCatalog } from "./static-audio";
 import { decodeSynthesisResult } from "./speech-result";
-import { speechBatches } from "../../shared/tts-request";
+import { analyzeGeneration } from "./generation-analysis";
+import { wordKey } from "../../shared/word-key";
 
 export class RecordedSpeechEngine implements AudioSpeechEngine {
   readonly supported =
@@ -31,8 +32,12 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     return () => {};
   }
   private key(text: string, voice: Voice) {
-    return JSON.stringify([text.normalize("NFC"), voice.id]);
+    return JSON.stringify([wordKey(text), voice.id]);
   }
+  analyze = (segments: readonly string[], voice: Voice) =>
+    analyzeGeneration(segments, voice.lang, (text) =>
+      this.cache.has(this.key(text, voice)),
+    );
   private store(key: string, pcm: SpeechSamples) {
     this.cache.delete(key);
     let size = [...this.cache.values()].reduce(
@@ -58,16 +63,18 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     )
       throw new Error("Voce non disponibile.");
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
+    const inspection = this.analyze(segments, voice);
+    if (inspection.error) throw new Error(inspection.error);
     const material = new Map<string, SpeechSamples>();
-    if (segments.some((text) => text.length > 2000))
-      throw new Error(
-        "Una voce della lista è troppo lunga. Dividila in più righe.",
-      );
+    const unique = [...new Set(segments.map(wordKey))];
+    // Pin cached PCM for the entire preparation, even when new downloads evict the LRU.
+    const held = new Map(
+      unique.map((text) => [text, this.cache.get(this.key(text, voice))]),
+    );
     const missing: string[] = [];
-    for (const text of new Set(segments)) {
+    for (const text of unique) {
       const pcm =
-        this.cache.get(this.key(text, voice)) ??
-        (await this.catalog.read(text, voice, signal));
+        held.get(text) ?? (await this.catalog.read(text, voice, signal));
       if (pcm) {
         material.set(text, pcm);
         this.store(this.key(text, voice), pcm);
@@ -77,7 +84,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
       throw new Error(
         "Servizio vocale non configurato per i contenuti personalizzati.",
       );
-    for (const batch of speechBatches(missing)) {
+    for (const batch of inspection.requests) {
       if (signal.aborted) throw new DOMException("Annullato", "AbortError");
       const response = await fetch(this.endpoint!, {
         method: "POST",
@@ -107,7 +114,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
   }
   render: RenderSpeech = async (text, voice, _rate, signal) => {
     const material = await this.load([text], voice, signal);
-    return material.get(text)!;
+    return material.get(wordKey(text))!;
   };
   async prepare(
     segments: readonly string[],
@@ -119,17 +126,13 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
       (settings.repeatPause * (settings.repetitions - 1) +
         settings.writePause) *
       segments.length;
-    if (
-      pauses > 1200 ||
-      segments.length > 1000 ||
-      segments.reduce((sum, text) => sum + text.length, 0) > 30000
-    )
+    if (pauses > 1200 || segments.length > 1000)
       throw new Error(
         "Il dettato è troppo lungo. Riduci le parole o le pause.",
       );
     const material = await this.load(segments, settings.voice, signal);
     return prepareAudio(
-      async (text) => material.get(text)!,
+      async (text) => material.get(wordKey(text))!,
       segments,
       settings,
       signal,

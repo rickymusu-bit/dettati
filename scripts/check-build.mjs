@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
@@ -41,4 +41,29 @@ for (const file of recordings) {
 }
 console.log(
   `File audio statici inclusi nella build Pages: ${recordings.size}.`,
+);
+
+for (const locale of ["en-GB", "fr-FR", "es-ES", "de-DE"]) {
+  for (const file of ["index.aff", "index.dic", "license", "readme.md"])
+    assert(
+      (await stat(resolve(directory, "vendor/spelling", locale, file))).size >
+        0,
+      `Dizionario o licenza mancante: ${locale}/${file}`,
+    );
+}
+for (const file of [
+  "NOTICE.txt",
+  "GPL-2.0.txt",
+  "MPL-1.1.txt",
+  "MPL-2.0.txt",
+  "nspell-license.txt",
+])
+  assert((await stat(resolve(directory, "vendor/spelling", file))).size > 0);
+console.log("Dizionari ortografici e licenze inclusi nella build Pages.");
+
+assert(
+  (await readdir(resolve(directory, "assets"))).some((file) =>
+    /^spelling-worker-.*\.js$/u.test(file),
+  ),
+  "Worker ortografico mancante nella build.",
 );

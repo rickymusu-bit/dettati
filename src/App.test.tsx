@@ -8,6 +8,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+vi.mock("./lib/spelling", () => ({
+  createSpellChecker: () => ({ check: () => [] }),
+}));
 import { prepareAudio } from "./lib/prepared-audio";
 import type { AudioSpeechEngine } from "./lib/audio-speech";
 import { wizardLanguages, type WizardLanguage } from "./lib/word-wizard";
@@ -93,7 +96,7 @@ function openText(language: WizardLanguage = "en-GB") {
 }
 function customWords(text: string, language: WizardLanguage = "en-GB") {
   openWords(language);
-  fireEvent.click(button(/Scrivi la tua lista/));
+  fireEvent.click(button(/Crea la tua lista/));
   if (text)
     fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
       target: { value: text },
@@ -103,10 +106,12 @@ function settings() {
   fireEvent.click(button("Conferma la lista"));
 }
 function add(text: string) {
-  fireEvent.change(screen.getByLabelText("Aggiungi parole"), {
-    target: { value: text },
+  const editor = screen.getByLabelText(
+    "Le parole da dettare",
+  ) as HTMLTextAreaElement;
+  fireEvent.change(editor, {
+    target: { value: [editor.value, text].filter(Boolean).join("\n") },
   });
-  fireEvent.click(button("Aggiungi"));
 }
 // Navigation is tested with real history separately; keep these synchronous UI tests isolated.
 beforeEach(() => {
@@ -139,19 +144,22 @@ describe("home and guided word preparation", () => {
     expect(screen.getByText("1/3")).toBeTruthy();
     expect(document.activeElement?.textContent).toBe("Raccolta");
     expect(screen.queryByRole("radio")).toBeNull();
-    expect(button(/Scrivi la tua lista/)).toBeTruthy();
-    expect(button(/Combina le raccolte/)).toBeTruthy();
+    expect(button(/Crea la tua lista/)).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: /Combina le raccolte/ }),
+    ).toBeNull();
     fireEvent.click(button("Indietro"));
     expect(button("Testo")).toBeTruthy();
     fireEvent.click(button("Cambia lingua"));
     expect(document.activeElement?.textContent).toBe("Lingua");
   });
-  it("returns from composition to collections before returning to the mode choice", () => {
+  it("returns from the unified builder to collections before the mode choice", () => {
     render(<App engine={new MockEngine()} />);
     openWords();
-    fireEvent.click(button("Combina le raccolte"));
+    fireEvent.click(button("Crea la tua lista"));
+    expect(screen.getByRole("group", { name: "Raccolte" })).toBeTruthy();
     fireEvent.click(button("Indietro"));
-    expect(button("Scrivi la tua lista")).toBeTruthy();
+    expect(button("Crea la tua lista")).toBeTruthy();
     fireEvent.click(button("Indietro"));
     expect(button("Testo")).toBeTruthy();
   });
@@ -231,88 +239,57 @@ describe("home and guided word preparation", () => {
       false,
     );
   });
-  it("combines collections and retains the edited result when returning to the chooser", () => {
+  it("mixes any number of collections with custom words and preserves edits", () => {
     render(<App engine={new MockEngine()} />);
     openWords();
-    fireEvent.click(button(/Combina le raccolte/));
-    expect((button("Rivedi la lista") as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    fireEvent.click(button("Crea la tua lista"));
+    const group = () => within(screen.getByRole("group", { name: "Raccolte" }));
     fireEvent.click(
-      screen.getByRole("checkbox", { name: /Il tempo e le stagioni/ }),
+      group().getByRole("checkbox", { name: "Il tempo e le stagioni" }),
     );
-    fireEvent.click(screen.getByRole("checkbox", { name: /Giorni e mesi/ }));
-    fireEvent.click(button("Rivedi la lista"));
+    fireEvent.click(group().getByRole("checkbox", { name: "Giorni e mesi" }));
+    const editor = () =>
+      screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement;
     expect(
-      screen.getAllByRole("button", { name: /Rimuovi parola/ }),
-    ).toHaveLength(60);
-    expect(screen.getAllByText("autumn", { exact: true })).toHaveLength(1);
-    fireEvent.click(button("Rimuovi parola 1: sun"));
-    fireEvent.click(button("Indietro"));
-    fireEvent.click(button(/Combina le raccolte/));
-    expect(
-      (
-        screen.getByRole("checkbox", {
-          name: /Giorni e mesi/,
-        }) as HTMLInputElement
-      ).checked,
-    ).toBe(true);
-    fireEvent.click(button("Rivedi la lista"));
-    expect(
-      screen.queryByRole("button", { name: "Rimuovi parola 1: sun" }),
-    ).toBeNull();
-    expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByLabelText("Aggiungi parole")).toBeNull();
-    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
+      editor()
+        .value.split("\n")
+        .filter((word) => word === "autumn"),
+    ).toHaveLength(1);
+    fireEvent.change(editor(), {
+      target: {
+        value:
+          editor()
+            .value.split("\n")
+            .filter((word) => word !== "sun")
+            .join("\n") + "\nMYMIX\nMYMIX",
+      },
+    });
     fireEvent.click(
       within(screen.getByRole("group", { name: "Giorni e mesi" })).getByRole(
         "checkbox",
         { name: /^Mesi/ },
       ),
     );
-    fireEvent.click(button("Indietro"));
-    fireEvent.click(button(/Combina le raccolte/));
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: /Il tempo e le stagioni/ }),
-    );
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: /Gli oggetti della casa/ }),
-    );
-    fireEvent.click(button("Rivedi la lista"));
-    expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByLabelText("Aggiungi parole")).toBeNull();
-    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
+    fireEvent.click(group().getByRole("checkbox", { name: "Giorni e mesi" }));
+    fireEvent.click(group().getByRole("checkbox", { name: "Giorni e mesi" }));
+    expect(editor().value).not.toContain("January");
+    expect(editor().value.split("\n")).not.toContain("sun");
     expect(
-      (
-        within(screen.getByRole("group", { name: "Giorni e mesi" })).getByRole(
-          "checkbox",
-          { name: /^Mesi/ },
-        ) as HTMLInputElement
-      ).checked,
-    ).toBe(false);
-    expect(
-      screen.getByRole("button", { name: /Rimuovi parola.*bed$/ }),
-    ).toBeTruthy();
-  });
-  it("keeps additions and bulk editing in the custom list only", () => {
-    render(<App engine={new MockEngine()} />);
-    customWords("blue, RED, École");
-    add("New York, École");
-    expect(
-      screen.getAllByRole("button", { name: /Rimuovi parola.*École/ }),
+      editor()
+        .value.split("\n")
+        .filter((word) => word === "MYMIX"),
     ).toHaveLength(2);
-    fireEvent.click(button("Rimuovi parola 1: blue"));
     fireEvent.click(button("Indietro"));
-    fireEvent.click(button(/I colori/));
+    fireEvent.click(button("I colori"));
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Aggiungi" })).toBeNull();
-    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
     fireEvent.click(button("Indietro"));
-    fireEvent.click(button("Scrivi la tua lista"));
+    fireEvent.click(button("Crea la tua lista"));
+    expect(editor().value).toContain("MYMIX");
     expect(
-      (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
-        .value,
-    ).toBe("RED\nÉcole\nNew York\nÉcole");
+      group()
+        .getByRole("checkbox", { name: "Giorni e mesi" })
+        .getAttribute("type"),
+    ).toBe("checkbox");
   });
   it("keeps word drafts separate when changing the language on the homepage", () => {
     render(<App engine={new MockEngine()} />);
@@ -320,7 +297,7 @@ describe("home and guided word preparation", () => {
     fireEvent.click(button("Torna alle modalità"));
     fireEvent.click(button("Cambia lingua"));
     openWords("fr");
-    fireEvent.click(button("Scrivi la tua lista"));
+    fireEvent.click(button("Crea la tua lista"));
     expect(
       (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
         .value,
@@ -329,7 +306,7 @@ describe("home and guided word preparation", () => {
     fireEvent.click(button("Torna alle modalità"));
     fireEvent.click(button("Cambia lingua"));
     openWords();
-    fireEvent.click(button("Scrivi la tua lista"));
+    fireEvent.click(button("Crea la tua lista"));
     expect(
       (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
         .value,
@@ -769,7 +746,7 @@ describe("session integration and privacy", () => {
     fireEvent.click(button("Difficile"));
     fireEvent.click(button("Torna alle modalità"));
     fireEvent.click(button("Lista di parole"));
-    fireEvent.click(button(/Scrivi la tua lista/));
+    fireEvent.click(button(/Crea la tua lista/));
     expect(
       (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
         .value,
@@ -869,7 +846,7 @@ describe("text after selecting the language on home", () => {
     fireEvent.click(button("Torna alle modalità"));
     expect(engine.active).toBe(false);
     fireEvent.click(button("Lista di parole"));
-    fireEvent.click(button("Scrivi la tua lista"));
+    fireEvent.click(button("Crea la tua lista"));
     add("école");
     settings();
     fireEvent.click(button("Avvia il dettato"));
