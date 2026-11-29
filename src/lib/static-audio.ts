@@ -22,7 +22,7 @@ export class StaticAudioCatalog {
     if (!words.has(text.normalize("NFC"))) return undefined;
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const file = this.index.clips[recordingKey(voice.id, text)];
-    // A missing recording is a publishing error, never a reason to spend Azure quota.
+    // A missing recording is a publishing error, never a reason to spend Google Cloud quota.
     if (this.index.version !== 1 || !file || !/^[a-f0-9]{64}\.wav$/u.test(file))
       throw new Error("Audio predefinito non disponibile. Riprova più tardi.");
     const response = await fetch(`${this.base}${file}`, {

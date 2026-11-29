@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { billableCharacters, speechBatches } from "../shared/tts-request.ts";
 import {
   catalogEntries,
   generateCatalog,
@@ -28,8 +29,18 @@ if (process.argv.includes("--dry-run")) {
       {
         recordings: entries.length,
         missing: missing.length,
-        charactersToSynthesize: missing.reduce(
+        textCharactersToSynthesize: missing.reduce(
           (sum, entry) => sum + entry.text.length,
+          0,
+        ),
+        estimatedBillableCharacters: tools.voices.reduce(
+          (sum, voice) =>
+            sum +
+            speechBatches(
+              missing
+                .filter((entry) => entry.voice.id === voice.id)
+                .map((entry) => entry.text),
+            ).reduce((total, batch) => total + billableCharacters(batch), 0),
           0,
         ),
       },
@@ -48,17 +59,8 @@ if (process.argv.includes("--dry-run")) {
     signal: controller.signal,
     synthesize: async (request, signal) => {
       if (!synthesize) {
-        if (
-          process.env.AZURE_SPEECH_TIER !== "F0" ||
-          !process.env.AZURE_SPEECH_KEY ||
-          !/^[a-z0-9-]{2,32}$/u.test(process.env.AZURE_SPEECH_REGION ?? "")
-        )
-          throw new Error(
-            "Configura AZURE_SPEECH_TIER=F0, AZURE_SPEECH_KEY e AZURE_SPEECH_REGION nei segreti dell'ambiente. Non inviare la chiave in chat.",
-          );
         synthesize = createSynthesizer({
-          key: process.env.AZURE_SPEECH_KEY,
-          region: process.env.AZURE_SPEECH_REGION,
+          apiKey: process.env.GOOGLE_TTS_API_KEY,
         });
       }
       return synthesize(validateRequest(request), signal);

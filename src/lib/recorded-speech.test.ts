@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AzureSpeechEngine } from "./azure-speech";
+import { RecordedSpeechEngine } from "./recorded-speech";
 import { encodeWav } from "./prepared-audio";
 import { decodeWav } from "./wav";
 
-const engine = () => new AzureSpeechEngine("https://tts.example/synthesize");
+const engine = () => new RecordedSpeechEngine("https://tts.example/synthesize");
 const voice = engine().voices()[0];
 const settings = {
   voice,
@@ -28,7 +28,7 @@ async function response(count = 2) {
   };
 }
 afterEach(() => vi.unstubAllGlobals());
-describe("Azure dictation audio", () => {
+describe("Google Cloud dictation audio", () => {
   it("synthesizes each distinct word once, composes repetitions locally and reuses cached speech", async () => {
     const fetcher = vi
       .fn()
@@ -107,14 +107,14 @@ describe("Azure dictation audio", () => {
     ).rejects.toThrow("lungo");
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("reports F0 throttling and rejects invalid audio boundaries", async () => {
+  it("reports service throttling and rejects invalid audio boundaries", async () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(new Response("", { status: 429 }));
     vi.stubGlobal("fetch", fetcher);
     await expect(
       engine().render("newwordone", voice, 1, signal()),
-    ).rejects.toThrow("un minuto");
+    ).rejects.toThrow("Limite");
     const invalid = await response(1);
     invalid.boundaries[0].end = 100;
     fetcher.mockResolvedValueOnce(new Response(JSON.stringify(invalid)));

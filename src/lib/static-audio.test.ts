@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from "vitest";
-import { AzureSpeechEngine } from "./azure-speech";
+import { RecordedSpeechEngine } from "./recorded-speech";
 import { StaticAudioCatalog } from "./static-audio";
 import {
   predefinedSegments,
@@ -12,7 +12,7 @@ import { encodeWav } from "./prepared-audio";
 import { segmentText } from "./segments";
 import { wizardLanguages, wizardTopics } from "./word-wizard";
 import { themes } from "./collections";
-import voices from "../../shared/azure-voices.json";
+import voices from "../../shared/tts-voices.json";
 
 const voice = voices[0];
 const file = `${"a".repeat(64)}.wav`;
@@ -60,7 +60,7 @@ it("uses only static GETs for known material, across speed changes, repetitions 
   const bytes = await wav();
   const fetcher = vi.fn(async () => new Response(bytes));
   vi.stubGlobal("fetch", fetcher);
-  const speech = new AzureSpeechEngine(
+  const speech = new RecordedSpeechEngine(
     undefined,
     catalog(["Monday", "Tuesday"]),
   );
@@ -79,7 +79,7 @@ it("uses only static GETs for known material, across speed changes, repetitions 
     vi.fn(),
   );
   expect(fetcher).toHaveBeenCalledTimes(2);
-  await new AzureSpeechEngine(undefined, catalog(["Monday"])).render(
+  await new RecordedSpeechEngine(undefined, catalog(["Monday"])).render(
     "Monday",
     voice,
     0.5,
@@ -98,7 +98,7 @@ it("uses only static GETs for known material, across speed changes, repetitions 
     expect(options.method).toBeUndefined();
   }
 });
-it("sends only new material from an edited list to Azure, always at the reusable base speed", async () => {
+it("sends only new material from an edited list to Google Cloud, always at the reusable base speed", async () => {
   const bytes = await wav();
   const fetcher = vi.fn(async (_url, options) =>
     options.method === "POST"
@@ -111,7 +111,7 @@ it("sends only new material from an edited list to Azure, always at the reusable
       : new Response(bytes),
   );
   vi.stubGlobal("fetch", fetcher);
-  await new AzureSpeechEngine(
+  await new RecordedSpeechEngine(
     "https://tts.example/synthesize",
     catalog(["Monday"]),
   ).prepare(
@@ -133,7 +133,7 @@ it("sends only new material from an edited list to Azure, always at the reusable
 it("never falls back to live synthesis for missing, failed or corrupt predefined recordings", async () => {
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
-  const missing = new AzureSpeechEngine(
+  const missing = new RecordedSpeechEngine(
     "https://tts.example/synthesize",
     catalog([]),
   );
@@ -144,7 +144,7 @@ it("never falls back to live synthesis for missing, failed or corrupt predefined
   fetcher
     .mockResolvedValueOnce(new Response("", { status: 404 }))
     .mockResolvedValueOnce(new Response("not audio"));
-  const speech = new AzureSpeechEngine(
+  const speech = new RecordedSpeechEngine(
     "https://tts.example/synthesize",
     catalog(["Monday"]),
   );
@@ -165,7 +165,7 @@ it("supports predefined texts without a backend and reports missing custom-servi
     "fetch",
     vi.fn(async () => new Response(bytes)),
   );
-  const speech = new AzureSpeechEngine(undefined, catalog(phrases));
+  const speech = new RecordedSpeechEngine(undefined, catalog(phrases));
   expect(
     (await speech.prepare(phrases, settings, signal(), vi.fn())).total,
   ).toBe(phrases.length);

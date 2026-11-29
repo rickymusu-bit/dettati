@@ -21,7 +21,7 @@ async function setup(options = {}) {
   });
   const url = `http://127.0.0.1:${server.address().port}`;
   const post = (
-    body = { voice: "es-ES-ElviraNeural", rate: 1, segments: ["mañana"] },
+    body = { voice: "es-ES-Neural2-A", rate: 1, segments: ["mañana"] },
     origin = "https://rickymusu-bit.github.io",
   ) =>
     fetch(`${url}/synthesize`, {
@@ -44,7 +44,7 @@ it("allows only configured origins and preserves accented words without storing 
   expect(synthesize.mock.calls[0][0].segments).toEqual(["mañana"]);
   expect(synthesize).toHaveBeenCalledOnce();
 });
-it("rejects invalid input before synthesis and hides SDK error details", async () => {
+it("rejects invalid input before synthesis and hides provider error details", async () => {
   const { post, synthesize } = await setup();
   expect((await post({ voice: "invalid" })).status).toBe(400);
   expect(synthesize).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ it("caps all visitors together at twenty requests per minute and recovers after 
   time += 60_000;
   expect((await post()).status).toBe(200);
 });
-it("serializes synthesis jobs so parallel visitors do not flood F0", async () => {
+it("serializes synthesis jobs so parallel visitors do not flood the provider", async () => {
   let active = 0;
   let maximum = 0;
   const { post } = await setup({

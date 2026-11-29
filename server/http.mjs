@@ -78,7 +78,7 @@ export function createTtsServer({
       const request = validateRequest(input);
       const time = now();
       while (requests.length && requests[0] <= time - 60_000) requests.shift();
-      // Global cap across visitors, matching Azure F0's 20 requests/minute.
+      // Conservative application cap across visitors, independent of the provider quota.
       if (requests.length >= 20) {
         reply(
           429,

@@ -29,7 +29,7 @@ import {
 } from "./lib/speech";
 import { DictationSession, type PlaybackSession } from "./lib/session";
 import { hasAudioRenderer } from "./lib/audio-speech";
-import { AzureSpeechEngine } from "./lib/azure-speech";
+import { RecordedSpeechEngine } from "./lib/recorded-speech";
 import { hasStaticAudio } from "./lib/static-audio";
 import { predefinedTexts, previewText } from "./lib/predefined-material";
 import { AudioSession } from "./lib/audio-session";
@@ -43,7 +43,7 @@ import {
 
 const defaultEngine =
   import.meta.env.VITE_TTS_URL || hasStaticAudio
-    ? new AzureSpeechEngine(import.meta.env.VITE_TTS_URL)
+    ? new RecordedSpeechEngine(import.meta.env.VITE_TTS_URL)
     : new BrowserSpeechEngine();
 function baseLanguage(code: string) {
   return languageOf(code);
@@ -804,7 +804,7 @@ export default function App({
             </p>
             <p>
               {hasAudioRenderer(engine)
-                ? "I contenuti predefiniti usano audio già pronti. Solo il materiale nuovo viene inviato a Microsoft Azure. Il dettato è un unico audio e può continuare a schermo bloccato. La chiusura del browser o il risparmio energetico possono interromperlo."
+                ? "I contenuti predefiniti usano audio già pronti. Solo il materiale nuovo viene inviato a Google Cloud. Il dettato è un unico audio e può continuare a schermo bloccato. La chiusura del browser o il risparmio energetico possono interromperlo."
                 : "La lettura usa le voci del dispositivo. La continuità a schermo bloccato dipende dal browser."}
             </p>
             <p>Il testo resta nascosto finché scegli «Mostra soluzione».</p>

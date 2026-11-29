@@ -1,5 +1,12 @@
-import * as sdk from "microsoft-cognitiveservices-speech-sdk";
-import voices from "../shared/azure-voices.json" with { type: "json" };
+import voices from "../shared/tts-voices.json" with { type: "json" };
+import {
+  buildSsml,
+  maximumSsmlBytes,
+  separatorSeconds,
+  speechRequestBytes,
+} from "../shared/tts-request.ts";
+import { decodeWav } from "../shared/wav.ts";
+export { buildSsml } from "../shared/tts-request.ts";
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -23,7 +30,7 @@ export function validateRequest(input) {
     input.segments.some(
       (item) => typeof item !== "string" || !item.trim() || item.length > 2000,
     ) ||
-    input.segments.reduce((sum, item) => sum + item.length, 0) > 6000
+    speechRequestBytes(input.segments) > maximumSsmlBytes
   )
     throw new ApiError(
       400,
@@ -31,116 +38,94 @@ export function validateRequest(input) {
     );
   return { voice, rate: input.rate, segments: input.segments };
 }
-function xml(text) {
-  return text.replace(
-    /[<>&"']/g,
-    (char) =>
-      ({
-        "<": "&lt;",
-        ">": "&gt;",
-        "&": "&amp;",
-        '"': "&quot;",
-        "'": "&apos;",
-      })[char],
-  );
-}
-export function buildSsml({ voice, rate, segments }) {
-  const relative = Math.round((rate - 1) * 100);
-  const words = segments
-    .map(
-      (text, index) =>
-        `<bookmark mark="s${index}"/>${xml(text)}<bookmark mark="e${index}"/><break time="100ms"/>`,
-    )
-    .join("");
-  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voice.lang}"><voice name="${voice.id}"><prosody rate="${relative >= 0 ? "+" : ""}${relative}%">${words}</prosody></voice></speak>`;
-}
+const unavailable = () =>
+  new ApiError(503, "Servizio vocale non disponibile. Riprova più tardi.");
 
-/** One Azure call for a batch of distinct segments; client-side repetitions cost no extra characters. */
-export function createSynthesizer({ key, region, speechSdk = sdk }) {
+/** Only this server-side adapter receives the Google Cloud API key. */
+export function createSynthesizer({
+  apiKey,
+  fetcher = fetch,
+  timeoutMs = 60_000,
+}) {
+  if (!apiKey?.trim())
+    throw new Error(
+      "Configura GOOGLE_TTS_API_KEY sul backend o nei segreti di Actions.",
+    );
   return async (request, signal) => {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    const config = speechSdk.SpeechConfig.fromSubscription(key, region);
-    config.speechSynthesisOutputFormat =
-      speechSdk.SpeechSynthesisOutputFormat.Riff24Khz16BitMonoPcm;
-    const synthesizer = new speechSdk.SpeechSynthesizer(config, null);
-    const marks = new Map();
-    synthesizer.bookmarkReached = (_, event) =>
-      marks.set(event.text, event.audioOffset / 10_000_000);
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      const finish = (error, output) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        signal.removeEventListener("abort", abort);
-        synthesizer.close();
-        if (error) reject(error);
-        else resolve(output);
-      };
-      const abort = () => finish(new DOMException("Annullato", "AbortError"));
-      const timer = setTimeout(
-        () =>
-          finish(
-            new ApiError(504, "Il servizio vocale non risponde. Riprova."),
-          ),
-        60_000,
-      );
-      signal.addEventListener("abort", abort, { once: true });
-      try {
-        synthesizer.speakSsmlAsync(
-          buildSsml(request),
-          (result) => {
-            if (
-              result.reason !==
-                speechSdk.ResultReason.SynthesizingAudioCompleted ||
-              !result.audioData?.byteLength
-            ) {
-              finish(
-                new ApiError(
-                  503,
-                  "Servizio vocale non disponibile. Riprova più tardi.",
-                ),
-              );
-              return;
-            }
-            const boundaries = request.segments.map((_, index) => ({
-              start: marks.get(`s${index}`),
-              end: marks.get(`e${index}`),
-            }));
-            if (
-              boundaries.some(
-                (item) =>
-                  !Number.isFinite(item.start) ||
-                  !Number.isFinite(item.end) ||
-                  item.end <= item.start,
-              )
-            ) {
-              finish(
-                new ApiError(503, "Impossibile preparare il dettato. Riprova."),
-              );
-              return;
-            }
-            finish(null, {
-              audio: Buffer.from(result.audioData).toString("base64"),
-              boundaries,
-            });
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const combined = AbortSignal.any([signal, timeout]);
+    try {
+      const response = await fetcher(
+        "https://texttospeech.googleapis.com/v1beta1/text:synthesize",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": apiKey,
           },
-          () =>
-            finish(
-              new ApiError(
-                503,
-                "Servizio vocale non disponibile. Riprova più tardi.",
-              ),
-            ),
-        );
-      } catch {
-        finish(
-          new ApiError(
-            503,
-            "Servizio vocale non disponibile. Riprova più tardi.",
-          ),
-        );
+          body: JSON.stringify({
+            input: { ssml: buildSsml(request.segments) },
+            voice: { name: request.voice.id, languageCode: request.voice.lang },
+            audioConfig: {
+              audioEncoding: "LINEAR16",
+              sampleRateHertz: 24000,
+              speakingRate: request.rate,
+            },
+            enableTimePointing: ["SSML_MARK"],
+          }),
+          signal: combined,
+        },
+      );
+      if (!response.ok) {
+        if (response.status === 429)
+          throw new ApiError(429, "Quota vocale raggiunta. Riprova più tardi.");
+        throw unavailable();
       }
-    });
+      const result = await response.json();
+      if (
+        typeof result?.audioContent !== "string" ||
+        !result.audioContent.length ||
+        result.audioContent.length > 60_000_000
+      )
+        throw unavailable();
+      const bytes = Buffer.from(result.audioContent, "base64");
+      const pcm = decodeWav(
+        bytes.buffer.slice(
+          bytes.byteOffset,
+          bytes.byteOffset + bytes.byteLength,
+        ),
+      );
+      const duration = pcm.samples.length / pcm.sampleRate;
+      const marks = new Map(
+        (Array.isArray(result.timepoints) ? result.timepoints : []).map(
+          (mark) => [mark.markName, mark.timeSeconds],
+        ),
+      );
+      const boundaries = request.segments.map((_, i) => ({
+        start: i === 0 ? 0 : marks.get(`s${i}`),
+        end:
+          i === request.segments.length - 1
+            ? duration
+            : marks.get(`s${i + 1}`) - separatorSeconds,
+      }));
+      if (
+        boundaries.some(
+          ({ start, end }) =>
+            !Number.isFinite(start) ||
+            !Number.isFinite(end) ||
+            start < 0 ||
+            end <= start ||
+            end > duration,
+        )
+      )
+        throw new ApiError(503, "Impossibile preparare il dettato. Riprova.");
+      return { audio: result.audioContent, boundaries };
+    } catch (error) {
+      if (signal.aborted) throw new DOMException("Annullato", "AbortError");
+      if (timeout.aborted)
+        throw new ApiError(504, "Il servizio vocale non risponde. Riprova.");
+      throw error instanceof ApiError ? error : unavailable();
+    }
   };
 }

@@ -1,4 +1,4 @@
-import azureVoices from "../../shared/azure-voices.json";
+import recordedVoices from "../../shared/tts-voices.json";
 import type { SpeechRequest, Voice } from "./speech";
 import type { SessionSettings } from "./session";
 import type {
@@ -9,8 +9,9 @@ import type {
 import { encodeWav, prepareAudio } from "./prepared-audio";
 import { StaticAudioCatalog } from "./static-audio";
 import { decodeSynthesisResult } from "./speech-result";
+import { speechBatches } from "../../shared/tts-request";
 
-export class AzureSpeechEngine implements AudioSpeechEngine {
+export class RecordedSpeechEngine implements AudioSpeechEngine {
   readonly supported =
     typeof Audio !== "undefined" && typeof fetch !== "undefined";
   private cache = new Map<string, SpeechSamples>();
@@ -24,7 +25,7 @@ export class AzureSpeechEngine implements AudioSpeechEngine {
     private catalog = new StaticAudioCatalog(),
   ) {}
   voices() {
-    return azureVoices.map((voice) => ({ ...voice }));
+    return recordedVoices.map((voice) => ({ ...voice }));
   }
   subscribeVoices() {
     return () => {};
@@ -51,7 +52,7 @@ export class AzureSpeechEngine implements AudioSpeechEngine {
     signal: AbortSignal,
   ) {
     if (
-      !azureVoices.some(
+      !recordedVoices.some(
         (item) => item.id === voice.id && item.lang === voice.lang,
       )
     )
@@ -76,21 +77,8 @@ export class AzureSpeechEngine implements AudioSpeechEngine {
       throw new Error(
         "Servizio vocale non configurato per i contenuti personalizzati.",
       );
-    while (missing.length) {
+    for (const batch of speechBatches(missing)) {
       if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-      const batch: string[] = [];
-      let count = 0;
-      while (
-        missing.length &&
-        batch.length < 100 &&
-        count + missing[0].length <= 6000
-      ) {
-        const text = missing.shift()!;
-        batch.push(text);
-        count += text.length;
-      }
-      if (!batch.length)
-        throw new Error("Testo troppo lungo. Dividilo in più segmenti.");
       const response = await fetch(this.endpoint!, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -101,7 +89,9 @@ export class AzureSpeechEngine implements AudioSpeechEngine {
       });
       if (!response.ok) {
         if (response.status === 429)
-          throw new Error("Troppe preparazioni. Attendi un minuto e riprova.");
+          throw new Error(
+            "Limite del servizio vocale raggiunto. Riprova più tardi.",
+          );
         throw new Error("Servizio vocale non disponibile. Riprova più tardi.");
       }
       const samples = decodeSynthesisResult(

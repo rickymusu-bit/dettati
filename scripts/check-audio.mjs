@@ -12,7 +12,7 @@ const directory = resolve("public/audio");
 const index = await readManifest(directory);
 if (!Object.keys(index.clips).length && !process.argv.includes("--complete")) {
   console.log(
-    "Audio predefiniti non ancora generati: eseguire il workflow Generate predefined audio con i segreti Azure F0.",
+    "Audio predefiniti non ancora generati: eseguire il workflow Generate predefined audio con il segreto GOOGLE_TTS_API_KEY.",
   );
 } else {
   const verified = new Map();

@@ -104,7 +104,7 @@ it(
   },
 );
 it(
-  "saves completed batches and resumes after a failed request, with F0 pacing",
+  "saves completed batches and resumes after a failed request, with request pacing",
   { timeout: 15000 },
   async () => {
     const options = await setup(101);

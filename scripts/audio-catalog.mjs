@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { maximumSsmlBytes, speechRequestBytes } from "../shared/tts-request.ts";
 
 export const emptyManifest = () => ({ version: 1, clips: {} });
 export async function readManifest(directory) {
@@ -58,7 +59,7 @@ export async function loadCatalogTools() {
   );
   const voices = JSON.parse(
     await readFile(
-      new URL("../shared/azure-voices.json", import.meta.url),
+      new URL("../shared/tts-voices.json", import.meta.url),
       "utf8",
     ),
   );
@@ -115,16 +116,17 @@ export async function generateCatalog({
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const voice = missing[0].voice;
     const batch = [];
-    let characters = 0;
     while (
       missing.length &&
       missing[0].voice.id === voice.id &&
       batch.length < 100 &&
-      characters + missing[0].text.length <= 6000
+      speechRequestBytes([
+        ...batch.map((entry) => entry.text),
+        missing[0].text,
+      ]) <= maximumSsmlBytes
     ) {
       const entry = missing.shift();
       batch.push(entry);
-      characters += entry.text.length;
     }
     if (!batch.length) throw new Error("Segmento predefinito troppo lungo.");
     if (calls++) await delay();
