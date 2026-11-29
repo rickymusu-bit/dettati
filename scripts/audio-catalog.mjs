@@ -106,6 +106,9 @@ export async function generateCatalog({
   let generated = 0;
   let calls = 0;
   const reused = entries.length - missing.length;
+  const written = new Set(
+    [...verified].filter(([, valid]) => valid).map(([file]) => file),
+  );
   // Persist reusable entries before the first request, including on later failure.
   await save();
   while (missing.length) {
@@ -139,7 +142,11 @@ export async function generateCatalog({
         ).arrayBuffer(),
       );
       const file = `${digest(bytes)}.wav`;
-      await writeFile(join(directory, file), bytes);
+      // Identical PCM can back several entries; never rewrite the same content.
+      if (!written.has(file)) {
+        await writeFile(join(directory, file), bytes);
+        written.add(file);
+      }
       index.clips[entry.key] = file;
       generated++;
     }

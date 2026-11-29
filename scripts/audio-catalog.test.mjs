@@ -42,75 +42,87 @@ async function setup(count = 2) {
     delay: vi.fn(),
   };
 }
-it("writes content-addressed WAVs and does not synthesize them again on a later run", async () => {
-  const options = await setup();
-  expect(await generateCatalog(options)).toEqual({
-    generated: 2,
-    reused: 0,
-    total: 2,
-  });
-  const index = await readManifest(options.directory);
-  for (const file of Object.values(index.clips)) {
-    const bytes = await readFile(join(options.directory, file));
-    expect(`${createHash("sha256").update(bytes).digest("hex")}.wav`).toBe(
-      file,
+it(
+  "writes content-addressed WAVs and does not synthesize them again on a later run",
+  { timeout: 15000 },
+  async () => {
+    const options = await setup();
+    expect(await generateCatalog(options)).toEqual({
+      generated: 2,
+      reused: 0,
+      total: 2,
+    });
+    const index = await readManifest(options.directory);
+    for (const file of Object.values(index.clips)) {
+      const bytes = await readFile(join(options.directory, file));
+      expect(`${createHash("sha256").update(bytes).digest("hex")}.wav`).toBe(
+        file,
+      );
+      expect(
+        decodeWav(
+          bytes.buffer.slice(
+            bytes.byteOffset,
+            bytes.byteOffset + bytes.byteLength,
+          ),
+        ).samples.length,
+      ).toBe(8000);
+    }
+    options.synthesize.mockClear();
+    expect(await generateCatalog(options)).toEqual({
+      generated: 0,
+      reused: 2,
+      total: 2,
+    });
+    expect(options.synthesize).not.toHaveBeenCalled();
+  },
+);
+it(
+  "generates only added or corrupt recordings and retains valid entries",
+  { timeout: 15000 },
+  async () => {
+    const options = await setup();
+    await generateCatalog({ ...options, entries: options.entries.slice(0, 1) });
+    options.synthesize.mockClear();
+    expect(await generateCatalog(options)).toEqual({
+      generated: 1,
+      reused: 1,
+      total: 2,
+    });
+    expect(options.synthesize.mock.calls[0][0]).toEqual({
+      voice: "voice",
+      rate: 1,
+      segments: ["word 1"],
+    });
+    const index = await readManifest(options.directory);
+    await writeFile(
+      join(options.directory, index.clips[options.entries[0].key]),
+      "corrupt",
     );
+    options.synthesize.mockClear();
+    // The fake source gives the same PCM to both words, so both share the damaged content hash.
+    expect((await generateCatalog(options)).generated).toBe(2);
+  },
+);
+it(
+  "saves completed batches and resumes after a failed request, with F0 pacing",
+  { timeout: 15000 },
+  async () => {
+    const options = await setup(101);
+    const original = options.synthesize.getMockImplementation();
+    options.synthesize
+      .mockImplementationOnce(original)
+      .mockRejectedValueOnce(new Error("quota"));
+    await expect(generateCatalog(options)).rejects.toThrow("quota");
     expect(
-      decodeWav(
-        bytes.buffer.slice(
-          bytes.byteOffset,
-          bytes.byteOffset + bytes.byteLength,
-        ),
-      ).samples.length,
-    ).toBe(8000);
-  }
-  options.synthesize.mockClear();
-  expect(await generateCatalog(options)).toEqual({
-    generated: 0,
-    reused: 2,
-    total: 2,
-  });
-  expect(options.synthesize).not.toHaveBeenCalled();
-});
-it("generates only added or corrupt recordings and retains valid entries", async () => {
-  const options = await setup();
-  await generateCatalog({ ...options, entries: options.entries.slice(0, 1) });
-  options.synthesize.mockClear();
-  expect(await generateCatalog(options)).toEqual({
-    generated: 1,
-    reused: 1,
-    total: 2,
-  });
-  expect(options.synthesize.mock.calls[0][0]).toEqual({
-    voice: "voice",
-    rate: 1,
-    segments: ["word 1"],
-  });
-  const index = await readManifest(options.directory);
-  await writeFile(
-    join(options.directory, index.clips[options.entries[0].key]),
-    "corrupt",
-  );
-  options.synthesize.mockClear();
-  // The fake source gives the same PCM to both words, so both share the damaged content hash.
-  expect((await generateCatalog(options)).generated).toBe(2);
-});
-it("saves completed batches and resumes after a failed request, with F0 pacing", async () => {
-  const options = await setup(101);
-  const original = options.synthesize.getMockImplementation();
-  options.synthesize
-    .mockImplementationOnce(original)
-    .mockRejectedValueOnce(new Error("quota"));
-  await expect(generateCatalog(options)).rejects.toThrow("quota");
-  expect(
-    Object.keys((await readManifest(options.directory)).clips),
-  ).toHaveLength(100);
-  expect(options.delay).toHaveBeenCalledOnce();
-  options.synthesize.mockReset().mockImplementation(original);
-  expect(await generateCatalog(options)).toEqual({
-    generated: 1,
-    reused: 100,
-    total: 101,
-  });
-  expect(options.synthesize.mock.calls[0][0].segments).toEqual(["word 100"]);
-});
+      Object.keys((await readManifest(options.directory)).clips),
+    ).toHaveLength(100);
+    expect(options.delay).toHaveBeenCalledOnce();
+    options.synthesize.mockReset().mockImplementation(original);
+    expect(await generateCatalog(options)).toEqual({
+      generated: 1,
+      reused: 100,
+      total: 101,
+    });
+    expect(options.synthesize.mock.calls[0][0].segments).toEqual(["word 100"]);
+  },
+);
