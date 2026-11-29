@@ -1,7 +1,40 @@
 import { collectionWords, themes, type Theme } from "./collections";
 import { parseWords } from "./segments";
 
-export type WizardLanguage = "en-GB" | "fr";
+export const wizardLanguages = [
+  {
+    id: "en-GB",
+    name: "Inglese britannico",
+    contentLanguage: "en",
+    requiredLocale: "en-GB",
+    example: "sun\nhouse\ntoday",
+  },
+  {
+    id: "fr",
+    name: "Francese",
+    contentLanguage: "fr",
+    requiredLocale: undefined,
+    example: "soleil\nmaison\naujourd’hui",
+  },
+  {
+    id: "es-ES",
+    name: "Spagnolo (castigliano)",
+    contentLanguage: "es",
+    requiredLocale: "es-ES",
+    example: "sol\ncasa\nhoy",
+  },
+  {
+    id: "de-DE",
+    name: "Tedesco (Germania)",
+    contentLanguage: "de",
+    requiredLocale: "de-DE",
+    example: "Sonne\nHaus\nheute",
+  },
+] as const;
+export type WizardLanguage = (typeof wizardLanguages)[number]["id"];
+export function wizardLanguage(language: WizardLanguage) {
+  return wizardLanguages.find((item) => item.id === language)!;
+}
 export interface WordTopic {
   id: string;
   theme: Theme;
@@ -20,7 +53,7 @@ export interface ReviewDraft {
   text: string;
 }
 export interface WizardState {
-  step: 1 | 2 | 3 | 4;
+  step: 1 | 2 | 3;
   language: WizardLanguage;
   kind: "theme" | "custom" | "combine";
   themeIds: Theme[];
@@ -56,11 +89,13 @@ export function wizardTopics(
   language: WizardLanguage,
   selectedThemes: readonly Theme[],
 ): WordTopic[] {
-  const lang = language === "en-GB" ? "en" : "fr";
-  const seasons =
-    lang === "en"
-      ? ["spring", "summer", "autumn", "winter"]
-      : ["printemps", "été", "automne", "hiver"];
+  const lang = wizardLanguage(language).contentLanguage;
+  const seasons = {
+    en: ["spring", "summer", "autumn", "winter"],
+    fr: ["printemps", "été", "automne", "hiver"],
+    es: ["primavera", "verano", "otoño", "invierno"],
+    de: ["Frühling", "Sommer", "Herbst", "Winter"],
+  }[lang];
   const result: WordTopic[] = [];
   for (const theme of selectedThemes) {
     const words = collectionWords(lang, theme, "hard");
@@ -85,41 +120,75 @@ export function wizardTopics(
       add("shades", "Tonalità e sfumature", words.slice(10));
     } else {
       const furniture = new Set(
-        lang === "en"
-          ? [
-              "bed",
-              "table",
-              "chair",
-              "door",
-              "sofa",
-              "wardrobe",
-              "window",
-              "mirror",
-              "carpet",
-              "lamp",
-              "sideboard",
-              "bookshelf",
-              "lampshade",
-              "upholstery",
-              "footstool",
-              "mantelpiece",
-            ]
-          : [
-              "lit",
-              "table",
-              "chaise",
-              "porte",
-              "canapé",
-              "armoire",
-              "fenêtre",
-              "miroir",
-              "tapis",
-              "lampe",
-              "commode",
-              "buffet",
-              "étagère",
-              "abat-jour",
-            ],
+        {
+          en: [
+            "bed",
+            "table",
+            "chair",
+            "door",
+            "sofa",
+            "wardrobe",
+            "window",
+            "mirror",
+            "carpet",
+            "lamp",
+            "sideboard",
+            "bookshelf",
+            "lampshade",
+            "upholstery",
+            "footstool",
+            "mantelpiece",
+          ],
+          fr: [
+            "lit",
+            "table",
+            "chaise",
+            "porte",
+            "canapé",
+            "armoire",
+            "fenêtre",
+            "miroir",
+            "tapis",
+            "lampe",
+            "commode",
+            "buffet",
+            "étagère",
+            "abat-jour",
+          ],
+          es: [
+            "cama",
+            "mesa",
+            "silla",
+            "puerta",
+            "sofá",
+            "armario",
+            "ventana",
+            "espejo",
+            "alfombra",
+            "lámpara",
+            "cómoda",
+            "aparador",
+            "estantería",
+            "pantalla",
+          ],
+          de: [
+            "Bett",
+            "Tisch",
+            "Stuhl",
+            "Tür",
+            "Sofa",
+            "Schrank",
+            "Fenster",
+            "Spiegel",
+            "Teppich",
+            "Lampe",
+            "Kommode",
+            "Anrichte",
+            "Bücherregal",
+            "Lampenschirm",
+            "Heizkörperverkleidung",
+          ],
+        }[lang],
       );
       add(
         "furniture",

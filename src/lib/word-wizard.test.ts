@@ -29,6 +29,24 @@ describe("word wizard topics", () => {
       )!.words,
     ).toContain("pillow");
   });
+  it.each([
+    { language: "es-ES" as const, furniture: "estantería", object: "cuchara" },
+    { language: "de-DE" as const, furniture: "Bücherregal", object: "Löffel" },
+  ])(
+    "groups household vocabulary correctly in $language",
+    ({ language, furniture, object }) => {
+      const topics = wizardTopics(language, ["home"]);
+      expect(
+        topics.find((topic) => topic.id === "home.furniture")!.words,
+      ).toContain(furniture);
+      expect(
+        topics.find((topic) => topic.id === "home.furniture")!.words,
+      ).not.toContain(object);
+      expect(
+        topics.find((topic) => topic.id === "home.objects")!.words,
+      ).toContain(object);
+    },
+  );
   it("starts with all topics selected and includes the complete calendar taxonomy", () => {
     const topics = wizardTopics("en-GB", ["calendar"]);
     expect(topics.map((topic) => topic.name)).toEqual([
@@ -62,6 +80,20 @@ describe("word wizard topics", () => {
         "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre",
       relative: ["hier", "aujourd'hui", "demain"],
     },
+    {
+      language: "es-ES" as const,
+      days: "lunes,martes,miércoles,jueves,viernes,sábado,domingo",
+      months:
+        "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre",
+      relative: ["ayer", "hoy", "mañana"],
+    },
+    {
+      language: "de-DE" as const,
+      days: "Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag",
+      months:
+        "Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember",
+      relative: ["gestern", "heute", "morgen"],
+    },
   ])(
     "allows selecting the 22 calendar words in $language independently of times and seasons",
     ({ language, days, months, relative }) => {
@@ -87,7 +119,7 @@ describe("word wizard topics", () => {
       ]);
     },
   );
-  it.each(["en-GB", "fr"] as const)(
+  it.each(["en-GB", "fr", "es-ES", "de-DE"] as const)(
     "keeps existing vocabulary available across all themes in %s",
     (language) => {
       for (const theme of themes) {

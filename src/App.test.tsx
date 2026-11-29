@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { wizardLanguages, type WizardLanguage } from "./lib/word-wizard";
 import type { SpeechEngine, SpeechRequest, Voice } from "./lib/speech";
 import { defaults, preferencesKey } from "./lib/preferences";
 
@@ -75,16 +76,20 @@ class MockEngine implements SpeechEngine {
 function button(name: string | RegExp) {
   return screen.getByRole("button", { name });
 }
-function openWords(language: "en-GB" | "fr" = "en-GB") {
-  fireEvent.click(button("Lista di parole"));
+function chooseLanguage(language: WizardLanguage = "en-GB") {
   fireEvent.click(
-    screen.getByRole("radio", {
-      name: language === "fr" ? /Francese/ : /Inglese britannico/,
-    }),
+    button(wizardLanguages.find((item) => item.id === language)!.name),
   );
-  fireEvent.click(button("Continua"));
 }
-function customWords(text: string, language: "en-GB" | "fr" = "en-GB") {
+function openWords(language: WizardLanguage = "en-GB") {
+  chooseLanguage(language);
+  fireEvent.click(button("Lista di parole"));
+}
+function openText(language: WizardLanguage = "en-GB") {
+  chooseLanguage(language);
+  fireEvent.click(button("Testo"));
+}
+function customWords(text: string, language: WizardLanguage = "en-GB") {
   openWords(language);
   fireEvent.click(button(/Scrivi la tua lista/));
   if (text)
@@ -106,28 +111,43 @@ afterEach(() => {
   localStorage.clear();
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("home and guided word preparation", () => {
-  it("starts with just the two paths and shows one wizard card at a time", () => {
+  it("starts with languages, then offers both modes and opens collections without another language step", () => {
     render(<App engine={new MockEngine()} />);
+    expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();
+    for (const language of wizardLanguages)
+      expect(button(language.name)).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Lista di parole" }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Testo" })).toBeNull();
+    chooseLanguage("fr");
+    expect(document.activeElement?.textContent).toBe("Francese");
     expect(button("Lista di parole")).toBeTruthy();
     expect(button("Testo")).toBeTruthy();
-    expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
     fireEvent.click(button("Lista di parole"));
-    expect(screen.getByText("1/4")).toBeTruthy();
-    expect(screen.getAllByRole("radio")).toHaveLength(2);
-    expect(
-      screen.queryByText("Il tempo e le stagioni", { exact: true }),
-    ).toBeNull();
-    expect(screen.queryByRole("slider")).toBeNull();
-    fireEvent.click(button("Continua"));
-    expect(screen.getByText("2/4")).toBeTruthy();
-    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.getByText("1/3")).toBeTruthy();
     expect(document.activeElement?.textContent).toBe("Raccolta");
+    expect(screen.queryByRole("radio")).toBeNull();
     expect(button(/Scrivi la tua lista/)).toBeTruthy();
     expect(button(/Combina le raccolte/)).toBeTruthy();
+    fireEvent.click(button("Indietro"));
+    expect(button("Testo")).toBeTruthy();
+    fireEvent.click(button("Cambia lingua"));
+    expect(document.activeElement?.textContent).toBe("Lingua");
+  });
+  it("returns from composition to collections before returning to the mode choice", () => {
+    render(<App engine={new MockEngine()} />);
+    openWords();
+    fireEvent.click(button("Combina le raccolte"));
+    fireEvent.click(button("Indietro"));
+    expect(button("Scrivi la tua lista")).toBeTruthy();
+    fireEvent.click(button("Indietro"));
+    expect(button("Testo")).toBeTruthy();
   });
   it("selects all calendar subtopics and preserves manual changes across subtopics and navigation", () => {
     render(<App engine={new MockEngine()} />);
@@ -173,7 +193,7 @@ describe("home and guided word preparation", () => {
       screen.queryByRole("button", { name: /Rimuovi parola.*Monday/ }),
     ).toBeNull();
     settings();
-    expect(screen.getByText("4/4")).toBeTruthy();
+    expect(screen.getByText("3/3")).toBeTruthy();
     expect(screen.queryByLabelText("Parole della lista")).toBeNull();
     fireEvent.click(button("Indietro"));
     expect(
@@ -288,24 +308,22 @@ describe("home and guided word preparation", () => {
       screen.getByRole("button", { name: /Rimuovi parola.*École/ }),
     ).toBeTruthy();
   });
-  it("keeps language drafts separate when moving back through the wizard", () => {
+  it("keeps word drafts separate when changing the language on the homepage", () => {
     render(<App engine={new MockEngine()} />);
     customWords("MYENGLISH");
-    fireEvent.click(button("Indietro"));
-    fireEvent.click(button("Indietro"));
-    fireEvent.click(screen.getByRole("radio", { name: /Francese/ }));
-    fireEvent.click(button("Continua"));
-    fireEvent.click(button(/Scrivi la tua lista/));
+    fireEvent.click(button("Torna alle modalità"));
+    fireEvent.click(button("Cambia lingua"));
+    openWords("fr");
+    fireEvent.click(button("Scrivi la tua lista"));
     expect(
       (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
         .value,
     ).toBe("");
     add("MONFRANÇAIS");
-    fireEvent.click(button("Indietro"));
-    fireEvent.click(button("Indietro"));
-    fireEvent.click(screen.getByRole("radio", { name: /Inglese britannico/ }));
-    fireEvent.click(button("Continua"));
-    fireEvent.click(button(/Scrivi la tua lista/));
+    fireEvent.click(button("Torna alle modalità"));
+    fireEvent.click(button("Cambia lingua"));
+    openWords();
+    fireEvent.click(button("Scrivi la tua lista"));
     expect(
       (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
         .value,
@@ -314,6 +332,103 @@ describe("home and guided word preparation", () => {
 });
 
 describe("voices and existing dictation settings", () => {
+  it.each([
+    {
+      language: "es-ES" as const,
+      other: "es-MX",
+      day: "lunes",
+      relative: "ayer",
+      month: "enero",
+    },
+    {
+      language: "de-DE" as const,
+      other: "de-AT",
+      day: "Montag",
+      relative: "gestern",
+      month: "Januar",
+    },
+  ])(
+    "prepares $language vocabulary and excludes voices from $other",
+    ({ language, other, day, relative, month }) => {
+      const engine = new MockEngine();
+      const foreign: Voice = {
+        id: other,
+        name: other,
+        lang: other,
+        local: true,
+      };
+      const first: Voice = {
+        id: language,
+        name: language,
+        lang: language,
+        local: true,
+      };
+      const second: Voice = {
+        id: `${language}-2`,
+        name: `${language} 2`,
+        lang: language,
+        local: false,
+      };
+      engine.available = [foreign];
+      localStorage.setItem(
+        preferencesKey,
+        JSON.stringify({ ...defaults, lang: other, voiceId: other }),
+      );
+      render(<App engine={engine} />);
+      openWords(language);
+      fireEvent.click(button("Giorni e mesi"));
+      expect(screen.getByText(day, { exact: true })).toBeTruthy();
+      expect(screen.getByText(relative, { exact: true })).toBeTruthy();
+      expect(screen.getByText(month, { exact: true })).toBeTruthy();
+      expect(
+        screen.getAllByRole("button", { name: /Rimuovi parola/ }),
+      ).toHaveLength(34);
+      settings();
+      expect((button("Avvia il dettato") as HTMLButtonElement).disabled).toBe(
+        true,
+      );
+      expect((button("Ascolta la voce") as HTMLButtonElement).disabled).toBe(
+        true,
+      );
+      expect(screen.queryByLabelText("Variante")).toBeNull();
+      act(() => engine.refresh([foreign, first, second]));
+      const selector = screen.getByRole("combobox", { name: "Voce" });
+      expect(
+        within(selector)
+          .getAllByRole("option")
+          .map((option) => (option as HTMLOptionElement).value),
+      ).toEqual([language, `${language}-2`]);
+      fireEvent.change(selector, { target: { value: second.id } });
+      fireEvent.click(button("Ascolta la voce"));
+      expect(engine.requests.at(-1)!.voice.lang).toBe(language);
+      fireEvent.click(button("Avvia il dettato"));
+      expect(engine.requests.at(-1)).toMatchObject({
+        text: day,
+        voice: { id: second.id, lang: language },
+      });
+    },
+  );
+  it.each(["es-ES", "de-DE"] as const)(
+    "uses the exact locale for a custom list in %s",
+    (language) => {
+      const engine = new MockEngine();
+      engine.available.push({
+        id: language,
+        name: language,
+        lang: language,
+        local: true,
+      });
+      render(<App engine={engine} />);
+      customWords(language === "es-ES" ? "mañana" : "Straße", language);
+      settings();
+      expect(screen.queryByRole("combobox", { name: "Voce" })).toBeNull();
+      fireEvent.click(button("Avvia il dettato"));
+      expect(engine.requests.at(-1)).toMatchObject({
+        text: language === "es-ES" ? "mañana" : "Straße",
+        voice: { lang: language },
+      });
+    },
+  );
   it("allows preparing a British list without a British voice, blocks audio and responds to late voice loading", () => {
     const engine = new MockEngine();
     engine.available = [american];
@@ -597,7 +712,7 @@ describe("session integration and privacy", () => {
     expect(engine.active).toBe(true);
     fireEvent.click(button("Torna alla configurazione"));
     expect(engine.active).toBe(false);
-    expect(screen.getByText("4/4")).toBeTruthy();
+    expect(screen.getByText("3/3")).toBeTruthy();
     fireEvent.click(button("Indietro"));
     expect(
       (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
@@ -646,8 +761,8 @@ describe("session integration and privacy", () => {
     customWords("PRIVATEWORD");
     settings();
     fireEvent.click(button("Difficile"));
-    fireEvent.click(button("Torna alla home"));
-    openWords();
+    fireEvent.click(button("Torna alle modalità"));
+    fireEvent.click(button("Lista di parole"));
     fireEvent.click(button(/Scrivi la tua lista/));
     expect(
       (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
@@ -676,7 +791,10 @@ describe("session integration and privacy", () => {
     fireEvent.click(
       screen.getByRole("link", { name: "Dettati, pagina iniziale" }),
     );
-    expect(button("Lista di parole")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Lista di parole" }),
+    ).toBeNull();
     expect(engine.active).toBe(false);
     act(() => {
       stale.onEnd();
@@ -686,54 +804,201 @@ describe("session integration and privacy", () => {
   });
 });
 
-describe("existing text path", () => {
-  it("opens the existing text configuration, keeps other languages and allows American English", () => {
+describe("text after selecting the language on home", () => {
+  it.each([
+    {
+      language: "es-ES" as const,
+      other: "es-MX",
+      text: "Mañana es miércoles.",
+    },
+    {
+      language: "de-DE" as const,
+      other: "de-AT",
+      text: "Die Straße ist weiß.",
+    },
+    {
+      language: "en-GB" as const,
+      other: "en-US",
+      text: "Dr. Smith is here. Hello!",
+    },
+  ])(
+    "uses the homepage locale $language for text without another selector",
+    ({ language, other, text }) => {
+      const engine = new MockEngine();
+      engine.available = [{ id: other, name: other, lang: other, local: true }];
+      render(<App engine={engine} />);
+      openText(language);
+      expect(document.activeElement?.textContent).toBe("Testo");
+      expect(screen.queryByLabelText("Lingua del materiale")).toBeNull();
+      expect(screen.queryByLabelText("Variante")).toBeNull();
+      fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
+        target: { value: text },
+      });
+      expect((button("Avvia il dettato") as HTMLButtonElement).disabled).toBe(
+        true,
+      );
+      act(() =>
+        engine.refresh([
+          ...engine.available,
+          { id: language, name: language, lang: language, local: false },
+        ]),
+      );
+      fireEvent.click(button("Avvia il dettato"));
+      expect(engine.requests.at(-1)).toMatchObject({
+        text: language === "en-GB" ? "Dr. Smith is here." : text,
+        voice: { lang: language },
+      });
+      expect(screen.queryByRole("textbox")).toBeNull();
+    },
+  );
+  it("uses the same French voice in text and lists, cancels previews when returning to modes and preserves both drafts", () => {
     const engine = new MockEngine();
-    engine.available = [italian, american];
     render(<App engine={engine} />);
-    fireEvent.click(button("Testo"));
-    expect(screen.queryByText(/Passaggio/)).toBeNull();
-    expect(
-      within(screen.getByLabelText("Lingua del materiale")).getByRole(
-        "option",
-        { name: "italiano" },
-      ),
-    ).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Lingua del materiale"), {
-      target: { value: "en" },
-    });
-    expect(screen.queryByLabelText("Variante")).toBeNull();
-    expect(screen.queryByRole("combobox", { name: "Voce" })).toBeNull();
+    openText("fr");
     fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
-      target: { value: "Dr. Smith is here. Hello!" },
+      target: { value: "Bonjour !" },
     });
-    expect(screen.getByText("segmenti").textContent).toContain("2");
+    fireEvent.click(button("Ascolta la voce"));
+    expect(engine.requests.at(-1)!.voice.lang).toBe("fr-FR");
+    fireEvent.click(button("Torna alle modalità"));
+    expect(engine.active).toBe(false);
+    fireEvent.click(button("Lista di parole"));
+    fireEvent.click(button("Scrivi la tua lista"));
+    add("école");
+    settings();
     fireEvent.click(button("Avvia il dettato"));
     expect(engine.requests.at(-1)).toMatchObject({
-      text: "Dr. Smith is here.",
-      voice: { lang: "en-US" },
+      text: "école",
+      voice: { lang: "fr-FR" },
     });
-    expect(screen.queryByRole("textbox")).toBeNull();
-  });
-  it("keeps pasted text in the current page and clears it after reloading", () => {
-    const engine = new MockEngine();
-    const first = render(<App engine={engine} />);
-    fireEvent.click(button("Testo"));
-    fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
-      target: { value: "Il mio testo privato." },
-    });
-    fireEvent.click(button("Torna alla home"));
+    fireEvent.click(button("Torna alla configurazione"));
+    fireEvent.click(button("Torna alle modalità"));
     fireEvent.click(button("Testo"));
     expect(
       (screen.getByLabelText("Il testo da dettare") as HTMLTextAreaElement)
         .value,
-    ).toBe("Il mio testo privato.");
-    first.unmount();
-    render(<App engine={engine} />);
-    fireEvent.click(button("Testo"));
+    ).toBe("Bonjour !");
+  });
+  it("keeps text drafts separate by language and never restores material after reload", () => {
+    const engine = new MockEngine();
+    const first = render(<App engine={engine} />);
+    openText("fr");
+    fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
+      target: { value: "Mon texte privé." },
+    });
+    fireEvent.click(button("Torna alle modalità"));
+    fireEvent.click(button("Cambia lingua"));
+    openText("de-DE");
     expect(
       (screen.getByLabelText("Il testo da dettare") as HTMLTextAreaElement)
         .value,
     ).toBe("");
+    fireEvent.change(screen.getByLabelText("Il testo da dettare"), {
+      target: { value: "Mein Text." },
+    });
+    fireEvent.click(button("Torna alle modalità"));
+    fireEvent.click(button("Cambia lingua"));
+    openText("fr");
+    expect(
+      (screen.getByLabelText("Il testo da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toBe("Mon texte privé.");
+    expect(localStorage.getItem(preferencesKey)).not.toContain("privé");
+    first.unmount();
+    render(<App engine={engine} />);
+    expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Testo" })).toBeNull();
+    openText("fr");
+    expect(
+      (screen.getByLabelText("Il testo da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toBe("");
+  });
+});
+
+describe("prepared local audio in the app", () => {
+  function stubMedia() {
+    const OriginalURL = URL;
+    vi.stubGlobal(
+      "URL",
+      class extends OriginalURL {
+        static createObjectURL = vi.fn(() => "blob:dictation");
+        static revokeObjectURL = vi.fn();
+      },
+    );
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+  }
+  it("prepares one file, waits for a playback gesture and reuses the clip on restart", async () => {
+    stubMedia();
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ ...defaults, repetitions: 1, writePause: 2 }),
+    );
+    const engine = Object.assign(new MockEngine(), {
+      render: vi.fn(async () => ({
+        samples: new Int16Array(8000),
+        sampleRate: 8000,
+      })),
+    });
+    render(<App engine={engine} />);
+    customWords("SECRETONE,SECRETTWO");
+    settings();
+    await act(async () => {
+      fireEvent.click(button("Prepara il dettato"));
+    });
+    expect(screen.getByRole("status").textContent).toBe("Audio pronto");
+    expect(document.body.textContent).not.toContain("SECRETONE");
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    fireEvent.click(button("Avvia il dettato"));
+    const audio = document.querySelector("audio")!;
+    expect(screen.getByRole("status").textContent).toBe("Ascolta");
+    act(() => {
+      audio.currentTime = 3.5;
+      audio.dispatchEvent(new Event("timeupdate"));
+    });
+    expect(
+      screen
+        .getByRole("progressbar", { name: "Segmenti completati" })
+        .getAttribute("value"),
+    ).toBe("1");
+    act(() => audio.dispatchEvent(new Event("ended")));
+    expect(screen.getByText("Dettato concluso.")).toBeTruthy();
+    fireEvent.click(button("Ripeti la sessione"));
+    expect(screen.getByRole("status").textContent).toBe("Ascolta");
+    expect(engine.render).toHaveBeenCalledTimes(2);
+  });
+  it("cancels preparation without allowing a late result to start playback", async () => {
+    stubMedia();
+    let complete!: (value: {
+      samples: Int16Array<ArrayBuffer>;
+      sampleRate: number;
+    }) => void;
+    const engine = Object.assign(new MockEngine(), {
+      render: vi.fn(
+        () =>
+          new Promise<{ samples: Int16Array<ArrayBuffer>; sampleRate: number }>(
+            (resolve) => {
+              complete = resolve;
+            },
+          ),
+      ),
+    });
+    render(<App engine={engine} />);
+    customWords("word");
+    settings();
+    fireEvent.click(button("Prepara il dettato"));
+    expect(
+      screen.getByRole("heading", { name: "Preparazione audio" }),
+    ).toBeTruthy();
+    fireEvent.click(button("Annulla"));
+    await act(async () =>
+      complete({ samples: new Int16Array(8000), sampleRate: 8000 }),
+    );
+    expect(button("Prepara il dettato")).toBeTruthy();
+    expect(screen.queryByText("Audio pronto")).toBeNull();
+    expect(document.querySelector("audio")).toBeNull();
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   });
 });

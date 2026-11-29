@@ -8,7 +8,9 @@ export type ArtKind =
   | "custom"
   | "combine"
   | "en-GB"
-  | "fr";
+  | "fr"
+  | "es-ES"
+  | "de-DE";
 
 export default function ChoiceArt({ kind }: { kind: ArtKind }) {
   return (
@@ -53,6 +55,20 @@ export default function ChoiceArt({ kind }: { kind: ArtKind }) {
           <path
             d="M75 19h21a9 9 0 0 1 9 9v41a9 9 0 0 1-9 9H75"
             fill="#ed6871"
+          />
+        </>
+      ) : kind === "es-ES" ? (
+        <>
+          <rect x="15" y="19" width="90" height="59" rx="9" fill="#bc343a" />
+          <path d="M15 34h90v29H15Z" fill="#f8cd49" />
+        </>
+      ) : kind === "de-DE" ? (
+        <>
+          <rect x="15" y="19" width="90" height="59" rx="9" fill="#343434" />
+          <path d="M15 39h90v20H15Z" fill="#d44b4b" />
+          <path
+            d="M15 59h90v10a9 9 0 0 1-9 9H24a9 9 0 0 1-9-9Z"
+            fill="#f8cd49"
           />
         </>
       ) : kind === "weather" ? (

@@ -16,6 +16,7 @@ import {
   editReview,
   removeReviewEntry,
   wizardKey,
+  wizardLanguage,
   wizardThemeName,
   wizardTopics,
   type ReviewDraft,
@@ -30,8 +31,7 @@ export default function WordWizard({
   draft,
   onDraft,
   settings,
-  britishAvailable,
-  onHome,
+  onBack,
 }: {
   state: WizardState;
   onChange: Dispatch<SetStateAction<WizardState>>;
@@ -39,8 +39,7 @@ export default function WordWizard({
   draft: ReviewDraft;
   onDraft: (update: (draft: ReviewDraft) => ReviewDraft) => void;
   settings: ReactNode;
-  britishAvailable: boolean;
-  onHome: () => void;
+  onBack: () => void;
 }) {
   const [addition, setAddition] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -48,7 +47,7 @@ export default function WordWizard({
   useEffect(() => {
     heading.current?.focus();
   }, [state.step, state.combining]);
-  const names = ["Lingua", "Raccolta", "Parole", "Impostazioni"];
+  const names = ["Raccolta", "Parole", "Impostazioni"];
   function review(kind: WizardState["kind"], themeIds: Theme[]) {
     setAddition("");
     onChange((previous) => {
@@ -57,7 +56,7 @@ export default function WordWizard({
         kind,
         themeIds,
         combining: false,
-        step: 3 as const,
+        step: 2 as const,
       };
       const key = wizardKey(next);
       const nextTopics = wizardTopics(next.language, themeIds);
@@ -81,9 +80,9 @@ export default function WordWizard({
     });
   }
   function back() {
-    if (state.step === 1) onHome();
-    else if (state.step === 2 && state.combining)
+    if (state.step === 1 && state.combining)
       onChange((previous) => ({ ...previous, combining: false }));
+    else if (state.step === 1) onBack();
     else
       onChange((previous) => ({
         ...previous,
@@ -93,10 +92,10 @@ export default function WordWizard({
   return (
     <div className="word-wizard">
       <div className="wizard-topline">
-        <button className="text-button" onClick={onHome}>
-          Torna alla home
+        <button className="text-button" onClick={onBack}>
+          Torna alle modalità
         </button>
-        <span>{`${state.step}/4`}</span>
+        <span>{`${state.step}/3`}</span>
       </div>
       <ol
         className="wizard-progress"
@@ -111,7 +110,7 @@ export default function WordWizard({
             <span aria-hidden="true">
               {state.step > index + 1 ? "✓" : index + 1}
             </span>
-            {name}
+            <span className="wizard-step-name">{name}</span>
           </li>
         ))}
       </ol>
@@ -120,48 +119,6 @@ export default function WordWizard({
           {names[state.step - 1]}
         </h1>
         {state.step === 1 && (
-          <>
-            <fieldset className="choice-grid languages-grid">
-              <legend className="sr-only">Lingua delle parole</legend>
-              {[
-                {
-                  id: "en-GB",
-                  name: "Inglese britannico",
-                },
-                {
-                  id: "fr",
-                  name: "Francese",
-                },
-              ].map((language) => (
-                <label
-                  className={`choice-card ${state.language === language.id ? "chosen" : ""}`}
-                  key={language.id}
-                >
-                  <input
-                    type="radio"
-                    name="wizard-language"
-                    checked={state.language === language.id}
-                    onChange={() =>
-                      onChange((previous) => ({
-                        ...previous,
-                        language: language.id as WizardState["language"],
-                      }))
-                    }
-                  />
-                  <ChoiceArt kind={language.id as "en-GB" | "fr"} />
-                  <strong>{language.name}</strong>
-                </label>
-              ))}
-            </fieldset>
-            {state.language === "en-GB" && !britishAvailable && (
-              <p className="notice" role="status">
-                Voce britannica (en-GB) non disponibile. Puoi preparare la
-                lista.
-              </p>
-            )}
-          </>
-        )}
-        {state.step === 2 && (
           <>
             {state.combining && (
               <p className="field-hint">Seleziona almeno due raccolte.</p>
@@ -229,7 +186,7 @@ export default function WordWizard({
             )}
           </>
         )}
-        {state.step === 3 && (
+        {state.step === 2 && (
           <>
             {!!topics.length && (
               <div className="topic-groups">
@@ -277,11 +234,7 @@ export default function WordWizard({
                   id="review-text"
                   aria-describedby="review-hint"
                   value={draft.text}
-                  placeholder={
-                    state.language === "fr"
-                      ? "soleil\nmaison\naujourd’hui"
-                      : "sun\nhouse\ntoday"
-                  }
+                  placeholder={wizardLanguage(state.language).example}
                   onChange={(event) =>
                     onDraft((current) =>
                       editReview(current, topics, event.target.value),
@@ -372,20 +325,12 @@ export default function WordWizard({
             </form>
           </>
         )}
-        {state.step === 4 && settings}
+        {state.step === 3 && settings}
         <div className="wizard-navigation">
           <button className="secondary" onClick={back}>
             Indietro
           </button>
-          {state.step === 1 && (
-            <button
-              className="primary"
-              onClick={() => onChange((previous) => ({ ...previous, step: 2 }))}
-            >
-              Continua
-            </button>
-          )}
-          {state.step === 2 && state.combining && (
+          {state.step === 1 && state.combining && (
             <button
               className="primary"
               disabled={state.themeIds.length < 2}
@@ -394,11 +339,11 @@ export default function WordWizard({
               Rivedi la lista
             </button>
           )}
-          {state.step === 3 && (
+          {state.step === 2 && (
             <button
               className="primary"
               disabled={!draft.entries.length}
-              onClick={() => onChange((previous) => ({ ...previous, step: 4 }))}
+              onClick={() => onChange((previous) => ({ ...previous, step: 3 }))}
             >
               Conferma la lista
             </button>

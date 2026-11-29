@@ -27,3 +27,19 @@ for (const asset of assets) {
 console.log(
   `Build Pages verificata: ${assets.length} risorse compilate sotto /dettati/.`,
 );
+
+for (const asset of [
+  "speech-worker.js",
+  "vendor/espeak/espeak-ng.js",
+  "vendor/espeak/espeak-ng.data",
+  "vendor/espeak/COPYING",
+  "vendor/espeak/SOURCE.txt",
+]) {
+  assert(
+    (await stat(resolve(directory, asset))).size > 0,
+    `Risorsa audio mancante: ${asset}`,
+  );
+}
+console.log(
+  "Worker audio locale, dati vocali e licenza inclusi nella build Pages.",
+);
