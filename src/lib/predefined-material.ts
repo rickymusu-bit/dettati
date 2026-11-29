@@ -55,18 +55,3 @@ export function canonicalSegment(
   }
   return index.get(wordKey(text));
 }
-export function predefinedWords(locale: string): Set<string> {
-  const language = wizardLanguages.find(
-    (item) => item.contentLanguage === locale.split("-")[0],
-  );
-  return new Set(
-    language
-      ? wizardTopics(
-          language.id,
-          themes.map((theme) => theme.id),
-        )
-          .flatMap((topic) => topic.words)
-          .map(wordKey)
-      : [],
-  );
-}

@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { wordKey } from "../../shared/word-key";
 import { afterEach, expect, it, vi } from "vitest";
-import { RecordedSpeechEngine } from "./recorded-speech";
 import { StaticAudioCatalog } from "./static-audio";
 import {
   predefinedSegments,
@@ -17,13 +16,6 @@ import voices from "../../shared/tts-voices.json";
 
 const voice = voices[0];
 const file = `${"a".repeat(64)}.wav`;
-const settings = {
-  voice,
-  rate: 0.75,
-  repetitions: 2,
-  repeatPause: 2,
-  writePause: 3,
-};
 const signal = () => new AbortController().signal;
 async function wav() {
   return encodeWav([new Int16Array(8000).fill(1000)], 8000).arrayBuffer();
@@ -60,120 +52,51 @@ it("covers every public collection, example text segment and preview in the corr
     );
   }
 });
-it("uses only static GETs for known material, across speed changes, repetitions and app reloads", async () => {
+it("requests only local catalog WAV files with no credentials", async () => {
   const bytes = await wav();
   const fetcher = vi.fn(async () => new Response(bytes));
   vi.stubGlobal("fetch", fetcher);
-  const speech = new RecordedSpeechEngine(
-    undefined,
-    catalog(["Monday", "Tuesday"]),
-  );
-  const clip = await speech.prepare(
-    ["Monday", "Tuesday", "Monday"],
-    settings,
-    signal(),
-    vi.fn(),
-  );
-  expect(clip.playbackRate).toBe(0.75);
-  expect(clip.duration / clip.playbackRate!).toBe(23);
-  await speech.prepare(
-    ["Tuesday", "Monday"],
-    { ...settings, rate: 1.5 },
-    signal(),
-    vi.fn(),
-  );
-  expect(fetcher).toHaveBeenCalledTimes(2);
-  await new RecordedSpeechEngine(undefined, catalog(["Monday"])).render(
-    "Monday",
-    voice,
-    0.5,
-    signal(),
-  );
-  expect(fetcher).toHaveBeenCalledTimes(3);
-  for (const [url, options] of fetcher.mock.calls as unknown as [
-    string,
-    RequestInit,
-  ][]) {
-    expect(url).toBe(`/dettati/audio/${file}`);
-    expect(options).toMatchObject({
+  await catalog(["Monday"]).read("Monday", voice, signal());
+  expect(fetcher).toHaveBeenCalledWith(
+    `/dettati/audio/${file}`,
+    expect.objectContaining({
+      method: "GET",
       cache: "force-cache",
       credentials: "omit",
-    });
-    expect(options.method).toBeUndefined();
-  }
+    }),
+  );
 });
-it("sends only new material from an edited list to Google Cloud, always at the reusable base speed", async () => {
-  const bytes = await wav();
-  const fetcher = vi.fn(async (_url, options) =>
-    options.method === "POST"
-      ? new Response(
-          JSON.stringify({
-            audio: Buffer.from(bytes).toString("base64"),
-            boundaries: [{ start: 0, end: 1 }],
-          }),
-        )
-      : new Response(bytes),
-  );
-  vi.stubGlobal("fetch", fetcher);
-  await new RecordedSpeechEngine(
-    "https://tts.example/synthesize",
-    catalog(["Monday"]),
-  ).prepare(
-    ["Monday", "unlistedword", "Monday", "unlistedword"],
-    settings,
-    signal(),
-    vi.fn(),
-  );
-  const posts = fetcher.mock.calls.filter(
-    ([, options]) => options.method === "POST",
-  );
-  expect(posts).toHaveLength(1);
-  expect(JSON.parse(posts[0][1].body)).toEqual({
-    voice: voice.id,
-    rate: 1,
-    segments: ["unlistedword"],
-  });
-});
-it("never falls back to live synthesis for missing, failed or corrupt predefined recordings", async () => {
+it("rejects foreign material and missing manifest entries before fetching", async () => {
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
-  const missing = new RecordedSpeechEngine(
-    "https://tts.example/synthesize",
-    catalog([]),
-  );
-  await expect(missing.render("Monday", voice, 1, signal())).rejects.toThrow(
+  await expect(catalog([]).read("Monday", voice, signal())).rejects.toThrow(
     "predefinito non disponibile",
   );
+  await expect(
+    catalog([]).read("arbitrary input", voice, signal()),
+  ).rejects.toThrow("predefinito");
   expect(fetcher).not.toHaveBeenCalled();
-  fetcher
+});
+it("handles failed, corrupt and canceled downloads without a synthesis fallback", async () => {
+  const fetcher = vi
+    .fn()
     .mockResolvedValueOnce(new Response("", { status: 404 }))
     .mockResolvedValueOnce(new Response("not audio"));
-  const speech = new RecordedSpeechEngine(
-    "https://tts.example/synthesize",
-    catalog(["Monday"]),
-  );
-  await expect(speech.render("Monday", voice, 1, signal())).rejects.toThrow(
+  vi.stubGlobal("fetch", fetcher);
+  const source = catalog(["Monday"]);
+  await expect(source.read("Monday", voice, signal())).rejects.toThrow(
     "caricare",
   );
-  await expect(speech.render("Monday", voice, 1, signal())).rejects.toThrow(
+  await expect(source.read("Monday", voice, signal())).rejects.toThrow(
     "non valido",
   );
-  expect(
-    fetcher.mock.calls.every(([, options]) => options.method !== "POST"),
-  ).toBe(true);
-});
-it("supports predefined texts without a backend and reports missing custom-service configuration", async () => {
-  const phrases = segmentText(predefinedTexts.en, "en-GB");
-  const bytes = await wav();
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(bytes)),
-  );
-  const speech = new RecordedSpeechEngine(undefined, catalog(phrases));
-  expect(
-    (await speech.prepare(phrases, settings, signal(), vi.fn())).total,
-  ).toBe(phrases.length);
+  const stopped = new AbortController();
+  stopped.abort();
   await expect(
-    speech.render("unlistedword", voice, 1, signal()),
-  ).rejects.toThrow("personalizzati");
+    source.read("Monday", voice, stopped.signal),
+  ).rejects.toMatchObject({ name: "AbortError" });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(
+    fetcher.mock.calls.every(([, options]) => options.method === "GET"),
+  ).toBe(true);
 });

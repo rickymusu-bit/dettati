@@ -10,10 +10,8 @@ import { themes, type Theme } from "./lib/collections";
 import {
   changeReviewTopics,
   createReview,
-  editReview,
   removeReviewEntry,
   wizardKey,
-  wizardLanguage,
   wizardThemeName,
   wizardTopics,
   type ReviewDraft,
@@ -129,20 +127,17 @@ export default function WordWizard({
               ))}
             </div>
             <div className="choice-grid special-choices">
-              <button
-                className="choice-card"
-                onClick={() => review("custom", [])}
-              >
-                <ChoiceArt kind="custom" />
-                <strong>Crea la tua lista</strong>
+              <button className="choice-card" onClick={() => review("mix", [])}>
+                <ChoiceArt kind="mix" />
+                <strong>Mischia le liste</strong>
               </button>
             </div>
           </>
         )}
         {state.step === 2 && (
           <>
-            {state.kind === "custom" && (
-              <fieldset className="custom-collections">
+            {state.kind === "mix" && (
+              <fieldset className="mix-collections">
                 <legend>Raccolte</legend>
                 <div className="topic-options">
                   {themes.map((theme) => (
@@ -200,72 +195,44 @@ export default function WordWizard({
                 ))}
               </div>
             )}
-            {state.kind === "custom" ? (
-              <>
-                <label htmlFor="review-text">Le parole da dettare</label>
-                <p className="field-hint" id="review-hint">
-                  Separa con righe o virgole
-                </p>
-                <textarea
-                  spellCheck={false}
-                  lang={
-                    wizardLanguage(state.language).requiredLocale ?? "fr-FR"
-                  }
-                  id="review-text"
-                  aria-describedby="review-hint"
-                  value={draft.text}
-                  placeholder={wizardLanguage(state.language).example}
-                  onChange={(event) =>
-                    onDraft((current) =>
-                      editReview(current, topics, event.target.value),
-                    )
-                  }
-                />
-                <p role="status">
+            <>
+              <h2 className="review-heading">
+                La tua lista{" "}
+                <span role="status">
                   {draft.entries.length}{" "}
                   {draft.entries.length === 1 ? "parola" : "parole"}
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 className="review-heading">
-                  La tua lista{" "}
-                  <span role="status">
-                    {draft.entries.length}{" "}
-                    {draft.entries.length === 1 ? "parola" : "parole"}
-                  </span>
-                </h2>
-                {draft.entries.length ? (
-                  <ul
-                    className="word-chips"
-                    ref={list}
-                    tabIndex={-1}
-                    aria-label="Parole della lista"
-                  >
-                    {draft.entries.map((entry, index) => (
-                      <li key={index}>
-                        <span>{entry.text}</span>
-                        <button
-                          aria-label={`Rimuovi parola ${index + 1}: ${entry.text}`}
-                          onClick={() => {
-                            onDraft((current) =>
-                              removeReviewEntry(current, index),
-                            );
-                            requestAnimationFrame(() =>
-                              (list.current ?? heading.current)?.focus(),
-                            );
-                          }}
-                        >
-                          <span aria-hidden="true">×</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="empty-list">Nessuna parola selezionata.</p>
-                )}
-              </>
-            )}
+                </span>
+              </h2>
+              {draft.entries.length ? (
+                <ul
+                  className="word-chips"
+                  ref={list}
+                  tabIndex={-1}
+                  aria-label="Parole della lista"
+                >
+                  {draft.entries.map((entry, index) => (
+                    <li key={index}>
+                      <span>{entry.text}</span>
+                      <button
+                        aria-label={`Rimuovi parola ${index + 1}: ${entry.text}`}
+                        onClick={() => {
+                          onDraft((current) =>
+                            removeReviewEntry(current, index),
+                          );
+                          requestAnimationFrame(() =>
+                            (list.current ?? heading.current)?.focus(),
+                          );
+                        }}
+                      >
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="empty-list">Nessuna parola selezionata.</p>
+              )}
+            </>
           </>
         )}
         {state.step === 3 && settings}

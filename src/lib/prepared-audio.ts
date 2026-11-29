@@ -81,6 +81,9 @@ export async function prepareAudio(
     cues.push({ ...cue, start, end: count / sampleRate });
   };
   for (const [index, text] of segments.entries()) {
+    // Let loading feedback paint even when all clips are cached.
+    if (index % 10 === 0)
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const pcm =
       cache.get(text) ??
@@ -94,7 +97,7 @@ export async function prepareAudio(
       sampleRate < 8000 ||
       sampleRate > 96000
     )
-      throw new Error("Impossibile generare l’audio. Riprova.");
+      throw new Error("Audio non disponibile. Riprova.");
     for (let reading = 1; reading <= settings.repetitions; reading++) {
       const waitKind = reading < settings.repetitions ? "repeat" : "write";
       append(pcm.samples, { phase: "speaking", index, reading, waitKind });

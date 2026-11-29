@@ -116,7 +116,7 @@ describe("prepared dictation audio", () => {
         new AbortController().signal,
         () => {},
       ),
-    ).rejects.toThrow("generare");
+    ).rejects.toThrow("Audio non disponibile");
   });
 });
 

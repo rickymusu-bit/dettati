@@ -5,7 +5,7 @@ export type ArtKind =
   | "colors"
   | "home"
   | "calendar"
-  | "custom"
+  | "mix"
   | "combine"
   | "en-GB"
   | "fr"
@@ -208,13 +208,13 @@ export default function ChoiceArt({ kind }: { kind: ArtKind }) {
             width="60"
             height="69"
             rx="9"
-            fill={kind === "custom" ? "#fff0bd" : "#e3d9fa"}
-            stroke={kind === "custom" ? "#d8ad43" : "#9a7fcf"}
+            fill={kind === "mix" ? "#fff0bd" : "#e3d9fa"}
+            stroke={kind === "mix" ? "#d8ad43" : "#9a7fcf"}
             strokeWidth="3"
           />
           <path
             d="M37 32h25M37 44h30M37 56h16"
-            stroke={kind === "custom" ? "#d8ad43" : "#9a7fcf"}
+            stroke={kind === "mix" ? "#d8ad43" : "#9a7fcf"}
             strokeWidth="4"
             strokeLinecap="round"
           />

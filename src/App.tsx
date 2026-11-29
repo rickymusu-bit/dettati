@@ -9,14 +9,8 @@ import {
 import { parseWords, segmentText } from "./lib/segments";
 import WordWizard from "./WordWizard";
 import ChoiceArt from "./ChoiceArt";
-import SpellingReview from "./SpellingReview";
-import { createSpellChecker, type SpellChecker } from "./lib/spelling";
-import { useSpellingReview } from "./lib/use-spelling-review";
-import { replaceSpelling } from "./lib/spelling-core";
-import { analyzeGeneration } from "./lib/generation-analysis";
 import {
   createReview,
-  editReview,
   createWizardState,
   wizardKey,
   wizardLanguages,
@@ -28,15 +22,10 @@ import {
 } from "./lib/word-wizard";
 import { languageOf, selectContentVoice } from "./lib/voice-selection";
 import { selectDictationWords } from "./lib/collections";
-import {
-  BrowserSpeechEngine,
-  type SpeechEngine,
-  type Voice,
-} from "./lib/speech";
-import { DictationSession, type PlaybackSession } from "./lib/session";
-import { hasAudioRenderer } from "./lib/audio-speech";
+import type { Voice } from "./lib/speech";
+import type { AudioSpeechEngine } from "./lib/audio-speech";
+import type { PlaybackSession } from "./lib/session";
 import { RecordedSpeechEngine } from "./lib/recorded-speech";
-import { hasStaticAudio } from "./lib/static-audio";
 import { predefinedTexts, previewText } from "./lib/predefined-material";
 import { AudioSession } from "./lib/audio-session";
 import { useNavigationHistory } from "./lib/use-navigation-history";
@@ -47,10 +36,7 @@ import {
   type Preferences,
 } from "./lib/preferences";
 
-const defaultEngine =
-  import.meta.env.VITE_TTS_URL || hasStaticAudio
-    ? new RecordedSpeechEngine(import.meta.env.VITE_TTS_URL)
-    : new BrowserSpeechEngine();
+const defaultEngine = new RecordedSpeechEngine();
 function baseLanguage(code: string) {
   return languageOf(code);
 }
@@ -85,23 +71,10 @@ function Icon({ name }: { name: "book" | "sound" | "play" }) {
 
 export default function App({
   engine = defaultEngine,
-  spellChecker,
 }: {
-  engine?: SpeechEngine;
-  spellChecker?: SpellChecker;
+  engine?: AudioSpeechEngine;
 }) {
-  const [checker] = useState(() => spellChecker ?? createSpellChecker());
-  useEffect(
-    () => () => {
-      if (!spellChecker) checker.dispose?.();
-    },
-    [checker, spellChecker],
-  );
-  const [, refreshAnalysis] = useState(0);
   const [preferences, setPreferences] = useState(loadPreferences);
-  const [texts, setTexts] = useState<Partial<Record<WizardLanguage, string>>>(
-    {},
-  );
   const [view, setView] = useState<"home" | "mode" | "words" | "text">("home");
   const [wizard, setWizard] = useState(() =>
     createWizardState(
@@ -111,10 +84,7 @@ export default function App({
     ),
   );
   const selectedLanguage = wizardLanguage(wizard.language);
-  const text = texts[wizard.language] ?? "";
-  function setText(value: string) {
-    setTexts((current) => ({ ...current, [wizard.language]: value }));
-  }
+  const text = predefinedTexts[selectedLanguage.contentLanguage];
   const topics = useMemo(
     () => wizardTopics(wizard.language, wizard.themeIds),
     [wizard.language, wizard.themeIds],
@@ -123,10 +93,7 @@ export default function App({
     wizard.drafts[wizardKey(wizard)] ?? createReview(topics, wizard.kind);
   const [voices, setVoices] = useState<Voice[]>(() => engine.voices());
   const [session, setSession] = useState<PlaybackSession | null>(null);
-  const [preparation, setPreparation] = useState<{
-    done: number;
-    total: number;
-  } | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const preparationController = useRef<AbortController | null>(null);
   const preparedClip = useRef<PreparedAudio | null>(null);
   const [solution, setSolution] = useState<string[]>([]);
@@ -142,7 +109,7 @@ export default function App({
       step: wizard.step,
       kind: wizard.kind,
       themeIds: wizard.themeIds,
-      playback: preparation !== null || session !== null,
+      playback: preparing || session !== null,
     },
     (target) => {
       cancelPreparation();
@@ -164,7 +131,7 @@ export default function App({
         return {
           ...next,
           themeIds:
-            target.kind === "custom"
+            target.kind === "mix"
               ? (saved?.themeIds ?? target.themeIds)
               : target.themeIds,
         };
@@ -184,12 +151,10 @@ export default function App({
     },
   );
   const materialLanguage = selectedLanguage.contentLanguage;
-  const requiredLocale =
-    selectedLanguage.requiredLocale ??
-    (hasAudioRenderer(engine) ? "fr-FR" : undefined);
+  const requiredLocale = selectedLanguage.requiredLocale ?? "fr-FR";
   useEffect(() => {
     configHeading.current?.focus();
-  }, [view, preparation !== null]);
+  }, [view, preparing]);
 
   useEffect(() => {
     const refresh = () => setVoices(engine.voices());
@@ -339,39 +304,8 @@ export default function App({
   const sessionSize = planned.length;
   const configurationVisible =
     view === "text" || (view === "words" && wizard.step === 3);
-  const locale = selectedLanguage.requiredLocale ?? "fr-FR";
-  const analysis =
-    voice && hasAudioRenderer(engine) && engine.analyze
-      ? engine.analyze(planned, voice)
-      : analyzeGeneration(planned, locale);
-  const spelling = useSpellingReview(
-    analysis.pending,
-    locale,
-    `${wizard.language}:${preferences.mode === "text" ? "text" : wizardKey(wizard)}`,
-    checker,
-    configurationVisible && !analysis.error && !!voice && engine.supported,
-  );
   const canStart =
-    !!voice &&
-    sessionSize > 0 &&
-    engine.supported &&
-    configurationVisible &&
-    !analysis.error &&
-    spelling.ready;
-  function correctSpelling(word: string, suggestion: string) {
-    cancelPreview();
-    setError("");
-    if (preferences.mode === "text")
-      setText(replaceSpelling(text, locale, word, suggestion));
-    else
-      updateDraft((current) =>
-        editReview(
-          current,
-          topics,
-          replaceSpelling(current.text, locale, word, suggestion),
-        ),
-      );
-  }
+    !!voice && sessionSize > 0 && engine.supported && configurationVisible;
 
   function cancelPreview() {
     ++previewToken.current;
@@ -410,7 +344,7 @@ export default function App({
   function cancelPreparation() {
     preparationController.current?.abort();
     preparationController.current = null;
-    setPreparation(null);
+    setPreparing(false);
   }
   async function begin(reuse = false) {
     if (!voice || (!reuse && !canStart)) return;
@@ -419,70 +353,52 @@ export default function App({
     session?.dispose();
     setSession(null);
     const ordered = reuse ? solution : planned;
-    const latest =
-      hasAudioRenderer(engine) && engine.analyze
-        ? engine.analyze(ordered, voice)
-        : analyzeGeneration(ordered, locale);
-    if (
-      !reuse &&
-      (latest.error ||
-        JSON.stringify(latest.pending) !== JSON.stringify(analysis.pending))
-    ) {
-      refreshAnalysis((n) => n + 1);
-      return;
-    }
     const settings = { ...preferences, voice };
     setSolution(ordered);
     setRevealed(false);
     setError("");
-    if (hasAudioRenderer(engine)) {
-      if (reuse && preparedClip.current) {
-        const next = new AudioSession(preparedClip.current);
-        setSession(next);
-        next.start();
-        return;
-      }
-      preparedClip.current = null;
-      const controller = new AbortController();
-      preparationController.current = controller;
-      setPreparation({ done: 0, total: ordered.length });
-      try {
-        const progress = (done: number) => {
-          if (preparationController.current === controller)
-            setPreparation({ done, total: ordered.length });
-        };
-        const clip = engine.prepare
-          ? await engine.prepare(ordered, settings, controller.signal, progress)
-          : await prepareAudio(
-              engine.render,
-              ordered,
-              settings,
-              controller.signal,
-              progress,
-            );
-        if (controller.signal.aborted) return;
-        preparedClip.current = clip;
-        // Explicit second gesture starts a fully prepared stream on mobile Safari too.
-        setSession(new AudioSession(clip));
-      } catch (cause) {
-        if (!controller.signal.aborted)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "Impossibile preparare l’audio. Riprova.",
-          );
-      } finally {
-        if (preparationController.current === controller) {
-          preparationController.current = null;
-          setPreparation(null);
-        }
-      }
-    } else {
-      const next = new DictationSession(engine, ordered, settings);
+    if (reuse && preparedClip.current) {
+      const next = new AudioSession(preparedClip.current);
       setSession(next);
       next.start();
+      return;
+    }
+    preparedClip.current = null;
+    const controller = new AbortController();
+    preparationController.current = controller;
+    setPreparing(true);
+    try {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      if (controller.signal.aborted) return;
+      const clip = engine.prepare
+        ? await engine.prepare(ordered, settings, controller.signal, () => {})
+        : await prepareAudio(
+            engine.render,
+            ordered,
+            settings,
+            controller.signal,
+            () => {},
+            settings.rate,
+          );
+      if (controller.signal.aborted) return;
+      preparedClip.current = clip;
+      // Explicit second gesture starts a fully prepared stream on mobile Safari too.
+      setSession(new AudioSession(clip));
+    } catch (cause) {
+      if (!controller.signal.aborted)
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Impossibile preparare l’audio. Riprova.",
+        );
+    } finally {
+      if (preparationController.current === controller) {
+        preparationController.current = null;
+        setPreparing(false);
+      }
     }
   }
+
   function back() {
     session?.dispose();
     preparedClip.current = null;
@@ -501,17 +417,11 @@ export default function App({
           <Icon name="sound" />
         </span>
       </div>
-      {!engine.supported ? (
+      {!engine.supported && (
         <p className="notice" role="alert">
-          Questo browser non supporta la sintesi vocale. Prova una versione
-          aggiornata di Chrome, Edge o Safari.
+          Questo browser non supporta la riproduzione audio.
         </p>
-      ) : voices.length === 0 && !requiredLocale ? (
-        <p className="notice" role="status">
-          Nessuna voce disponibile. Ricarica le voci o installane una sul
-          dispositivo.
-        </p>
-      ) : null}
+      )}
       {availableVoices.length > 1 ? (
         <label>
           Voce
@@ -525,21 +435,17 @@ export default function App({
           >
             {availableVoices.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} · {item.local ? "locale" : "servizio remoto"}
+                {item.name}
               </option>
             ))}
           </select>
         </label>
       ) : voice ? (
-        <p className="field-hint">
-          {voice.name} · {voice.local ? "locale" : "servizio remoto"}
-        </p>
+        <p className="field-hint">{voice.name}</p>
       ) : null}
-      {!voice && engine.supported && (requiredLocale || voices.length > 0) && (
+      {!voice && engine.supported && (
         <p className="notice" role="status">
-          {requiredLocale === "en-GB"
-            ? "Serve una voce britannica (en-GB). Ricarica le voci o installane una sul dispositivo."
-            : `Nessuna voce per ${requiredLocale ?? materialLanguage}. Ricarica le voci o installane una sul dispositivo.`}
+          Voce non disponibile. Ricarica la pagina.
         </p>
       )}
       <div className="voice-actions">
@@ -551,14 +457,6 @@ export default function App({
           <Icon name="sound" />
           {previewing ? "Interrompi anteprima" : "Ascolta la voce"}
         </button>
-        {!hasAudioRenderer(engine) && (
-          <button
-            className="text-button"
-            onClick={() => setVoices(engine.voices())}
-          >
-            Ricarica voci
-          </button>
-        )}
       </div>
       <fieldset className="difficulty">
         <legend>Velocità di lettura</legend>
@@ -689,16 +587,6 @@ export default function App({
           </fieldset>
         </div>
       )}
-      <p className="generation-counter" role="status">
-        Caratteri da generare: {analysis.characters.toLocaleString("it-IT")}
-        /5.000
-      </p>
-      {analysis.error && (
-        <p className="notice" role="alert">
-          {analysis.error}
-        </p>
-      )}
-      <SpellingReview review={spelling} onCorrect={correctSpelling} />
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -709,11 +597,10 @@ export default function App({
         disabled={!canStart}
         onClick={() => begin()}
       >
-        <Icon name="play" />{" "}
-        {hasAudioRenderer(engine) ? "Prepara il dettato" : "Avvia il dettato"}
+        <Icon name="play" /> Continua
       </button>
       {!segments.length && (
-        <p className="start-hint">Aggiungi il materiale per iniziare.</p>
+        <p className="start-hint">Seleziona almeno una parola.</p>
       )}
     </section>
   );
@@ -733,19 +620,18 @@ export default function App({
             goHome();
           }}
         >
-          <span className="brand-icon">
-            <Icon name="book" />
-          </span>{" "}
-          dettati<span className="brand-dot">.</span>
+          <img
+            className="brand-logo"
+            src={`${import.meta.env.BASE_URL}brand/dettati.png`}
+            alt="Dettati."
+            width="2172"
+            height="724"
+          />
         </a>
       </header>
       <main id="main">
-        {preparation ? (
-          <PreparationView
-            done={preparation.done}
-            total={preparation.total}
-            onCancel={cancelPreparation}
-          />
+        {preparing ? (
+          <PreparationView onCancel={cancelPreparation} />
         ) : session ? (
           <SessionView
             session={session}
@@ -840,88 +726,32 @@ export default function App({
                     <Icon name="book" />
                   </span>
                 </div>
-                <button
-                  className="text-button"
-                  onClick={() =>
-                    setText(predefinedTexts[selectedLanguage.contentLanguage])
-                  }
-                >
-                  Testo di esempio
-                </button>
-                <label className="input-label" htmlFor="material">
-                  Il testo da dettare
-                </label>
-                <textarea
-                  id="material"
-                  value={text}
-                  onChange={(event) => setText(event.target.value)}
-                  spellCheck={false}
-                />
-                <div className="material-meta">
-                  <span aria-live="polite">
-                    <strong>{segments.length}</strong> segmenti
-                  </span>
-                  <button
-                    className="text-button"
-                    disabled={!text}
-                    onClick={() => setText("")}
-                  >
-                    Svuota
-                  </button>
-                </div>
+                <p>Una giornata</p>
               </section>
               {settingsPanel}
             </div>
           </>
         )}
-        <footer>
-          <details>
-            <summary>Informazioni</summary>
-            <p>
-              Il materiale e l’audio restano in memoria. Sul dispositivo
-              conserviamo solo le preferenze.
-            </p>
-            <p>
-              {hasAudioRenderer(engine)
-                ? "I contenuti predefiniti usano audio già pronti. Solo il materiale nuovo viene inviato a Google Cloud. Il dettato è un unico audio e può continuare a schermo bloccato. La chiusura del browser o il risparmio energetico possono interromperlo."
-                : "La lettura usa le voci del dispositivo. La continuità a schermo bloccato dipende dal browser."}
-            </p>
-            <p>Il testo resta nascosto finché scegli «Mostra soluzione».</p>
-            <p>
-              Il controllo ortografico avviene sul dispositivo.{" "}
-              <a href={`${import.meta.env.BASE_URL}vendor/spelling/NOTICE.txt`}>
-                Licenze dei dizionari
-              </a>
-            </p>
-          </details>
-        </footer>
       </main>
     </>
   );
 }
 
-function PreparationView({
-  done,
-  total,
-  onCancel,
-}: {
-  done: number;
-  total: number;
-  onCancel: () => void;
-}) {
+function PreparationView({ onCancel }: { onCancel: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
   }, []);
   return (
-    <section className="session panel" aria-labelledby="preparation-title">
-      <h1 id="preparation-title" ref={heading} tabIndex={-1}>
-        Preparazione audio
+    <section
+      className="session panel loading-panel"
+      aria-labelledby="loading-title"
+      aria-busy="true"
+    >
+      <span className="loading-spinner" aria-hidden="true" />
+      <h1 id="loading-title" ref={heading} tabIndex={-1} role="status">
+        Caricamento…
       </h1>
-      <p role="status">
-        {done}/{total}
-      </p>
-      <progress max={total} value={done} aria-label="Audio preparato" />
       <button className="secondary" onClick={onCancel}>
         Annulla
       </button>
@@ -987,7 +817,7 @@ function SessionView({
     heading.current?.focus();
   }, [completed]);
   const status = {
-    idle: "Audio pronto",
+    idle: "",
     speaking: "Ascolta",
     waiting: state.waitKind === "repeat" ? "Pausa tra le letture" : "Scrivi",
     paused: "In pausa",
@@ -999,9 +829,11 @@ function SessionView({
       <h1 id="session-title" ref={heading} tabIndex={-1}>
         Dettato
       </h1>
-      <p className="session-status" role="status">
-        {status}
-      </p>
+      {status && (
+        <p className="session-status" role="status">
+          {status}
+        </p>
+      )}
       <div
         className={`session-orb ${state.phase}`}
         role={state.phase === "waiting" ? "timer" : undefined}
@@ -1089,7 +921,7 @@ function SessionView({
         <>
           <div className="session-controls">
             <button className="secondary" onClick={onBack}>
-              Torna alla configurazione
+              Indietro
             </button>
             <button
               className="primary"
@@ -1128,8 +960,8 @@ function SessionView({
         )}
       </div>
       {!completed && (
-        <button className="text-button return-config" onClick={onBack}>
-          Torna alla configurazione
+        <button className="secondary return-config" onClick={onBack}>
+          Indietro
         </button>
       )}
     </section>

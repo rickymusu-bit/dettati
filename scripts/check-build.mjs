@@ -43,27 +43,20 @@ console.log(
   `File audio statici inclusi nella build Pages: ${recordings.size}.`,
 );
 
-for (const locale of ["en-GB", "fr-FR", "es-ES", "de-DE"]) {
-  for (const file of ["index.aff", "index.dic", "license", "readme.md"])
-    assert(
-      (await stat(resolve(directory, "vendor/spelling", locale, file))).size >
-        0,
-      `Dizionario o licenza mancante: ${locale}/${file}`,
-    );
+for (const file of ["dettati.png", "d.png"]) {
+  assert((await stat(resolve(directory, "brand", file))).size > 0);
 }
-for (const file of [
-  "NOTICE.txt",
-  "GPL-2.0.txt",
-  "MPL-1.1.txt",
-  "MPL-2.0.txt",
-  "nspell-license.txt",
-])
-  assert((await stat(resolve(directory, "vendor/spelling", file))).size > 0);
-console.log("Dizionari ortografici e licenze inclusi nella build Pages.");
+assert(!html.includes("VITE_TTS"));
+assert(html.includes("content=\"connect-src 'self'\""));
+console.log("Loghi e connessioni della build verificati.");
 
-assert(
-  (await readdir(resolve(directory, "assets"))).some((file) =>
-    /^spelling-worker-.*\.js$/u.test(file),
-  ),
-  "Worker ortografico mancante nella build.",
-);
+for (const file of await readdir(resolve(directory, "assets"))) {
+  if (!file.endsWith(".js")) continue;
+  const code = await readFile(resolve(directory, "assets", file), "utf8");
+  assert(
+    !/texttospeech\.googleapis\.com|VITE_TTS_URL|TTS_BACKEND_URL|speechSynthesis|spelling-worker|nspell/u.test(
+      code,
+    ),
+    "La build pubblica non deve contenere sintesi online o dizionari.",
+  );
+}

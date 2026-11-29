@@ -1,12 +1,12 @@
-import voices from "../shared/tts-voices.json" with { type: "json" };
+import voices from "../../shared/tts-voices.json" with { type: "json" };
 import {
   buildSsml,
   maximumSsmlBytes,
   separatorSeconds,
   speechRequestBytes,
-} from "../shared/tts-request.ts";
-import { decodeWav } from "../shared/wav.ts";
-export { buildSsml } from "../shared/tts-request.ts";
+} from "../../shared/tts-request.ts";
+import { decodeWav } from "../../shared/wav.ts";
+export { buildSsml } from "../../shared/tts-request.ts";
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -41,7 +41,7 @@ export function validateRequest(input) {
 const unavailable = () =>
   new ApiError(503, "Servizio vocale non disponibile. Riprova più tardi.");
 
-/** Only this server-side adapter receives the Google Cloud API key. */
+/** Maintenance adapter: only the manual catalog generator receives the API key. */
 export function createSynthesizer({
   apiKey,
   fetcher = fetch,
@@ -49,7 +49,7 @@ export function createSynthesizer({
 }) {
   if (!apiKey?.trim())
     throw new Error(
-      "Configura GOOGLE_TTS_API_KEY sul backend o nei segreti di Actions.",
+      "Configura GOOGLE_TTS_API_KEY nei segreti della generazione.",
     );
   return async (request, signal) => {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");

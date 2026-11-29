@@ -8,8 +8,7 @@ import type {
 } from "./audio-speech";
 import { encodeWav, prepareAudio } from "./prepared-audio";
 import { StaticAudioCatalog } from "./static-audio";
-import { decodeSynthesisResult } from "./speech-result";
-import { analyzeGeneration } from "./generation-analysis";
+import { canonicalSegment } from "./predefined-material";
 import { wordKey } from "../../shared/word-key";
 
 export class RecordedSpeechEngine implements AudioSpeechEngine {
@@ -21,10 +20,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     audio: HTMLAudioElement;
     url?: string;
   };
-  constructor(
-    private endpoint?: string,
-    private catalog = new StaticAudioCatalog(),
-  ) {}
+  constructor(private catalog = new StaticAudioCatalog()) {}
   voices() {
     return recordedVoices.map((voice) => ({ ...voice }));
   }
@@ -34,10 +30,6 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
   private key(text: string, voice: Voice) {
     return JSON.stringify([wordKey(text), voice.id]);
   }
-  analyze = (segments: readonly string[], voice: Voice) =>
-    analyzeGeneration(segments, voice.lang, (text) =>
-      this.cache.has(this.key(text, voice)),
-    );
   private store(key: string, pcm: SpeechSamples) {
     this.cache.delete(key);
     let size = [...this.cache.values()].reduce(
@@ -63,52 +55,21 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     )
       throw new Error("Voce non disponibile.");
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    const inspection = this.analyze(segments, voice);
-    if (inspection.error) throw new Error(inspection.error);
+    if (segments.some((text) => !canonicalSegment(text, voice.lang)))
+      throw new Error("Seleziona un contenuto predefinito.");
     const material = new Map<string, SpeechSamples>();
     const unique = [...new Set(segments.map(wordKey))];
     // Pin cached PCM for the entire preparation, even when new downloads evict the LRU.
     const held = new Map(
       unique.map((text) => [text, this.cache.get(this.key(text, voice))]),
     );
-    const missing: string[] = [];
     for (const text of unique) {
       const pcm =
         held.get(text) ?? (await this.catalog.read(text, voice, signal));
       if (pcm) {
         material.set(text, pcm);
         this.store(this.key(text, voice), pcm);
-      } else missing.push(text);
-    }
-    if (missing.length && !this.endpoint)
-      throw new Error(
-        "Servizio vocale non configurato per i contenuti personalizzati.",
-      );
-    for (const batch of inspection.requests) {
-      if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-      const response = await fetch(this.endpoint!, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "omit",
-        cache: "no-store",
-        body: JSON.stringify({ voice: voice.id, rate: 1, segments: batch }),
-        signal,
-      });
-      if (!response.ok) {
-        if (response.status === 429)
-          throw new Error(
-            "Limite del servizio vocale raggiunto. Riprova più tardi.",
-          );
-        throw new Error("Servizio vocale non disponibile. Riprova più tardi.");
-      }
-      const samples = decodeSynthesisResult(
-        await response.json(),
-        batch.length,
-      );
-      for (const [index, text] of batch.entries()) {
-        material.set(text, samples[index]);
-        this.store(this.key(text, voice), samples[index]);
-      }
+      } else throw new Error("Audio non disponibile. Riprova.");
     }
     return material;
   }
@@ -187,9 +148,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
           return;
         this.cancel();
         request.onError(
-          error instanceof Error
-            ? error.message
-            : "Servizio vocale non disponibile.",
+          error instanceof Error ? error.message : "Audio non disponibile.",
         );
       });
   }
