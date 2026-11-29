@@ -7,7 +7,7 @@ import {
   readManifest,
   validRecording,
 } from "./audio-catalog.mjs";
-import { createSynthesizer, validateRequest } from "../server/synthesis.mjs";
+import { createSynthesizer, validateRequest } from "./tts/synthesis.mjs";
 
 const tools = await loadCatalogTools();
 const directory = resolve("public/audio");

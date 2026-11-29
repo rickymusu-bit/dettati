@@ -10,11 +10,7 @@ import {
 const tools = await loadCatalogTools();
 const directory = resolve("public/audio");
 const index = await readManifest(directory);
-if (!Object.keys(index.clips).length && !process.argv.includes("--complete")) {
-  console.log(
-    "Audio predefiniti non ancora generati: eseguire il workflow Generate predefined audio con il segreto GOOGLE_TTS_API_KEY.",
-  );
-} else {
+{
   const verified = new Map();
   const entries = catalogEntries(tools);
   for (const entry of entries) {

@@ -16,7 +16,7 @@ export const themes = [
   { id: "calendar", name: "Giorni, mesi e momenti della giornata" },
 ] as const;
 export type Theme = (typeof themes)[number]["id"];
-export type CollectionId = Theme | "custom";
+export type CollectionId = Theme;
 export const vocabularyLevels = [
   {
     id: "easy",

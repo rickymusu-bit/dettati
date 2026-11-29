@@ -133,7 +133,7 @@ export class AudioSession implements PlaybackSession {
     if (typeof MediaMetadata !== "undefined")
       this.media.metadata = new MediaMetadata({
         title: "Dettato",
-        artist: "Dettati",
+        artist: "Dettati.",
       });
     const actions: Partial<
       Record<MediaSessionAction, MediaSessionActionHandler>

@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { themes } from "./collections";
 import {
-  addReviewWords,
   changeReviewTopics,
   createReview,
-  editReview,
   removeReviewEntry,
   wizardKey,
   wizardTopics,
@@ -139,12 +137,11 @@ describe("word wizard topics", () => {
     expect(
       draft.entries.filter((entry) => entry.text === "autumn"),
     ).toHaveLength(1);
-    expect(addReviewWords(draft, "autumn, autumn")).toBe(draft);
     expect(changeReviewTopics(draft, topics, []).entries).toEqual([]);
   });
 });
 
-describe("thematic removals and custom editing", () => {
+describe("predefined selections and removals", () => {
   it("preserves thematic removals when a topic is disabled then enabled", () => {
     const topics = wizardTopics("fr", ["calendar"]);
     const original = createReview(topics);
@@ -160,15 +157,6 @@ describe("thematic removals and custom editing", () => {
     expect(draft.entries.some((entry) => entry.text === "mardi")).toBe(true);
     expect(original.entries[0].text).toBe("lundi");
   });
-  it("rejects additions and bulk edits even when every thematic topic is disabled", () => {
-    const topics = wizardTopics("en-GB", ["colors"]);
-    const original = createReview(topics);
-    for (const draft of [original, changeReviewTopics(original, topics, [])]) {
-      expect(addReviewWords(draft, "my word")).toBe(draft);
-      expect(editReview(draft, topics, "blue, NEWWORD")).toBe(draft);
-      expect(editReview(draft, [], "NEWWORD")).toBe(draft);
-    }
-  });
   it("keeps only thematic entries when revisiting a legacy composition", () => {
     const topics = wizardTopics("en-GB", ["colors", "home"]);
     const draft = createReview(topics);
@@ -183,31 +171,12 @@ describe("thematic removals and custom editing", () => {
     expect(next.entries).toEqual(draft.entries);
     expect(next.text).not.toContain("old custom word");
   });
-  it("keeps accents, order and intentional duplicates in custom lists", () => {
-    let draft = editReview(createReview([]), [], "blue, RED, blue, École");
-    draft = addReviewWords(draft, "New York, École");
-    draft = removeReviewEntry(draft, 0);
-    expect(draft.entries.map((entry) => entry.text)).toEqual([
-      "RED",
-      "blue",
-      "École",
-      "New York",
-      "École",
-    ]);
-    expect(draft.entries.every((entry) => entry.origin === "manual")).toBe(
-      true,
-    );
-    expect(removeReviewEntry(draft, 99)).toBe(draft);
-  });
-  it("supports an empty custom draft and independent keys for language and composition", () => {
-    expect(createReview([]).entries).toEqual([]);
-    expect(editReview(createReview([]), [], " ,\n ").entries).toEqual([]);
+  it("supports an empty mix and independent keys for language and composition", () => {
+    expect(createReview([], "mix").entries).toEqual([]);
     const state = createWizardState();
     expect(
-      wizardKey({ ...state, kind: "custom", themeIds: ["home", "colors"] }),
-    ).toBe(
-      wizardKey({ ...state, kind: "custom", themeIds: ["colors", "home"] }),
-    );
+      wizardKey({ ...state, kind: "mix", themeIds: ["home", "colors"] }),
+    ).toBe(wizardKey({ ...state, kind: "mix", themeIds: ["colors", "home"] }));
     expect(wizardKey(state)).not.toBe(wizardKey({ ...state, language: "fr" }));
   });
 });

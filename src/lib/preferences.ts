@@ -75,7 +75,6 @@ export function loadPreferences(): Preferences {
       writePause: bounded(stored.writePause, 0, 120, defaults.writePause),
       random: stored.random === true,
       collectionId:
-        stored.collectionId === "custom" ||
         themes.some((theme) => theme.id === stored.collectionId)
           ? stored.collectionId
           : defaults.collectionId,

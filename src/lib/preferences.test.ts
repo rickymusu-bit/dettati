@@ -85,7 +85,7 @@ describe("preferences", () => {
       wordCount: 7,
     });
   });
-  it("migrates the declared language for old custom material and persists it independently of voice locale", () => {
+  it("migrates old custom preferences without restoring custom input", () => {
     localStorage.setItem(
       preferencesKey,
       JSON.stringify({ collectionId: "custom", lang: "en-US", voiceId: "us" }),

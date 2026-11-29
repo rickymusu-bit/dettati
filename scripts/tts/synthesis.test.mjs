@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { buildSsml, createSynthesizer, validateRequest } from "./synthesis.mjs";
-import { encodeWav } from "../src/lib/prepared-audio";
+import { encodeWav } from "../../src/lib/prepared-audio";
 const input = {
   voice: "en-GB-Neural2-A",
   rate: 1,
