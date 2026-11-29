@@ -36,4 +36,22 @@ export function stubMedia() {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+  const prototype = HTMLDialogElement.prototype;
+  for (const method of ["showModal", "close"] as const) {
+    if (!prototype[method])
+      Object.defineProperty(prototype, method, {
+        configurable: true,
+        value() {},
+      });
+  }
+  vi.spyOn(prototype, "showModal").mockImplementation(function (
+    this: HTMLDialogElement,
+  ) {
+    this.open = true;
+  });
+  vi.spyOn(prototype, "close").mockImplementation(function (
+    this: HTMLDialogElement,
+  ) {
+    this.open = false;
+  });
 }

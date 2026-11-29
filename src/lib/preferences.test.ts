@@ -17,13 +17,11 @@ describe("preferences", () => {
       lang: "en-GB",
       voiceId: "local-uk",
       rate: 1.2,
-      random: true,
     });
     expect(loadPreferences()).toMatchObject({
       lang: "en-GB",
       voiceId: "local-uk",
       rate: 1.2,
-      random: true,
     });
     expect(
       Object.keys(JSON.parse(localStorage.getItem(preferencesKey)!)),
@@ -95,3 +93,19 @@ describe("preferences", () => {
     expect(loadPreferences().contentLanguage).toBe("fr");
   });
 });
+
+it.each([false, true])(
+  "discards the obsolete reading-order preference (%s)",
+  (random) => {
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ ...defaults, random }),
+    );
+    const loaded = loadPreferences();
+    expect(loaded).not.toHaveProperty("random");
+    savePreferences(loaded);
+    expect(
+      JSON.parse(localStorage.getItem(preferencesKey)!),
+    ).not.toHaveProperty("random");
+  },
+);

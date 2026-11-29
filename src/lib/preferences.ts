@@ -16,7 +16,6 @@ export interface Preferences {
   repetitions: number;
   repeatPause: number;
   writePause: number;
-  random: boolean;
   collectionId: CollectionId;
   collectionLanguage: CollectionLanguage;
   vocabularyLevel: VocabularyLevel;
@@ -31,7 +30,6 @@ export const defaults: Preferences = {
   repetitions: 2,
   repeatPause: 2,
   writePause: 8,
-  random: false,
   collectionId: "weather",
   collectionLanguage: "it",
   vocabularyLevel: "easy",
@@ -73,11 +71,9 @@ export function loadPreferences(): Preferences {
       ),
       repeatPause: bounded(stored.repeatPause, 0, 30, defaults.repeatPause),
       writePause: bounded(stored.writePause, 0, 120, defaults.writePause),
-      random: stored.random === true,
-      collectionId:
-        themes.some((theme) => theme.id === stored.collectionId)
-          ? stored.collectionId
-          : defaults.collectionId,
+      collectionId: themes.some((theme) => theme.id === stored.collectionId)
+        ? stored.collectionId
+        : defaults.collectionId,
       collectionLanguage: collectionLanguages.includes(
         stored.collectionLanguage,
       )

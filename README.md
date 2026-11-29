@@ -6,12 +6,20 @@ Dettati di parole e testi in inglese, francese, spagnolo e tedesco. Il sito è s
 
 1. Scegli la lingua e la modalità: lista di parole oppure testo.
 2. Per le parole scegli una raccolta o **Mischia le liste**. Puoi selezionare i sottoargomenti e rimuovere parole. I termini condivisi compaiono una volta; non si possono aggiungere parole o modificare testi.
-3. Imposta voce, velocità, ripetizioni e pause. Nelle liste puoi scegliere quantità e ordine delle parole.
-4. Premi **Continua**, attendi il caricamento e poi **Avvia il dettato**. **Indietro** riporta alle impostazioni; **Mostra soluzione** rivela il materiale.
+3. Imposta voce, velocità, ripetizioni e pause. Nelle liste puoi scegliere quante parole dettare; l’ordine è sempre casuale.
+4. Premi **Continua** e attendi il caricamento. La schermata pronta consiglia di verificare il volume e offre **Prova audio**, facoltativa, e **Avvia il dettato**. La prova usa l’anteprima statica della voce selezionata, precaricata per avviarsi dal tocco; avviare il dettato interrompe la prova.
+5. Durante l’ascolto sono visibili soltanto la numerazione **Parola N di M** (oppure **Frase** nei testi) e i comandi **Precedente**, **Pausa/Riprendi**, **Successivo**, **Termina dettato**. Non ci sono countdown o anticipazioni delle soluzioni.
+6. **Termina dettato** e la conclusione naturale mostrano automaticamente le soluzioni: una volta per ogni parola iniziata, nell’ordine del primo ascolto, escludendo quelle saltate. **Nuovo dettato** torna alle impostazioni e prepara una nuova estrazione casuale. Il Back del browser resta disponibile anche senza pulsanti Indietro nel lettore.
 
 Sono disponibili un testo per lingua e otto voci nelle varianti en-GB, fr-FR, es-ES e de-DE. La homepage mostra soltanto il nome della lingua. Le scelte delle raccolte e le rimozioni restano in memoria; localStorage conserva le preferenze, senza materiale personale.
 
 Gli audio vengono scaricati dal sito e composti localmente in un unico WAV con pause e ripetizioni. Il lettore nativo regola la velocità mantenendo l’altezza e supporta Media Session. La riproduzione non dipende da timer JavaScript e può continuare a schermo bloccato; la continuità effettiva dipende dal dispositivo e va verificata su telefoni reali. Il limite è 1.000 segmenti e 20 minuti. Un file mancante produce un errore senza richiedere una nuova sintesi.
+
+I campi delle pause consentono cancellazione e riscrittura prima della conferma. I limiti sono 0–30 secondi tra letture e 0–120 secondi per scrivere; la pausa tra letture si applica solo quando le letture sono almeno due. Quantità e materiale determinano la selezione: cambiare velocità o pause e riprovare un caricamento non rimescola l’ordine. Il vecchio parametro di ordinamento salvato viene ignorato e rimosso dalle preferenze.
+
+Il volume hardware non è rilevabile in modo affidabile dal sito. La prova permette di regolarlo manualmente, senza microfono o altri permessi. Solo il muto o il volume zero segnalati dall’elemento audio bloccano avvio/ripresa: **Attiva audio** riabilita il lettore tramite gesto dell’utente. Se viene silenziato durante il dettato, questo si mette in pausa conservando la posizione.
+
+Lo storico delle parole riprodotte è locale alla sessione. Tiene conto degli intervalli di riproduzione continua, anche quando mancano callback della pagina a schermo bloccato; un salto o una pausa non vengono conteggiati come ascolto delle parole attraversate.
 
 ## Sviluppo e verifiche
 
@@ -26,7 +34,7 @@ npm run build
 
 Il percorso locale è `http://localhost:5173/dettati/`. `npm run build` verifica TypeScript, il catalogo completo, hash SHA-256, WAV e risorse Pages. I test coprono selezione e mix, rimozioni, lingue, navigazione Back/Forward, caricamento, annullamento, audio nativo, impostazioni e assenza di sintesi online. Non usano credenziali e non consumano quota.
 
-L’interfaccia usa Helvetica. I loghi in corsivo da penna stilografica `Dettati.` e `D.` sono immagini locali con trasparenza. La Content Security Policy limita le connessioni del sito alla stessa origine.
+L’interfaccia usa Helvetica, borgogna #72263D, sfondo écru #FAF7EF e pannelli crema #FFFCF6. I loghi in corsivo da penna stilografica `Dettati.` e `D.` sono immagini locali con trasparenza. La Content Security Policy limita le connessioni del sito alla stessa origine.
 
 ## Pubblicazione
 

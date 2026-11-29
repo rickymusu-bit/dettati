@@ -15,6 +15,8 @@ export interface SessionState {
   remaining: number;
   waitKind: "repeat" | "write";
   error: string;
+  heardIndices: readonly number[];
+  silenced: boolean;
 }
 export interface SessionSettings {
   voice: Voice;
@@ -30,6 +32,7 @@ export interface PlaybackSession {
   start(): void;
   pause(): void;
   resume(): void;
+  enableAudio(): void;
   repeat(): void;
   navigate(delta: -1 | 1): void;
   finish(): void;
