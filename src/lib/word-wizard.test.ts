@@ -133,87 +133,70 @@ describe("word wizard topics", () => {
       }
     },
   );
-  it("combines overlapping themes once, while allowing intentional manual repeats", () => {
+  it("combines overlapping themes once without allowing manual repeats", () => {
     const topics = wizardTopics("en-GB", ["weather", "calendar"]);
-    let draft = createReview(topics);
+    const draft = createReview(topics);
     expect(
       draft.entries.filter((entry) => entry.text === "autumn"),
     ).toHaveLength(1);
-    draft = addReviewWords(draft, "autumn, autumn");
-    expect(
-      draft.entries.filter((entry) => entry.text === "autumn"),
-    ).toHaveLength(3);
-    draft = changeReviewTopics(draft, topics, []);
-    expect(draft.entries.map((entry) => entry.text)).toEqual([
-      "autumn",
-      "autumn",
-    ]);
+    expect(addReviewWords(draft, "autumn, autumn")).toBe(draft);
+    expect(changeReviewTopics(draft, topics, []).entries).toEqual([]);
   });
 });
 
-describe("manual changes across topic changes", () => {
-  it("keeps removals and additions when a topic is disabled then enabled", () => {
+describe("thematic removals and custom editing", () => {
+  it("preserves thematic removals when a topic is disabled then enabled", () => {
     const topics = wizardTopics("fr", ["calendar"]);
     const original = createReview(topics);
     let draft = removeReviewEntry(original, 0);
-    draft = addReviewWords(draft, "École, New York, École");
-    const withoutDays = draft.topicIds.filter((id) => id !== "calendar.days");
-    draft = changeReviewTopics(draft, topics, withoutDays);
+    draft = changeReviewTopics(
+      draft,
+      topics,
+      draft.topicIds.filter((id) => id !== "calendar.days"),
+    );
     expect(draft.entries.some((entry) => entry.text === "mardi")).toBe(false);
     draft = changeReviewTopics(draft, topics, original.topicIds);
     expect(draft.entries.some((entry) => entry.text === "lundi")).toBe(false);
     expect(draft.entries.some((entry) => entry.text === "mardi")).toBe(true);
-    expect(
-      draft.entries
-        .filter((entry) => entry.origin === "manual")
-        .map((entry) => entry.text),
-    ).toEqual(["École", "New York", "École"]);
     expect(original.entries[0].text).toBe("lundi");
   });
-  it("preserves edited spelling, bulk removals, accents and order", () => {
+  it("rejects additions and bulk edits even when every thematic topic is disabled", () => {
     const topics = wizardTopics("en-GB", ["colors"]);
     const original = createReview(topics);
-    let draft = editReview(original, topics, "blue, RED, blue, École");
-    expect(draft.entries.map((entry) => entry.text)).toEqual([
-      "blue",
-      "RED",
-      "blue",
-      "École",
-    ]);
-    draft = changeReviewTopics(draft, topics, []);
-    expect(draft.entries.map((entry) => entry.text)).toEqual([
-      "RED",
-      "blue",
-      "École",
-    ]);
-    draft = changeReviewTopics(draft, topics, original.topicIds);
-    expect(draft.entries.some((entry) => entry.text === "red")).toBe(false);
-    expect(draft.entries.filter((entry) => entry.text === "blue")).toHaveLength(
-      1,
-    );
-    expect(draft.entries.some((entry) => entry.text === "green")).toBe(false);
+    for (const draft of [original, changeReviewTopics(original, topics, [])]) {
+      expect(addReviewWords(draft, "my word")).toBe(draft);
+      expect(editReview(draft, topics, "blue, NEWWORD")).toBe(draft);
+      expect(editReview(draft, [], "NEWWORD")).toBe(draft);
+    }
   });
-  it("does not erase manual entries that happen to match a newly enabled topic", () => {
-    const topics = wizardTopics("en-GB", ["colors"]);
-    let draft = changeReviewTopics(createReview(topics), topics, []);
-    draft = addReviewWords(draft, "red");
-    draft = changeReviewTopics(draft, topics, ["colors.colors"]);
-    expect(draft.entries.filter((entry) => entry.text === "red")).toHaveLength(
-      1,
-    );
-    draft = editReview(draft, topics, draft.text + "\nmy word");
-    draft = changeReviewTopics(draft, topics, []);
-    expect(draft.entries.map((entry) => entry.text)).toEqual([
-      "red",
-      "my word",
-    ]);
+  it("keeps only thematic entries when revisiting a legacy composition", () => {
+    const topics = wizardTopics("en-GB", ["colors", "home"]);
+    const draft = createReview(topics);
+    const legacy = {
+      ...draft,
+      entries: [
+        ...draft.entries,
+        { text: "old custom word", origin: "manual" as const },
+      ],
+    };
+    const next = changeReviewTopics(legacy, topics, draft.topicIds);
+    expect(next.entries).toEqual(draft.entries);
+    expect(next.text).not.toContain("old custom word");
   });
-  it("removes one occurrence without changing the provenance of a manual duplicate", () => {
-    const topics = wizardTopics("en-GB", ["colors"]);
-    let draft = addReviewWords(createReview(topics), "red");
+  it("keeps accents, order and intentional duplicates in custom lists", () => {
+    let draft = editReview(createReview([]), [], "blue, RED, blue, École");
+    draft = addReviewWords(draft, "New York, École");
     draft = removeReviewEntry(draft, 0);
-    draft = changeReviewTopics(draft, topics, []);
-    expect(draft.entries).toEqual([{ text: "red", origin: "manual" }]);
+    expect(draft.entries.map((entry) => entry.text)).toEqual([
+      "RED",
+      "blue",
+      "École",
+      "New York",
+      "École",
+    ]);
+    expect(draft.entries.every((entry) => entry.origin === "manual")).toBe(
+      true,
+    );
     expect(removeReviewEntry(draft, 99)).toBe(draft);
   });
   it("supports an empty custom draft and independent keys for language and composition", () => {

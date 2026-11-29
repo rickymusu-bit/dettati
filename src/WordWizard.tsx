@@ -224,7 +224,7 @@ export default function WordWizard({
                 ))}
               </div>
             )}
-            {state.kind === "custom" ? (
+            {state.kind === "custom" && (
               <>
                 <label htmlFor="review-text">Le parole da dettare</label>
                 <p className="field-hint" id="review-hint">
@@ -242,24 +242,6 @@ export default function WordWizard({
                   }
                 />
               </>
-            ) : (
-              <details className="bulk-editor">
-                <summary>Modifica tutta la lista</summary>
-                <label htmlFor="review-text">Le parole da dettare</label>
-                <p className="field-hint" id="review-hint">
-                  Separa con righe o virgole
-                </p>
-                <textarea
-                  id="review-text"
-                  aria-describedby="review-hint"
-                  value={draft.text}
-                  onChange={(event) =>
-                    onDraft((current) =>
-                      editReview(current, topics, event.target.value),
-                    )
-                  }
-                />
-              </details>
             )}
             <h2 className="review-heading">
               La tua lista{" "}
@@ -294,35 +276,39 @@ export default function WordWizard({
               </ul>
             ) : (
               <p className="empty-list">
-                Aggiungi almeno una parola per continuare.
+                {state.kind === "custom"
+                  ? "Aggiungi almeno una parola per continuare."
+                  : "Nessuna parola selezionata."}
               </p>
             )}
-            <form
-              className="add-words"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!parseWords(addition).length) return;
-                onDraft((current) => addReviewWords(current, addition));
-                setAddition("");
-              }}
-            >
-              <label htmlFor="add-words">Aggiungi parole</label>
-              <div>
-                <input
-                  id="add-words"
-                  value={addition}
-                  onChange={(event) => setAddition(event.target.value)}
-                  placeholder="Separa con righe o virgole"
-                />
-                <button
-                  className="secondary"
-                  type="submit"
-                  disabled={!parseWords(addition).length}
-                >
-                  Aggiungi
-                </button>
-              </div>
-            </form>
+            {state.kind === "custom" && (
+              <form
+                className="add-words"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!parseWords(addition).length) return;
+                  onDraft((current) => addReviewWords(current, addition));
+                  setAddition("");
+                }}
+              >
+                <label htmlFor="add-words">Aggiungi parole</label>
+                <div>
+                  <input
+                    id="add-words"
+                    value={addition}
+                    onChange={(event) => setAddition(event.target.value)}
+                    placeholder="Separa con righe o virgole"
+                  />
+                  <button
+                    className="secondary"
+                    type="submit"
+                    disabled={!parseWords(addition).length}
+                  >
+                    Aggiungi
+                  </button>
+                </div>
+              </form>
+            )}
           </>
         )}
         {state.step === 3 && settings}

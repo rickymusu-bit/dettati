@@ -235,7 +235,9 @@ export function changeReviewTopics(
 ): ReviewDraft {
   const pool = topicWords(topics, topicIds);
   const entries = draft.entries.filter(
-    (entry) => entry.origin === "manual" || pool.includes(entry.text),
+    (entry) =>
+      !draft.knownTopicIds.length ||
+      (entry.origin === "topic" && pool.includes(entry.text)),
   );
   const existing = new Set(entries.map((entry) => entry.text));
   for (const word of pool) {
@@ -259,6 +261,7 @@ export function editReview(
   topics: readonly WordTopic[],
   text: string,
 ): ReviewDraft {
+  if (topics.length || draft.knownTopicIds.length) return draft;
   const pool = topicWords(topics, draft.topicIds);
   const previous = new Map<string, WordEntry["origin"][]>();
   for (const entry of draft.entries)
@@ -302,6 +305,7 @@ export function removeReviewEntry(
   };
 }
 export function addReviewWords(draft: ReviewDraft, text: string): ReviewDraft {
+  if (draft.knownTopicIds.length) return draft;
   const entries = [
     ...draft.entries,
     ...parseWords(text).map((text) => ({ text, origin: "manual" as const })),

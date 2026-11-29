@@ -155,7 +155,7 @@ describe("home and guided word preparation", () => {
     fireEvent.click(button("Indietro"));
     expect(button("Testo")).toBeTruthy();
   });
-  it("selects all calendar subtopics and preserves manual changes across subtopics and navigation", () => {
+  it("selects all calendar subtopics and preserves removals across subtopics and navigation", () => {
     render(<App engine={new MockEngine()} />);
     openWords();
     fireEvent.click(button(/Giorni e mesi/));
@@ -180,7 +180,6 @@ describe("home and guided word preparation", () => {
         }),
       ).toBeTruthy();
     fireEvent.click(button("Rimuovi parola 1: Monday"));
-    add("MYWORD, MYWORD");
     fireEvent.click(
       screen.getByRole("checkbox", { name: /Giorni della settimana/ }),
     );
@@ -190,9 +189,9 @@ describe("home and guided word preparation", () => {
     expect(
       screen.queryByRole("button", { name: /Rimuovi parola.*Monday/ }),
     ).toBeNull();
-    expect(
-      screen.getAllByRole("button", { name: /Rimuovi parola.*MYWORD/ }),
-    ).toHaveLength(2);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Aggiungi" })).toBeNull();
     fireEvent.click(button("Indietro"));
     fireEvent.click(button(/Giorni e mesi/));
     expect(
@@ -202,9 +201,9 @@ describe("home and guided word preparation", () => {
     expect(screen.getByText("3/3")).toBeTruthy();
     expect(screen.queryByLabelText("Parole della lista")).toBeNull();
     fireEvent.click(button("Indietro"));
-    expect(
-      screen.getAllByRole("button", { name: /Rimuovi parola.*MYWORD/ }),
-    ).toHaveLength(2);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Aggiungi" })).toBeNull();
   });
   it("prevents confirming an empty custom list or a thematic list with no selected topics", () => {
     render(<App engine={new MockEngine()} />);
@@ -225,7 +224,9 @@ describe("home and guided word preparation", () => {
     expect((button("Conferma la lista") as HTMLButtonElement).disabled).toBe(
       true,
     );
-    add("my colour");
+    expect(screen.queryByLabelText("Aggiungi parole")).toBeNull();
+    expect(screen.getByText("Nessuna parola selezionata.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Colori comuni" }));
     expect((button("Conferma la lista") as HTMLButtonElement).disabled).toBe(
       false,
     );
@@ -247,7 +248,6 @@ describe("home and guided word preparation", () => {
     ).toHaveLength(60);
     expect(screen.getAllByText("autumn", { exact: true })).toHaveLength(1);
     fireEvent.click(button("Rimuovi parola 1: sun"));
-    add("MYMIX");
     fireEvent.click(button("Indietro"));
     fireEvent.click(button(/Combina le raccolte/));
     expect(
@@ -261,9 +261,9 @@ describe("home and guided word preparation", () => {
     expect(
       screen.queryByRole("button", { name: "Rimuovi parola 1: sun" }),
     ).toBeNull();
-    expect(
-      screen.getByRole("button", { name: /Rimuovi parola.*MYMIX/ }),
-    ).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByLabelText("Aggiungi parole")).toBeNull();
+    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
     fireEvent.click(
       within(screen.getByRole("group", { name: "Giorni e mesi" })).getByRole(
         "checkbox",
@@ -279,9 +279,9 @@ describe("home and guided word preparation", () => {
       screen.getByRole("checkbox", { name: /Gli oggetti della casa/ }),
     );
     fireEvent.click(button("Rivedi la lista"));
-    expect(
-      screen.getByRole("button", { name: /Rimuovi parola.*MYMIX/ }),
-    ).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByLabelText("Aggiungi parole")).toBeNull();
+    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
     expect(
       (
         within(screen.getByRole("group", { name: "Giorni e mesi" })).getByRole(
@@ -294,25 +294,25 @@ describe("home and guided word preparation", () => {
       screen.getByRole("button", { name: /Rimuovi parola.*bed$/ }),
     ).toBeTruthy();
   });
-  it("supports bulk edits without restoring removed words after a subtopic change", () => {
+  it("keeps additions and bulk editing in the custom list only", () => {
     render(<App engine={new MockEngine()} />);
-    openWords();
+    customWords("blue, RED, École");
+    add("New York, École");
+    expect(
+      screen.getAllByRole("button", { name: /Rimuovi parola.*École/ }),
+    ).toHaveLength(2);
+    fireEvent.click(button("Rimuovi parola 1: blue"));
+    fireEvent.click(button("Indietro"));
     fireEvent.click(button(/I colori/));
-    fireEvent.click(screen.getByText("Modifica tutta la lista"));
-    fireEvent.change(screen.getByLabelText("Le parole da dettare"), {
-      target: { value: "blue, RED, École" },
-    });
-    fireEvent.click(screen.getByRole("checkbox", { name: /Colori comuni/ }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /Colori comuni/ }));
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Aggiungi" })).toBeNull();
+    expect(screen.queryByText("Modifica tutta la lista")).toBeNull();
+    fireEvent.click(button("Indietro"));
+    fireEvent.click(button("Scrivi la tua lista"));
     expect(
-      screen.queryByRole("button", { name: /Rimuovi parola.*green/ }),
-    ).toBeNull();
-    expect(
-      screen.getByRole("button", { name: /Rimuovi parola.*RED/ }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: /Rimuovi parola.*École/ }),
-    ).toBeTruthy();
+      (screen.getByLabelText("Le parole da dettare") as HTMLTextAreaElement)
+        .value,
+    ).toBe("RED\nÉcole\nNew York\nÉcole");
   });
   it("keeps word drafts separate when changing the language on the homepage", () => {
     render(<App engine={new MockEngine()} />);
