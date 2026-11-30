@@ -3,7 +3,6 @@ dist/
 *.tsbuildinfo
 .DS_Store
 coverage/
-public/vendor/
 
 .env
 .env.*

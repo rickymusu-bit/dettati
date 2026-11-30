@@ -16,7 +16,7 @@ function mix() {
   click("Inglese");
   click("Lista di parole");
   click("Mischia le liste");
-  fireEvent.click(screen.getByRole("checkbox", { name: "I colori" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Colori e forme" }));
 }
 function nextPop() {
   return new Promise<void>((resolve) =>
@@ -64,13 +64,13 @@ it("keeps mix collection changes out of the history and restores the current sel
   mix();
   click("Conferma la lista");
   await travel("back");
-  fireEvent.click(screen.getByRole("checkbox", { name: "Giorni e mesi" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Tempo e calendario" }));
   await travel("forward");
   await travel("back");
   expect(
     (
       screen.getByRole("checkbox", {
-        name: "Giorni e mesi",
+        name: "Tempo e calendario",
       }) as HTMLInputElement
     ).checked,
   ).toBe(true);
@@ -81,14 +81,14 @@ it("returns from predefined text to modes and languages", async () => {
   render(<App engine={mockEngine()} />);
   click("Spagnolo");
   click("Testo");
-  expect(screen.getByText("Una giornata")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Biblioteca" })).toBeTruthy();
   await travel("back");
   expect(screen.getByRole("heading", { name: "Spagnolo" })).toBeTruthy();
   await travel("back");
   expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();
   await travel("forward");
   await travel("forward");
-  expect(screen.getByText("Una giornata")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Biblioteca" })).toBeTruthy();
 });
 it("keeps mobile Back from the minimal ready screen without an extra UI button", async () => {
   const engine = mockEngine();
@@ -168,7 +168,10 @@ it("returns from solutions to the existing settings entry for a new dictation", 
   await travel("back");
   expect(screen.getByText("2/3")).toBeTruthy();
   expect(
-    (screen.getByRole("checkbox", { name: "I colori" }) as HTMLInputElement)
-      .checked,
+    (
+      screen.getByRole("checkbox", {
+        name: "Colori e forme",
+      }) as HTMLInputElement
+    ).checked,
   ).toBe(true);
 });

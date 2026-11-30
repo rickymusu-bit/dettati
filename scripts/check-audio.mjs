@@ -15,6 +15,20 @@ const index = await readManifest(directory);
   const entries = catalogEntries(tools);
   for (const entry of entries) {
     const file = index.clips[entry.key];
+    if (entry.units) {
+      assert(
+        index.marks?.[entry.key]?.length === entry.units.length,
+        `Timepoint mancanti: ${entry.key}`,
+      );
+      const marks = index.marks[entry.key];
+      assert(
+        marks[0] === 0 &&
+          marks.every(
+            (m, i) => Number.isFinite(m) && m >= 0 && (!i || m > marks[i - 1]),
+          ),
+        "Timepoint non validi",
+      );
+    }
     if (!verified.has(file))
       verified.set(
         file,

@@ -10,7 +10,11 @@ import {
 
 describe("thematic collections", () => {
   for (const language of collectionLanguages) {
-    it.each(themes)(
+    it.each(
+      themes.filter((t) =>
+        ["calendar", "weather", "home", "colors"].includes(t.id),
+      ),
+    )(
       `${language}: $id grows from common words to a larger vocabulary`,
       (theme) => {
         const easy = collectionWords(language, theme.id, "easy");

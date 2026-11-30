@@ -1,3 +1,5 @@
+import additionalThemes from "../content/themes.json";
+import additionalTopics from "../content/topics.json";
 import { shuffle } from "./segments";
 
 export const collectionLanguages = [
@@ -10,10 +12,12 @@ export const collectionLanguages = [
 ] as const;
 export type CollectionLanguage = (typeof collectionLanguages)[number];
 export const themes = [
-  { id: "weather", name: "Il tempo e le stagioni" },
-  { id: "colors", name: "I colori" },
-  { id: "home", name: "Gli oggetti della casa" },
-  { id: "calendar", name: "Giorni, mesi e momenti della giornata" },
+  { id: "weather", name: "Meteorologia" },
+  { id: "colors", name: "Colori e forme" },
+  { id: "home", name: "Casa" },
+  { id: "calendar", name: "Tempo e calendario" },
+  ...additionalThemes,
+  { id: "orthography", name: "Ortografia e grammatica" },
 ] as const;
 export type Theme = (typeof themes)[number]["id"];
 export type CollectionId = Theme;
@@ -44,7 +48,10 @@ export type VocabularyLevel = (typeof vocabularyLevels)[number]["id"];
 // or statistical frequency rankings. Spelling variants are intentional.
 const catalog: Record<
   CollectionLanguage,
-  Record<Theme, readonly [string, string, string]>
+  Record<
+    "weather" | "colors" | "home" | "calendar",
+    readonly [string, string, string]
+  >
 > = {
   it: {
     calendar: [
@@ -186,7 +193,14 @@ export function collectionWords(
   level: VocabularyLevel,
 ): string[] {
   const tiers = level === "easy" ? 1 : level === "medium" ? 2 : 3;
-  return catalog[language][theme]
+  if (!["weather", "colors", "home", "calendar"].includes(theme)) {
+    const key = language as "en" | "fr" | "es" | "de";
+    return additionalTopics
+      .filter((t) => t.theme === theme)
+      .flatMap((t) => t.words[key] ?? [])
+      .slice(0, tiers * 10);
+  }
+  return catalog[language][theme as "weather" | "colors" | "home" | "calendar"]
     .slice(0, tiers)
     .flatMap((tier) => tier.split(","));
 }

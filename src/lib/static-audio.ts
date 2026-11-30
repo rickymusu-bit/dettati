@@ -1,4 +1,3 @@
-import manifest from "../../public/audio/manifest.json";
 import type { Voice } from "./speech";
 import { decodeWav } from "./wav";
 import { canonicalSegment, recordingKey } from "./predefined-material";
@@ -6,20 +5,51 @@ import { canonicalSegment, recordingKey } from "./predefined-material";
 export interface AudioManifest {
   version: 1;
   clips: Record<string, string>;
+  marks?: Record<string, number[]>;
 }
 
 export class StaticAudioCatalog {
   constructor(
-    private index: AudioManifest = manifest as AudioManifest,
+    private index?: AudioManifest,
     private base = `${import.meta.env.BASE_URL}audio/`,
   ) {}
+  marks(text: string, voice: Voice) {
+    return this.index?.marks?.[recordingKey(voice.id, text)];
+  }
+  private async manifest(signal: AbortSignal): Promise<AudioManifest> {
+    if (this.index) return this.index;
+    const response = await fetch(`${this.base}manifest.json`, {
+      method: "GET",
+      signal,
+      cache: "force-cache",
+      credentials: "omit",
+    });
+    if (!response.ok)
+      throw new Error("Impossibile caricare il catalogo audio. Riprova.");
+    const index = (await response.json()) as AudioManifest;
+    if (signal.aborted) throw new DOMException("Annullato", "AbortError");
+    if (
+      index.version !== 1 ||
+      !index.clips ||
+      typeof index.clips !== "object" ||
+      Array.isArray(index.clips)
+    )
+      throw new Error("Catalogo audio non valido.");
+    this.index = index;
+    return index;
+  }
   async read(text: string, voice: Voice, signal: AbortSignal) {
     const canonical = canonicalSegment(text, voice.lang);
     if (!canonical) throw new Error("Seleziona un contenuto predefinito.");
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    const file = this.index.clips[recordingKey(voice.id, canonical)];
+    const index = await this.manifest(signal);
+    const file = index.clips[recordingKey(voice.id, canonical)];
     // A missing recording is a publishing error, never a reason to spend Google Cloud quota.
-    if (this.index.version !== 1 || !file || !/^[a-f0-9]{64}\.wav$/u.test(file))
+    if (
+      index.version !== 1 ||
+      !file ||
+      !/^[a-f0-9]{64}\.(?:wav|mp3)$/u.test(file)
+    )
       throw new Error("Audio predefinito non disponibile. Riprova più tardi.");
     const response = await fetch(`${this.base}${file}`, {
       method: "GET",
@@ -29,6 +59,16 @@ export class StaticAudioCatalog {
     });
     if (!response.ok)
       throw new Error("Impossibile caricare l’audio predefinito. Riprova.");
-    return decodeWav(await response.arrayBuffer());
+    const buffer = await response.arrayBuffer();
+    if (file.endsWith(".wav")) return decodeWav(buffer);
+    const context = new OfflineAudioContext(1, 1, 24000);
+    const audio = await context.decodeAudioData(buffer);
+    if (signal.aborted) throw new DOMException("Annullato", "AbortError");
+    if (audio.numberOfChannels !== 1 || audio.sampleRate !== 24000)
+      throw new Error("Formato audio non valido.");
+    const samples = Int16Array.from(audio.getChannelData(0), (x) =>
+      Math.max(-32768, Math.min(32767, Math.round(x * 32768))),
+    );
+    return { sampleRate: 24000, samples };
   }
 }

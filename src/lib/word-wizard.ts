@@ -1,3 +1,5 @@
+import additionalTopics from "../content/topics.json";
+import { orthographyTopics } from "./orthography";
 import { collectionWords, themes, type Theme } from "./collections";
 
 export const wizardLanguages = [
@@ -73,9 +75,7 @@ export function wizardKey(
   return `${state.language}:${state.kind}:${[...state.themeIds].sort().join(",")}`;
 }
 export function wizardThemeName(theme: Theme): string {
-  return theme === "calendar"
-    ? "Giorni e mesi"
-    : themes.find((item) => item.id === theme)!.name;
+  return themes.find((item) => item.id === theme)!.name;
 }
 
 /** A small initial taxonomy. Existing vocabulary levels remain available in data. */
@@ -92,6 +92,21 @@ export function wizardTopics(
   }[lang];
   const result: WordTopic[] = [];
   for (const theme of selectedThemes) {
+    if (theme === "orthography") {
+      result.push(...orthographyTopics(lang));
+      continue;
+    }
+    const extra = additionalTopics.filter((t) => t.theme === theme);
+    if (extra.length) {
+      result.push(
+        ...extra.map((t) => ({
+          ...t,
+          id: `${theme}.${t.id}`,
+          words: t.words[lang],
+        })),
+      );
+      continue;
+    }
     const words = collectionWords(lang, theme, "hard");
     const add = (id: string, name: string, items: string[]) =>
       result.push({ id: `${theme}.${id}`, theme, name, words: items });
@@ -101,9 +116,28 @@ export function wizardTopics(
       add("relative", "Ieri, oggi e domani", words.slice(7, 10));
       add("time", "Momenti della giornata", words.slice(22));
       add("seasons", "Stagioni", seasons);
+      add(
+        "hours",
+        "Orari ed espressioni temporali",
+        {
+          en: ["at eight o'clock", "half past nine", "last week", "next year"],
+          fr: [
+            "à huit heures",
+            "neuf heures et demie",
+            "la semaine dernière",
+            "l'année prochaine",
+          ],
+          es: [
+            "a las ocho",
+            "las nueve y media",
+            "la semana pasada",
+            "el año que viene",
+          ],
+          de: ["um acht Uhr", "halb zehn", "letzte Woche", "nächstes Jahr"],
+        }[lang],
+      );
     } else if (theme === "weather") {
       add("sky", "Cielo e condizioni", words.slice(0, 10));
-      add("seasons", "Stagioni", seasons);
       add(
         "phenomena",
         "Fenomeni atmosferici",
@@ -112,7 +146,24 @@ export function wizardTopics(
     } else if (theme === "colors") {
       add("colors", "Colori comuni", words.slice(0, 10));
       add("shades", "Tonalità e sfumature", words.slice(10));
-    } else {
+      add(
+        "shapes",
+        "Forme e dimensioni",
+        {
+          en: ["circle", "square", "triangle", "rectangle", "wide", "narrow"],
+          fr: ["cercle", "carré", "triangle", "rectangle", "large", "étroit"],
+          es: [
+            "círculo",
+            "cuadrado",
+            "triángulo",
+            "rectángulo",
+            "ancho",
+            "estrecho",
+          ],
+          de: ["Kreis", "Quadrat", "Dreieck", "Rechteck", "breit", "schmal"],
+        }[lang],
+      );
+    } else if (theme === "home") {
       const furniture = new Set(
         {
           en: [
@@ -188,6 +239,26 @@ export function wizardTopics(
         "furniture",
         "Mobili e arredi",
         words.filter((word) => furniture.has(word)),
+      );
+      add(
+        "rooms",
+        "Stanze",
+        {
+          en: ["kitchen", "bedroom", "bathroom", "living room"],
+          fr: ["cuisine", "chambre", "salle de bains", "salon"],
+          es: ["cocina", "dormitorio", "cuarto de baño", "salón"],
+          de: ["Küche", "Schlafzimmer", "Badezimmer", "Wohnzimmer"],
+        }[lang],
+      );
+      add(
+        "appliances",
+        "Elettrodomestici",
+        {
+          en: ["fridge", "oven", "washing machine", "dishwasher"],
+          fr: ["réfrigérateur", "four", "lave-linge", "lave-vaisselle"],
+          es: ["frigorífico", "horno", "lavadora", "lavavajillas"],
+          de: ["Kühlschrank", "Backofen", "Waschmaschine", "Geschirrspüler"],
+        }[lang],
       );
       add(
         "objects",

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "numbers",
+    "name": "Numeri"
+  },
+  {
+    "id": "family",
+    "name": "Famiglia"
+  },
+  {
+    "id": "body",
+    "name": "Corpo umano"
+  },
+  {
+    "id": "clothes",
+    "name": "Abbigliamento"
+  },
+  {
+    "id": "food",
+    "name": "Alimentazione"
+  },
+  {
+    "id": "animals",
+    "name": "Animali"
+  },
+  {
+    "id": "school",
+    "name": "Scuola"
+  },
+  {
+    "id": "professions",
+    "name": "Professioni"
+  },
+  {
+    "id": "city",
+    "name": "Città"
+  },
+  {
+    "id": "transport",
+    "name": "Trasporti"
+  },
+  {
+    "id": "geography",
+    "name": "Geografia"
+  },
+  {
+    "id": "nature",
+    "name": "Natura"
+  },
+  {
+    "id": "sports",
+    "name": "Sport"
+  },
+  {
+    "id": "leisure",
+    "name": "Tempo libero"
+  },
+  {
+    "id": "technology",
+    "name": "Tecnologia"
+  },
+  {
+    "id": "health",
+    "name": "Salute"
+  },
+  {
+    "id": "emotions",
+    "name": "Emozioni"
+  },
+  {
+    "id": "actions",
+    "name": "Azioni"
+  },
+  {
+    "id": "descriptions",
+    "name": "Descrizioni"
+  },
+  {
+    "id": "position",
+    "name": "Posizione e direzione"
+  },
+  {
+    "id": "communication",
+    "name": "Comunicazione"
+  }
+]

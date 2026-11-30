@@ -33,7 +33,7 @@ const audio = JSON.parse(
 );
 const recordings = new Set(Object.values(audio.clips));
 for (const file of recordings) {
-  assert(typeof file === "string" && /^[a-f0-9]{64}\.wav$/u.test(file));
+  assert(typeof file === "string" && /^[a-f0-9]{64}\.(?:wav|mp3)$/u.test(file));
   assert(
     (await stat(resolve(directory, "audio", file))).size > 44,
     `Registrazione non pubblicata: ${file}`,
@@ -60,3 +60,37 @@ for (const file of await readdir(resolve(directory, "assets"))) {
     "La build pubblica non deve contenere sintesi online o dizionari.",
   );
 }
+
+async function sizeOf(path) {
+  const info = await stat(path);
+  if (info.isFile()) return info.size;
+  const entries = await readdir(path);
+  return (
+    await Promise.all(entries.map((e) => sizeOf(resolve(path, e))))
+  ).reduce((a, b) => a + b, 0);
+}
+assert(
+  (await sizeOf(directory)) < 750 * 1024 * 1024,
+  "La build supera 750 MiB.",
+);
+assert(
+  (await sizeOf(resolve(directory, "art"))) < 150 * 1024 * 1024,
+  "Le nuove immagini superano il budget.",
+);
+
+const mp3s = (await readdir(resolve(directory, "audio"))).filter((f) =>
+  f.endsWith(".mp3"),
+);
+const newAudioSize = (
+  await Promise.all(mp3s.map((f) => sizeOf(resolve(directory, "audio", f))))
+).reduce((a, b) => a + b, 0);
+assert(
+  newAudioSize +
+    (await sizeOf(resolve(directory, "art"))) +
+    (await sizeOf(resolve(directory, "vendor"))) <
+    150 * 1024 * 1024,
+  "I nuovi asset del campione superano 150 MiB.",
+);
+console.log(
+  `Nuovi asset del campione: ${((newAudioSize + (await sizeOf(resolve(directory, "art")))) / 1048576).toFixed(1)} MiB.`,
+);

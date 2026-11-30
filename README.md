@@ -56,3 +56,9 @@ Il piano mostra registrazioni mancanti e caratteri stimati senza chiamare Google
 Il generatore riutilizza WAV validi, salva i progressi e pubblica un ramo con i file. Per l’apertura automatica della PR serve **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**; altrimenti apri la PR dal ramo `audio/generated-*` già creato. Non rilanciare la sintesi soltanto per creare una PR. Gli artifact conservano anche i progressi parziali di una generazione interrotta.
 
 Google richiede API e fatturazione attive. Le richieste rispettano 5.000 byte UTF-8 incluso il markup; `audio:plan` comprende il markup fatturabile. Le condizioni economiche sono nella [pagina ufficiale](https://cloud.google.com/text-to-speech/pricing).
+
+## Biblioteca illustrata e difficoltà
+
+La prima fase della issue #14 aggiunge 20 brani verificabili nelle quattro lingue, 25 temi e raccolte ortografiche, ricerca e filtri combinabili, opere d'arte locali con crediti e tre fasi di dettatura dei testi. I livelli Principiante, Intermedio, Avanzato ed Esperto regolano insieme velocità, letture e pause; i controlli precisi sono in Impostazioni avanzate. Il livello linguistico dei testi è indipendente.
+
+Vedere [procedura editoriale e audio](docs/catalogo.md) e [licenze dei contenuti](CONTENT-LICENSE.md). L'espansione successiva del campione richiede prima la revisione percettiva e le prove su telefoni reali descritte nella procedura.

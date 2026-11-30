@@ -8,6 +8,8 @@ export interface AudioCue {
   index: number;
   reading: number;
   waitKind: "repeat" | "write";
+  role?: "intro" | "group" | "review";
+  step?: number;
 }
 export interface PreparedAudio {
   blob: Blob;
@@ -15,6 +17,11 @@ export interface PreparedAudio {
   duration: number;
   total: number;
   playbackRate?: number;
+  steps?: {
+    start: number;
+    role: "intro" | "group" | "review";
+    index: number;
+  }[];
 }
 const maximumSeconds = 20 * 60;
 

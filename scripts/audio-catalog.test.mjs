@@ -126,3 +126,31 @@ it(
     expect(options.synthesize.mock.calls[0][0].segments).toEqual(["word 100"]);
   },
 );
+
+it("synthesizes a continuous reading without splitting it, stores marks, and reuses its MP3", async () => {
+  const options = await setup(1);
+  options.entries[0].units = ["A natural", "continuous reading."];
+  options.entries[0].text = "A natural continuous reading.";
+  const result = await generateCatalog({ ...options, format: "mp3" });
+  expect(result.generated).toBe(1);
+  expect(options.synthesize.mock.calls[0][0]).toMatchObject({
+    continuous: true,
+    segments: options.entries[0].units,
+  });
+  const index = await readManifest(options.directory);
+  expect(index.marks[options.entries[0].key]).toEqual([0, 1]);
+  expect(index.clips[options.entries[0].key]).toMatch(/\.mp3$/u);
+  expect(index.durations[options.entries[0].key]).toBe(2);
+  options.synthesize.mockClear();
+  expect((await generateCatalog({ ...options, format: "mp3" })).reused).toBe(1);
+  expect(options.synthesize).not.toHaveBeenCalled();
+}, 15000);
+it("regenerates a full recording whose editorial marks are missing, without discarding reusable word clips", async () => {
+  const options = await setup(2);
+  await generateCatalog(options);
+  options.synthesize.mockClear();
+  options.entries[1].units = ["word", "1"];
+  const result = await generateCatalog(options);
+  expect(result).toMatchObject({ generated: 1, reused: 1 });
+  expect(options.synthesize.mock.calls[0][0].continuous).toBe(true);
+});

@@ -13,7 +13,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,6 +21,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Install audio decoder
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - run: npm run audio:plan
       - name: Generate missing recordings
         run: npm run audio:generate
         env:
@@ -53,4 +56,4 @@ jobs:
 
           Verifica: catalogo completo, hash SHA-256 e decodifica WAV. Nessun contenuto personalizzato o segreto è incluso.
           BODY
-          gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Aggiunge gli audio predefiniti" --body-file /tmp/audio-pr-body.md
+          gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Aggiunge gli audio predefiniti" --body-file /tmp/audio-pr-body.md || echo "::notice::Audio branch preserved; open its pull request manually if repository settings prohibit GitHub Actions from creating pull requests."

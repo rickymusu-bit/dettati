@@ -1,0 +1,10 @@
+SoundTouchJS 0.3.0 (unmodified), copyright its contributors.
+License: GNU Lesser General Public License 2.1; see soundtouch-LICENSE.txt.
+Upstream and corresponding source: https://github.com/cutterbl/SoundTouchJS/tree/v0.3.0
+Exact published source archive: https://registry.npmjs.org/soundtouchjs/-/soundtouchjs-0.3.0.tgz
+The adjacent soundtouch.js.map includes the complete corresponding module sources.
+This standalone ES module is dynamically linked by the audio worker. You may replace
+soundtouch.js with an API-compatible modified version, and run the site from source
+or on your own server. No integrity lock or bundled proprietary dependency prevents
+relinking or debugging modifications. No changes to SoundTouchJS were made.
+The rest of the application is separate from this library; see repository licenses.

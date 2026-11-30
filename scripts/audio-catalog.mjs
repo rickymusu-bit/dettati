@@ -1,9 +1,25 @@
+import { wordKey } from "../shared/word-key.ts";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  rename,
+  writeFile,
+  mkdtemp,
+  rm,
+} from "node:fs/promises";
 import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { maximumSsmlBytes, speechRequestBytes } from "../shared/tts-request.ts";
 
-export const emptyManifest = () => ({ version: 1, clips: {} });
+export const emptyManifest = () => ({
+  version: 1,
+  clips: {},
+  marks: {},
+  durations: {},
+  roles: {},
+});
 export async function readManifest(directory) {
   try {
     const index = JSON.parse(
@@ -24,11 +40,50 @@ export async function readManifest(directory) {
 }
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export async function validRecording(directory, file, decodeWav) {
-  if (typeof file !== "string" || !/^[a-f0-9]{64}\.wav$/u.test(file))
+  if (typeof file !== "string" || !/^[a-f0-9]{64}\.(?:wav|mp3)$/u.test(file))
     return false;
   try {
     const bytes = await readFile(join(directory, file));
-    if (`${digest(bytes)}.wav` !== file) return false;
+    if (`${digest(bytes)}.${file.split(".").pop()}` !== file) return false;
+    if (file.endsWith(".mp3")) {
+      const probe = spawnSync(
+        "ffprobe",
+        [
+          "-v",
+          "error",
+          "-show_entries",
+          "stream=sample_rate,channels",
+          "-of",
+          "json",
+          join(directory, file),
+        ],
+        { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60000 },
+      );
+      const streams = JSON.parse(probe.stdout || "{}").streams;
+      const decoded = spawnSync(
+        "ffmpeg",
+        [
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          join(directory, file),
+          "-f",
+          "null",
+          "-",
+        ],
+        { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60000 },
+      );
+      return (
+        probe.status === 0 &&
+        decoded.status === 0 &&
+        streams?.length === 1 &&
+        streams[0].sample_rate === "24000" &&
+        streams[0].channels === 1
+      );
+    }
     decodeWav(
       bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
     );
@@ -65,14 +120,69 @@ export async function loadCatalogTools() {
   );
   return { ...tools, voices };
 }
-export function catalogEntries({ voices, predefinedSegments, recordingKey }) {
-  return voices.flatMap((voice) =>
-    predefinedSegments(voice.lang).map((text) => ({
+export function catalogEntries({
+  voices,
+  predefinedSegments,
+  recordingKey,
+  library = [],
+}) {
+  return voices.flatMap((voice) => {
+    const full = new Map(
+      library
+        .filter((t) => t.language === voice.lang)
+        .map((t) => [recordingKey(voice.id, t.text), t]),
+    );
+    return predefinedSegments(voice.lang).map((text) => ({
       voice,
       text,
       key: recordingKey(voice.id, text),
-    })),
-  );
+      ...(full.has(recordingKey(voice.id, text))
+        ? {
+            units: full.get(recordingKey(voice.id, text)).units,
+            textId: full.get(recordingKey(voice.id, text)).id,
+          }
+        : {}),
+    }));
+  });
+}
+async function encodeMp3(bytes) {
+  const directory = await mkdtemp(join(tmpdir(), "dettati-mp3-"));
+  try {
+    const input = join(directory, "input.wav"),
+      output = join(directory, "output.mp3");
+    await writeFile(input, bytes);
+    const encoded = spawnSync(
+      "ffmpeg",
+      [
+        "-nostdin",
+        "-v",
+        "error",
+        "-threads",
+        "1",
+        "-i",
+        input,
+        "-map_metadata",
+        "-1",
+        "-ac",
+        "1",
+        "-ar",
+        "24000",
+        "-codec:a",
+        "libmp3lame",
+        "-threads",
+        "1",
+        "-b:a",
+        "48k",
+        "-y",
+        output,
+      ],
+      { stdio: ["ignore", "pipe", "pipe"], timeout: 60000, maxBuffer: 1000000 },
+    );
+    if (encoded.status !== 0) throw new Error("Conversione MP3 non riuscita.");
+    return await readFile(output);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }
 
 /** Resumable offline generation. No user material, runtime request or paid resource creation. */
@@ -86,6 +196,7 @@ export async function generateCatalog({
   signal = new AbortController().signal,
   delay = () => new Promise((resolve) => setTimeout(resolve, 3100)),
   progress = () => {},
+  format = "wav",
 }) {
   await mkdir(directory, { recursive: true });
   const previous = await readManifest(directory);
@@ -93,11 +204,24 @@ export async function generateCatalog({
   const verified = new Map();
   const missing = [];
   for (const entry of entries) {
+    if (entry.units && wordKey(entry.units.join(" ")) !== wordKey(entry.text))
+      throw new Error("La lettura integrale non ricompone il testo originale.");
     const file = previous.clips[entry.key];
     if (!verified.has(file))
       verified.set(file, await validRecording(directory, file, decodeWav));
-    if (verified.get(file)) index.clips[entry.key] = file;
-    else missing.push(entry);
+    if (
+      verified.get(file) &&
+      (!entry.units ||
+        previous.marks?.[entry.key]?.length === entry.units.length)
+    ) {
+      index.clips[entry.key] = file;
+      if (previous.marks?.[entry.key])
+        index.marks[entry.key] = previous.marks[entry.key];
+      if (previous.durations?.[entry.key])
+        index.durations[entry.key] = previous.durations[entry.key];
+      if (previous.roles?.[entry.key])
+        index.roles[entry.key] = previous.roles[entry.key];
+    } else missing.push(entry);
   }
   const save = async () => {
     const temporary = join(directory, "manifest.json.tmp");
@@ -119,6 +243,7 @@ export async function generateCatalog({
     while (
       missing.length &&
       missing[0].voice.id === voice.id &&
+      !missing[0].units &&
       batch.length < 100 &&
       speechRequestBytes([
         ...batch.map((entry) => entry.text),
@@ -128,27 +253,55 @@ export async function generateCatalog({
       const entry = missing.shift();
       batch.push(entry);
     }
+    const full = missing[0]?.units ? missing.shift() : undefined;
+    if (!batch.length && full) batch.push(full);
+    // A full reading must be a dedicated request, never appended to a word batch.
+    else if (full) missing.unshift(full);
+    const continuous = batch.length === 1 && Boolean(batch[0].units);
     if (!batch.length) throw new Error("Segmento predefinito troppo lungo.");
     if (calls++) await delay();
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const result = await synthesize(
-      { voice: voice.id, rate: 1, segments: batch.map((entry) => entry.text) },
+      {
+        voice: voice.id,
+        rate: 1,
+        segments: continuous
+          ? batch[0].units
+          : batch.map((entry) => entry.text),
+        ...(continuous ? { continuous: true } : {}),
+      },
       signal,
     );
-    const chunks = decodeSynthesisResult(result, batch.length);
+    const chunks = continuous
+      ? [decodeWav(Uint8Array.from(Buffer.from(result.audio, "base64")).buffer)]
+      : decodeSynthesisResult(result, batch.length);
+    if (continuous) {
+      if (result.boundaries.length !== batch[0].units.length)
+        throw new Error("Riferimenti della lettura integrale mancanti.");
+      index.marks[batch[0].key] = result.boundaries.map((b) => b.start);
+    }
     for (const [i, entry] of batch.entries()) {
-      const bytes = Buffer.from(
+      let bytes = Buffer.from(
         await encodeWav(
           [chunks[i].samples],
           chunks[i].sampleRate,
         ).arrayBuffer(),
       );
-      const file = `${digest(bytes)}.wav`;
+      index.durations[entry.key] =
+        chunks[i].samples.length / chunks[i].sampleRate;
+      index.roles[entry.key] = {
+        role: continuous ? "full" : "clip",
+        ...(entry.textId ? { textId: entry.textId } : {}),
+      };
+      if (format === "mp3") bytes = await encodeMp3(bytes);
+      const file = `${digest(bytes)}.${format}`;
       // Identical PCM can back several entries; never rewrite the same content.
       if (!written.has(file)) {
         await writeFile(join(directory, file), bytes);
         written.add(file);
       }
+      if (!(await validRecording(directory, file, decodeWav)))
+        throw new Error("Audio convertito non valido.");
       index.clips[entry.key] = file;
       generated++;
     }

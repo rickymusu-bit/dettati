@@ -1,3 +1,4 @@
+import { catalogTextSegments } from "./library";
 import { wordKey } from "../../shared/word-key";
 import { themes } from "./collections";
 import { segmentText } from "./segments";
@@ -32,6 +33,7 @@ export function predefinedSegments(locale: string): string[] {
         ).flatMap((topic) => topic.words),
         ...segmentText(predefinedTexts[language.contentLanguage], locale),
         previewText[language.contentLanguage],
+        ...catalogTextSegments(locale),
       ].map((text) => wordKey(text)),
     ),
   ];
