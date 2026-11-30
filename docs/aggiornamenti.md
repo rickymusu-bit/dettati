@@ -5,6 +5,9 @@ In GitHub Actions l'identificativo comprende commit, run e tentativo; una build
 locale usa un UUID. Il manifest e la pagina vengono pubblicati insieme.
 
 L'avvio controlla il manifest con `no-store`, query univoca e timeout di 1,5 s.
+Il controllo è incorporato nell'HTML prima dell'importazione del bundle: funziona
+anche quando l'HTML vecchio è in cache ma Pages ha già rimosso il suo JavaScript
+con hash. Un errore di caricamento del modulo mostra un pulsante di ricaricamento.
 Una versione diversa provoca una navigazione con `v` e `_refresh`, preservando
 gli altri parametri e il frammento. Se l'URL richiede già quella versione,
 non avviene un altro aggiornamento automatico: si evitano cicli in caso di

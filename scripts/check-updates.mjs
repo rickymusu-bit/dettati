@@ -17,7 +17,7 @@ try {
     });
     assert.equal(result.status, 0, result.stderr);
   }
-  let release = "old", staleEntry = false, staleAlways = false;
+  let release = "old", staleEntry = false, staleAlways = false, oldAssetsAvailable = true;
   const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png" };
   server = createServer(async (request, response) => {
     const url = new URL(request.url, "http://localhost");
@@ -25,6 +25,7 @@ try {
     const version = path === "index.html" && (staleAlways || staleEntry && !url.searchParams.has("v")) ? "old" : release;
     const candidates = path.startsWith("assets/") ? [version, version === "old" ? "new" : "old"] : [version];
     for (const candidate of candidates) {
+      if (!oldAssetsAvailable && candidate === "old" && path.startsWith("assets/")) continue;
       const file = resolve(directory, candidate, path);
       if (!file.startsWith(join(directory, candidate) + "/")) break;
       try {
@@ -54,13 +55,21 @@ try {
   await page.waitForURL(/v=new\.1\.1/);
   assert.equal(new URL(page.url()).hash, "#crediti");
   assert.equal(new URL(page.url()).searchParams.get("lang"), "fr");
+  // A clean browser must recover even after Pages deletes the old hashed JS.
+  oldAssetsAvailable = false;
+  const fresh = await browser.newPage();
+  await fresh.goto(base);
+  await fresh.waitForURL(/v=new\.1\.1/);
+  await fresh.getByRole("heading", { name: "Lingua", exact: true }).waitFor();
+  await fresh.close();
+  oldAssetsAvailable = true;
   staleAlways = true;
   let navigations = 0;
   page.on("request", (request) => { if (request.isNavigationRequest() && request.resourceType() === "document") navigations++; });
   await page.goto(base);
   await page.getByRole("button", { name: "Aggiorna", exact: true }).waitFor();
   assert.equal(navigations, 2, "A stale CDN edge must not cause a reload loop");
-  console.log("Due build reali: aggiornamento scheda aperta, ingresso in cache, URL e prevenzione cicli verificati.");
+  console.log("Due build reali: scheda aperta, ingresso in cache con vecchio JS rimosso, URL e prevenzione cicli verificati.");
 } finally {
   await browser?.close();
   if (server) await new Promise((done) => server.close(done));
