@@ -135,7 +135,7 @@ it("offers only the six agreed voices in their exact locales", () => {
   ]);
 });
 it("loads speech and structural punctuation with different voices of the exact same locale", async () => {
-  const text = library.find((t) => t.id === "fr-chaperon")!;
+  const text = library.find((t) => t.id === "fr-arc-en-ciel")!;
   const selected = new RecordedSpeechEngine()
     .voices()
     .find((v) => v.lang === text.language)!;
@@ -161,7 +161,9 @@ it("loads speech and structural punctuation with different voices of the exact s
   for (const part of text.groups.beginner.flatMap((g) =>
     dictationParts(g, text.language),
   )) {
-    const calls = read.mock.calls.filter(([s]) => wordKey(s) === wordKey(part.text));
+    const calls = read.mock.calls.filter(
+      ([s]) => wordKey(s) === wordKey(part.text),
+    );
     expect(calls.length).toBeGreaterThan(0);
     expect(
       calls.some(

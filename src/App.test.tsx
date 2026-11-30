@@ -499,16 +499,16 @@ it("filters the illustrated library without exposing transcripts and keeps artwo
   expect(screen.getByRole("heading", { name: "Biblioteca" })).toBeTruthy();
   expect(screen.queryByText(library[0].text)).toBeNull();
   fireEvent.change(screen.getByRole("searchbox"), {
-    target: { value: "stevenson" },
+    target: { value: "hedgehog" },
   });
   expect(screen.getByText("1 testo")).toBeTruthy();
   expect(document.querySelector("button button")).toBeNull();
   fireEvent.click(
     screen.getByRole("button", {
-      name: /Happy Thought Robert Louis Stevenson/,
+      name: /Hedgehog spines/,
     }),
   );
-  expect(screen.getByRole("heading", { name: "Happy Thought" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Hedgehog spines" })).toBeTruthy();
   expect(screen.queryByText(library[2].text)).toBeNull();
 });
 

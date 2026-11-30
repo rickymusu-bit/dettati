@@ -182,7 +182,7 @@ it("opens a dedicated credits view and restores the library search and filters w
   click("Inglese");
   click("Testo");
   fireEvent.change(screen.getByRole("searchbox"), {
-    target: { value: "Stevenson" },
+    target: { value: "Hedgehog" },
   });
   fireEvent.click(screen.getByRole("link", { name: "Crediti" }));
   expect(
@@ -191,7 +191,7 @@ it("opens a dedicated credits view and restores the library search and filters w
   expect(screen.queryByRole("searchbox")).toBeNull();
   await travel("back");
   expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe(
-    "Stevenson",
+    "Hedgehog",
   );
   expect(screen.getByText("1 testo")).toBeTruthy();
 });

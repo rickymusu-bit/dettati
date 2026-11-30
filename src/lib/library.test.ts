@@ -17,11 +17,11 @@ import { difficulties } from "./difficulty";
 import { wizardLanguages, wizardTopics } from "./word-wizard";
 import { themes } from "./collections";
 const normal = (s: string) => s.replace(/\s+/gu, " ").trim();
-it("ships five independently sourced works per locale, including contemporary open texts", () => {
-  expect(new Set(library.map((t) => t.id)).size).toBe(15);
+it("ships verified contemporary prose in every supported locale", () => {
+  expect(new Set(library.map((t) => t.id)).size).toBe(library.length);
   for (const locale of ["en-GB", "fr-FR", "de-DE"]) {
     const texts = library.filter((t) => t.language === locale);
-    expect(texts).toHaveLength(5);
+    expect(texts.length).toBeGreaterThanOrEqual(1);
     expect(
       texts.some(
         (t) => t.epoch === "Contemporanea" && t.license === "CC BY-SA 4.0",
@@ -31,7 +31,7 @@ it("ships five independently sourced works per locale, including contemporary op
       texts.filter((t) =>
         t.audience.some((a) => ["Primaria", "Medie"].includes(a)),
       ).length,
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(1);
   }
   for (const t of library) {
     expect(t.wordCount).toBe(wordCount(t.text));
@@ -52,20 +52,22 @@ it("ships five independently sourced works per locale, including contemporary op
 });
 it("implements AND between facets, OR within facets, accent-insensitive title/author search and clearing", () => {
   const locale = "en-GB";
-  expect(filterLibrary(locale, "STÉVENSON", {}).map((t) => t.id)).toEqual([
-    "en-happy-thought",
+  expect(filterLibrary(locale, "HÉDGEHOG", {}).map((t) => t.id)).toEqual([
+    "en-hedgehog-spines",
   ]);
   expect(
-    filterLibrary(locale, "", { genre: ["Poesia", "Saggio"] }).length,
-  ).toBe(2);
+    filterLibrary(locale, "", { genre: ["Racconto", "Saggio"] }).length,
+  ).toBe(1);
   expect(
     filterLibrary(locale, "", {
-      genre: ["Poesia", "Saggio"],
+      genre: ["Racconto", "Saggio"],
       tags: ["Scienza"],
     }).map((t) => t.id),
   ).toEqual(["en-hedgehog-spines"]);
   expect(filterLibrary(locale, "missing", {})).toEqual([]);
-  expect(filterLibrary(locale, "", {})).toHaveLength(5);
+  expect(filterLibrary(locale, "", {}).length).toBe(
+    library.filter((t) => t.language === locale).length,
+  );
   for (const facet of Object.keys(facetNames) as Facet[]) {
     const t = library[0];
     for (const value of facetValues(t, facet))

@@ -12,7 +12,7 @@ Dettati predefiniti di parole e testi in inglese, francese e tedesco. Sito stati
 6. Durante il dettato dei testi la punteggiatura di frase e dialogo è obbligatoria: la annuncia l’altra voce della stessa lingua e variante, con pause di 0,25 secondi prima e dopo. Apostrofi interni, trattini delle parole, abbreviazioni e punti decimali restano naturali.
 7. **Precedente**, **Pausa/Riprendi**, **Successivo**, **Termina dettato** controllano la sessione. Alla conclusione compaiono le soluzioni, una volta per elemento effettivamente iniziato e nell’ordine del primo ascolto. I salti non contano come ascolto; le letture integrali contribuiscono alle soluzioni. **Nuovo dettato** rimescola le liste. Tutte le parole selezionate vengono usate, nello stesso ordine in tutte le fasi.
 
-Le tre fasi, i segnali e i silenzi sono composti in un solo WAV prima dell’avvio e riprodotti da HTMLAudioElement a 1× con Media Session. Il proseguimento non dipende da timer JavaScript. La continuità a schermo bloccato richiede comunque una prova sui telefoni reali. Limiti: 1.000 elementi e 20 minuti complessivi, senza troncamenti. Alcuni testi lunghi possono superare il limite con la pausa fissa: il sito chiede di scegliere un testo più breve.
+Le tre fasi, i segnali e i silenzi sono composti in un solo WAV prima dell’avvio e riprodotti da HTMLAudioElement a 1× con Media Session. Il proseguimento non dipende da timer JavaScript. La continuità a schermo bloccato richiede comunque una prova sui telefoni reali. Limiti: 1.000 elementi e 20 minuti complessivi, senza troncamenti. Il limite viene verificato anche per le aggiunte future al catalogo.
 
 Il volume hardware non è rilevabile dal sito: il test permette di verificarlo senza microfono o permessi aggiuntivi. Muto o volume zero segnalati dall’elemento audio bloccano la riproduzione e mostrano **Attiva audio**.
 
@@ -63,3 +63,9 @@ L’importazione verifica tutte le immagini e i ritagli prima di scrivere. I rit
 GitHub Pages consente un sito pubblicato fino a 1 GB. Il controllo della build usa un margine prudente di 750 MiB. R2 non è necessario per il catalogo attuale. Rimuovere file dal ramo corrente riduce la distribuzione, senza cancellare la cronologia Git.
 
 Vedere [procedura editoriale](docs/catalogo.md) e [licenze dei contenuti](CONTENT-LICENSE.md). Le prove automatiche non sostituiscono la revisione percettiva e le prove Android/iOS a schermo bloccato.
+
+## Criteri permanenti per i testi
+
+Solo prosa continua contemporanea; niente poesia, teatro, versi, dialoghi estesi, grafie storiche o nomi propri insoliti. Sono ammessi soltanto brevi interventi di discorso diretto con punteggiatura semplice. I criteri per le ricerche automatiche sono salvati in [AGENTS.md](AGENTS.md), nella [procedura di selezione](docs/selezione-testi.md) e nella policy strutturata.
+
+Il catalogo corrente contiene tre estratti divulgativi conformi, uno per lingua. Non si reinseriscono brani esclusi per raggiungere un numero prefissato. `npm run content:check`, la build e il generatore audio richiedono la revisione editoriale di ogni testo prima di pubblicarlo o sintetizzarlo.
