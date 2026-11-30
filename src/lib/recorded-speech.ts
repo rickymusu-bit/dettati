@@ -1,3 +1,6 @@
+import { library, punctuated } from "./library";
+import { TempoWorker } from "./tempo";
+import { prepareTextAudio, textPauseSeconds } from "./prepared-text";
 import recordedVoices from "../../shared/tts-voices.json";
 import type { SpeechRequest, Voice } from "./speech";
 import type { SessionSettings } from "./session";
@@ -83,6 +86,47 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     signal: AbortSignal,
     progress: (done: number) => void,
   ) {
+    if (settings.textId) {
+      const text = library.find(
+        (t) => t.id === settings.textId && t.language === settings.voice.lang,
+      );
+      if (!text) throw new Error("Seleziona un testo predefinito.");
+      const groups = text.groups[settings.grouping ?? "beginner"];
+      if (segments.join(" ") !== groups.join(" "))
+        throw new Error("Gruppi non validi.");
+      if (groups.length > 1000 || textPauseSeconds(groups, settings) > 1200)
+        throw new Error(
+          "Il dettato supera 20 minuti. Riduci le pause o scegli un testo più breve.",
+        );
+      const spoken = groups.map((g) =>
+        settings.spokenPunctuation ? punctuated(g, text.language) : g,
+      );
+      const loaded = await this.load(
+        [text.text, ...spoken],
+        settings.voice,
+        signal,
+      );
+      const marks = this.catalog.marks(text.text, settings.voice);
+      if (!marks || marks.length !== text.units.length)
+        throw new Error("Riferimenti audio non disponibili.");
+      const worker = new TempoWorker(signal);
+      try {
+        return await prepareTextAudio(
+          text,
+          groups,
+          {
+            full: loaded.get(wordKey(text.text))!,
+            marks,
+            groups: new Map(spoken.map((g) => [g, loaded.get(wordKey(g))!])),
+          },
+          settings,
+          signal,
+          (pcm, rate) => worker.stretch(pcm, rate),
+        );
+      } finally {
+        worker.dispose();
+      }
+    }
     const pauses =
       (settings.repeatPause * (settings.repetitions - 1) +
         settings.writePause) *

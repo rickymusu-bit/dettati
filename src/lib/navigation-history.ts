@@ -1,14 +1,23 @@
+import type { LibraryFilters } from "./library";
 import type { WizardState } from "./word-wizard";
 
 export interface NavigationView
   extends Pick<WizardState, "language" | "step" | "kind" | "themeIds"> {
-  view: "home" | "mode" | "words" | "text";
+  view: "home" | "mode" | "words" | "text" | "library";
+  textId?: string;
+  libraryQuery?: string;
+  libraryFilters?: LibraryFilters;
   playback: boolean;
 }
 const stateKey = "dettatiNavigation";
 function key(route: NavigationView) {
   if (route.view === "home") return "home";
-  const page = route.view === "words" ? `${route.step}` : "";
+  const page =
+    route.view === "words"
+      ? `${route.step}`
+      : route.view === "text"
+        ? route.textId
+        : "";
   return `${route.view}:${route.language}:${page}:${route.playback}`;
 }
 function copy(route: NavigationView): NavigationView {

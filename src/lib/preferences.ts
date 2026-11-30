@@ -1,3 +1,4 @@
+import { difficultyPreset, isDifficulty, type Difficulty } from "./difficulty";
 import type { Mode } from "./segments";
 import {
   collectionLanguages,
@@ -12,6 +13,12 @@ export interface Preferences {
   mode: Mode;
   lang: string;
   voiceId: string;
+  difficulty: Difficulty;
+  grouping: Difficulty;
+  initialReading: boolean;
+  finalReading: boolean;
+  fullReadingRate: number;
+  spokenPunctuation: boolean;
   rate: number;
   repetitions: number;
   repeatPause: number;
@@ -26,10 +33,7 @@ export const defaults: Preferences = {
   mode: "list",
   lang: "",
   voiceId: "",
-  rate: 0.75,
-  repetitions: 2,
-  repeatPause: 2,
-  writePause: 8,
+  ...difficultyPreset("beginner"),
   collectionId: "weather",
   collectionLanguage: "it",
   vocabularyLevel: "easy",
@@ -61,6 +65,14 @@ export function loadPreferences(): Preferences {
       mode: stored.mode === "text" ? "text" : "list",
       lang: typeof stored.lang === "string" ? stored.lang : "",
       voiceId: typeof stored.voiceId === "string" ? stored.voiceId : "",
+      difficulty: isDifficulty(stored.difficulty)
+        ? stored.difficulty
+        : "beginner",
+      grouping: isDifficulty(stored.grouping) ? stored.grouping : "beginner",
+      initialReading: stored.initialReading !== false,
+      finalReading: stored.finalReading !== false,
+      fullReadingRate: bounded(stored.fullReadingRate, 0.5, 1.5, 1),
+      spokenPunctuation: stored.spokenPunctuation === true,
       rate: bounded(stored.rate, 0.5, 1.5, defaults.rate),
       repetitions: bounded(
         stored.repetitions,

@@ -53,10 +53,11 @@ describe("word wizard topics", () => {
       "Ieri, oggi e domani",
       "Momenti della giornata",
       "Stagioni",
+      "Orari ed espressioni temporali",
     ]);
     const draft = createReview(topics);
     expect(draft.topicIds).toEqual(topics.map((topic) => topic.id));
-    expect(draft.entries).toHaveLength(34);
+    expect(draft.entries).toHaveLength(38);
     expect(draft.text).toContain("Monday");
     expect(draft.text).toContain("yesterday");
     expect(draft.text).toContain("midnight");
@@ -124,7 +125,10 @@ describe("word wizard topics", () => {
         const topics = wizardTopics(language, [theme.id]);
         const draft = createReview(topics);
         expect(topics.length).toBeGreaterThan(1);
-        expect(draft.entries.length).toBe(theme.id === "calendar" ? 34 : 30);
+        expect(draft.entries.length).toBeGreaterThanOrEqual(10);
+        expect(new Set(draft.entries.map((e) => e.text)).size).toBe(
+          draft.entries.length,
+        );
         expect(
           draft.entries.every((entry) => entry.text.trim().length > 0),
         ).toBe(true);

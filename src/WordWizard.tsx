@@ -5,7 +5,8 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import ChoiceArt from "./ChoiceArt";
+import ChoiceArt, { ArtCredit } from "./ChoiceArt";
+import { transcriptionHint } from "./lib/orthography";
 import { themes, type Theme } from "./lib/collections";
 import {
   changeReviewTopics,
@@ -116,21 +117,30 @@ export default function WordWizard({
           <>
             <div className="choice-grid collections-grid">
               {themes.map((theme) => (
-                <button
-                  className="choice-card collection-choice"
-                  key={theme.id}
-                  onClick={() => review("theme", [theme.id])}
-                >
-                  <ChoiceArt kind={theme.id} />
-                  <strong>{wizardThemeName(theme.id)}</strong>
-                </button>
+                <div className="art-card" key={theme.id}>
+                  <button
+                    className="choice-card collection-choice"
+                    key={theme.id}
+                    onClick={() => review("theme", [theme.id])}
+                  >
+                    <ChoiceArt kind={theme.id} />
+                    <strong>{wizardThemeName(theme.id)}</strong>
+                  </button>
+                  <ArtCredit kind={theme.id} />
+                </div>
               ))}
             </div>
             <div className="choice-grid special-choices">
-              <button className="choice-card" onClick={() => review("mix", [])}>
-                <ChoiceArt kind="mix" />
-                <strong>Mischia le liste</strong>
-              </button>
+              <div className="art-card">
+                <button
+                  className="choice-card"
+                  onClick={() => review("mix", [])}
+                >
+                  <ChoiceArt kind="mix" />
+                  <strong>Mischia le liste</strong>
+                </button>
+                <ArtCredit kind="mix" />
+              </div>
             </div>
           </>
         )}
@@ -196,6 +206,9 @@ export default function WordWizard({
               </div>
             )}
             <>
+              {transcriptionHint(state.themeIds) && (
+                <p>{transcriptionHint(state.themeIds)}</p>
+              )}
               <h2 className="review-heading">
                 La tua lista{" "}
                 <span role="status">

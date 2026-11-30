@@ -32,3 +32,13 @@ it("estimates billable SSML without charging mark tags", () => {
     '<speak>one<break time="200ms"/>two</speak>'.length,
   );
 });
+
+it("adds only non-speaking timepoints to a continuous full reading", async () => {
+  const { buildContinuousSsml } = await import("../../shared/tts-request");
+  expect(
+    buildContinuousSsml(["On Saturday morning,", "we went outside."]),
+  ).toBe(
+    '<speak>On Saturday morning, <mark name="s1"/>we went outside.</speak>',
+  );
+  expect(buildContinuousSsml(["one", "two"])).not.toContain("<break");
+});

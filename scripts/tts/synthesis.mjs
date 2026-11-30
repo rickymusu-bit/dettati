@@ -1,6 +1,7 @@
 import voices from "../../shared/tts-voices.json" with { type: "json" };
 import {
   buildSsml,
+  buildContinuousSsml,
   maximumSsmlBytes,
   separatorSeconds,
   speechRequestBytes,
@@ -27,16 +28,23 @@ export function validateRequest(input) {
     !Array.isArray(input.segments) ||
     !input.segments.length ||
     input.segments.length > 100 ||
-    input.segments.some(
-      (item) => typeof item !== "string" || !item.trim(),
-    ) ||
-    speechRequestBytes(input.segments) > maximumSsmlBytes
+    input.segments.some((item) => typeof item !== "string" || !item.trim()) ||
+    new TextEncoder().encode(
+      input.continuous
+        ? buildContinuousSsml(input.segments)
+        : buildSsml(input.segments),
+    ).length > maximumSsmlBytes
   )
     throw new ApiError(
       400,
       "Testo troppo lungo. Riduci le parole o dividi il brano.",
     );
-  return { voice, rate: input.rate, segments: input.segments };
+  return {
+    voice,
+    rate: input.rate,
+    segments: input.segments,
+    ...(input.continuous ? { continuous: true } : {}),
+  };
 }
 const unavailable = () =>
   new ApiError(503, "Servizio vocale non disponibile. Riprova più tardi.");
@@ -65,7 +73,11 @@ export function createSynthesizer({
             "X-Goog-Api-Key": apiKey,
           },
           body: JSON.stringify({
-            input: { ssml: buildSsml(request.segments) },
+            input: {
+              ssml: request.continuous
+                ? buildContinuousSsml(request.segments)
+                : buildSsml(request.segments),
+            },
             voice: { name: request.voice.id, languageCode: request.voice.lang },
             audioConfig: {
               audioEncoding: "LINEAR16",
@@ -107,7 +119,8 @@ export function createSynthesizer({
         end:
           i === request.segments.length - 1
             ? duration
-            : marks.get(`s${i + 1}`) - separatorSeconds,
+            : marks.get(`s${i + 1}`) -
+              (request.continuous ? 0 : separatorSeconds),
       }));
       if (
         boundaries.some(

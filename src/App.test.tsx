@@ -11,14 +11,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
 import { mockEngine, stubMedia } from "./test-support";
 import { wizardLanguages } from "./lib/word-wizard";
-import { predefinedTexts, previewText } from "./lib/predefined-material";
-import { segmentText } from "./lib/segments";
+import { previewText } from "./lib/predefined-material";
+import { library, textGroups } from "./lib/library";
 import type { PreparedAudio } from "./lib/prepared-audio";
 import { defaults, preferencesKey } from "./lib/preferences";
 
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole("button", { name }));
-function words(collection = "Giorni e mesi") {
+function words(collection = "Tempo e calendario") {
   click("Inglese");
   click("Lista di parole");
   click(collection);
@@ -26,6 +26,7 @@ function words(collection = "Giorni e mesi") {
 function settings() {
   words();
   click("Conferma la lista");
+  fireEvent.click(screen.getByText("Impostazioni avanzate"));
 }
 async function ready() {
   click("Continua");
@@ -57,6 +58,7 @@ it("starts with language choices and exposes no material editor or technical foo
     ),
   ).toBeNull();
   expect(screen.queryByRole("textbox")).toBeNull();
+  fireEvent.click(screen.getByText("Impostazioni avanzate"));
   expect(screen.getByRole("combobox", { name: "Voce" }).textContent).toBe(
     "FemminileMaschile",
   );
@@ -66,7 +68,7 @@ it("keeps calendar removals when selecting topics or returning from settings", (
   words();
   expect(
     screen.getAllByRole("button", { name: /Rimuovi parola/ }),
-  ).toHaveLength(34);
+  ).toHaveLength(38);
   click("Rimuovi parola 1: Monday");
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Giorni della settimana" }),
@@ -95,11 +97,11 @@ it("mixes predefined collections without duplicates or editors and preserves rem
   ).toBe(true);
   const collections = screen.getByRole("group", { name: "Raccolte" });
   fireEvent.click(
-    within(collections).getByRole("checkbox", { name: "Giorni e mesi" }),
+    within(collections).getByRole("checkbox", { name: "Tempo e calendario" }),
   );
   fireEvent.click(
     within(collections).getByRole("checkbox", {
-      name: "Il tempo e le stagioni",
+      name: "Meteorologia",
     }),
   );
   expect(
@@ -107,7 +109,7 @@ it("mixes predefined collections without duplicates or editors and preserves rem
   ).toHaveLength(1);
   click(/Rimuovi parola.*Monday/);
   fireEvent.click(
-    within(collections).getByRole("checkbox", { name: "I colori" }),
+    within(collections).getByRole("checkbox", { name: "Colori e forme" }),
   );
   expect(screen.queryByRole("textbox")).toBeNull();
   click("Conferma la lista");
@@ -126,7 +128,13 @@ it.each(wizardLanguages)(
     render(<App engine={engine} />);
     click(language.name);
     click("Testo");
-    expect(screen.getByText("Una giornata")).toBeTruthy();
+    const selected = library.find(
+      (t) => t.language === (language.requiredLocale ?? "fr-FR"),
+    )!;
+    fireEvent.click(
+      screen.getByRole("button", { name: new RegExp(selected.title) }),
+    );
+    fireEvent.click(screen.getByText("Impostazioni avanzate"));
     expect(screen.queryByRole("textbox")).toBeNull();
     const options = within(
       screen.getByRole("combobox", { name: "Voce" }),
@@ -138,7 +146,7 @@ it.each(wizardLanguages)(
     await ready();
     const locale = language.requiredLocale ?? "fr-FR";
     expect(engine.prepare.mock.calls[0][0]).toEqual(
-      segmentText(predefinedTexts[language.contentLanguage], locale),
+      textGroups(selected, "beginner"),
     );
     expect(engine.prepare.mock.calls[0][1].voice.lang).toBe(locale);
     expect(engine.prepare.mock.calls[0][1].voice.name).toBe("Maschile");
@@ -150,11 +158,7 @@ it.each(wizardLanguages)(
       document.querySelector("audio")!.dispatchEvent(new Event("ended"));
     });
     expect(screen.getByRole("heading", { name: "Soluzioni" })).toBeTruthy();
-    expect(
-      screen.getByText(
-        segmentText(predefinedTexts[language.contentLanguage], locale)[0],
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText(textGroups(selected, "beginner")[0])).toBeTruthy();
   },
 );
 it("retains a random subset across parameter changes and retries", async () => {
@@ -182,16 +186,16 @@ it("retains a random subset across parameter changes and retries", async () => {
   await screen.findByRole("alert");
   expect(engine.prepare.mock.calls[0][0]).toHaveLength(3);
   expect(engine.prepare.mock.calls[0][1]).toMatchObject({
-    rate: 1,
+    rate: 0.9,
     repetitions: 3,
     repeatPause: 4,
   });
-  click("Difficile");
+  click("Esperto");
   await ready();
   expect(engine.prepare.mock.calls[1][0]).toEqual(
     engine.prepare.mock.calls[0][0],
   );
-  expect(engine.prepare.mock.calls[1][1].rate).toBe(1.2);
+  expect(engine.prepare.mock.calls[1][1].rate).toBe(1.15);
 });
 it("shows animated loading, then only a volume test, advice and start action", async () => {
   const engine = mockEngine();
@@ -290,7 +294,9 @@ it("shows only playback controls and reveals first-heard words once when termina
   click("Termina dettato");
   expect(screen.getByRole("heading", { name: "Soluzioni" })).toBeTruthy();
   expect(
-    screen.getAllByRole("listitem").map((item) => item.textContent),
+    within(screen.getByRole("list", { name: "Soluzioni" }))
+      .getAllByRole("listitem")
+      .map((item) => item.textContent),
   ).toEqual([order[0], order[2]]);
   expect(
     screen.getAllByRole("button").map((button) => button.textContent),
@@ -347,7 +353,7 @@ it("keeps predefined selections independent for each language", () => {
   );
   click("Francese");
   click("Lista di parole");
-  click("Giorni e mesi");
+  click("Tempo e calendario");
   expect(
     screen.getByRole("button", { name: /Rimuovi parola.*lundi/ }),
   ).toBeTruthy();
@@ -405,6 +411,10 @@ it.each(["Tra le letture", "Per scrivere"])(
     const engine = mockEngine();
     render(<App engine={engine} />);
     settings();
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Letture per parola" }),
+      { target: { value: "2" } },
+    );
     const input = screen.getByRole("spinbutton", { name }) as HTMLInputElement;
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "" } });
@@ -441,14 +451,8 @@ it("normalizes empty and out-of-range pauses, including with one reading", async
   const write = screen.getByRole("spinbutton", {
     name: "Per scrivere",
   }) as HTMLInputElement;
-  fireEvent.focus(repeat);
-  fireEvent.change(repeat, { target: { value: "" } });
-  fireEvent.blur(repeat);
-  expect(repeat.value).toBe("2");
-  fireEvent.focus(repeat);
-  fireEvent.change(repeat, { target: { value: "999" } });
-  fireEvent.blur(repeat);
-  expect(repeat.value).toBe("30");
+  expect(repeat.disabled).toBe(true);
+  expect(repeat.value).toBe("3");
   fireEvent.focus(write);
   fireEvent.change(write, { target: { value: "-4" } });
   fireEvent.blur(write);
@@ -463,7 +467,7 @@ it("normalizes empty and out-of-range pauses, including with one reading", async
   await ready();
   expect(engine.prepare.mock.calls[0][1]).toMatchObject({
     repetitions: 1,
-    repeatPause: 30,
+    repeatPause: 0,
     writePause: 0,
   });
   const clip: PreparedAudio = await engine.prepare.mock.results[0].value;
@@ -506,7 +510,9 @@ it("opens solutions automatically at natural completion while hidden", async () 
     audio.dispatchEvent(new Event("ended"));
   });
   expect(
-    screen.getAllByRole("listitem").map((item) => item.textContent),
+    within(screen.getByRole("list", { name: "Soluzioni" }))
+      .getAllByRole("listitem")
+      .map((item) => item.textContent),
   ).toEqual(engine.prepare.mock.calls[0][0]);
 });
 it("blocks only an actually silenced media element and enables it via a gesture", async () => {
@@ -561,4 +567,80 @@ it("cancels an optional preview preload without opening a late ready screen", as
   await act(async () => finish());
   expect(screen.queryByRole("button", { name: "Avvia il dettato" })).toBeNull();
   expect(document.querySelector("audio")).toBeNull();
+});
+
+it("shows four presets and keeps precise settings collapsed; each preset resets all linked timing values", async () => {
+  const engine = mockEngine();
+  render(<App engine={engine} />);
+  words();
+  click("Conferma la lista");
+  expect(
+    document.querySelector<HTMLDetailsElement>(".advanced-settings")!.open,
+  ).toBe(false);
+  expect(
+    screen
+      .getByRole("button", { name: "Principiante" })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+  fireEvent.click(screen.getByText("Impostazioni avanzate"));
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Tra le letture" }), {
+    target: { value: "7" },
+  });
+  fireEvent.change(
+    screen.getByRole("combobox", { name: "Letture per parola" }),
+    { target: { value: "1" } },
+  );
+  expect(
+    (
+      screen.getByRole("spinbutton", {
+        name: "Tra le letture",
+      }) as HTMLInputElement
+    ).disabled,
+  ).toBe(true);
+  fireEvent.change(
+    screen.getByRole("combobox", { name: "Letture per parola" }),
+    { target: { value: "2" } },
+  );
+  expect(
+    (
+      screen.getByRole("spinbutton", {
+        name: "Tra le letture",
+      }) as HTMLInputElement
+    ).value,
+  ).toBe("7");
+  click("Esperto");
+  expect(
+    (
+      screen.getByRole("spinbutton", {
+        name: "Tra le letture",
+      }) as HTMLInputElement
+    ).disabled,
+  ).toBe(true);
+  await ready();
+  expect(engine.prepare.mock.calls[0][1]).toMatchObject({
+    difficulty: "expert",
+    rate: 1.15,
+    repetitions: 1,
+    repeatPause: 0,
+    writePause: 3,
+  });
+});
+it("filters the illustrated library without exposing transcripts and keeps artwork controls outside selection buttons", () => {
+  render(<App engine={mockEngine()} />);
+  click("Inglese");
+  click("Testo");
+  expect(screen.getByRole("heading", { name: "Biblioteca" })).toBeTruthy();
+  expect(screen.queryByText(library[0].text)).toBeNull();
+  fireEvent.change(screen.getByRole("searchbox"), {
+    target: { value: "stevenson" },
+  });
+  expect(screen.getByText("1 testo")).toBeTruthy();
+  expect(document.querySelector("button button")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: /Happy Thought Robert Louis Stevenson/,
+    }),
+  );
+  expect(screen.getByRole("heading", { name: "Happy Thought" })).toBeTruthy();
+  expect(screen.queryByText(library[2].text)).toBeNull();
 });

@@ -109,3 +109,32 @@ it.each([false, true])(
     ).not.toHaveProperty("random");
   },
 );
+
+it("migrates old precise settings as overrides while adding the beginner preset and text defaults", () => {
+  localStorage.setItem(
+    preferencesKey,
+    JSON.stringify({
+      rate: 1.2,
+      repetitions: 1,
+      repeatPause: 9,
+      writePause: 17,
+      wordCount: 7,
+      lang: "de-DE",
+      voiceId: "old",
+    }),
+  );
+  expect(loadPreferences()).toMatchObject({
+    difficulty: "beginner",
+    grouping: "beginner",
+    rate: 1.2,
+    repetitions: 1,
+    repeatPause: 9,
+    writePause: 17,
+    wordCount: 7,
+    lang: "de-DE",
+    voiceId: "old",
+    initialReading: true,
+    finalReading: true,
+    fullReadingRate: 1,
+  });
+});

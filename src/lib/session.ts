@@ -17,6 +17,9 @@ export interface SessionState {
   error: string;
   heardIndices: readonly number[];
   silenced: boolean;
+  role?: "intro" | "group" | "review";
+  step?: number;
+  steps?: number;
 }
 export interface SessionSettings {
   voice: Voice;
@@ -24,6 +27,12 @@ export interface SessionSettings {
   repetitions: number;
   repeatPause: number;
   writePause: number;
+  textId?: string;
+  grouping?: import("./difficulty").Difficulty;
+  initialReading?: boolean;
+  finalReading?: boolean;
+  fullReadingRate?: number;
+  spokenPunctuation?: boolean;
 }
 
 export interface PlaybackSession {

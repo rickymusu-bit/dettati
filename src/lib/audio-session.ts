@@ -149,6 +149,9 @@ export class AudioSession implements PlaybackSession {
           : "paused",
       index: cue.index,
       reading: cue.reading,
+      role: cue.role,
+      step: cue.step,
+      steps: this.clip.steps?.length,
       waitKind: cue.waitKind,
       remaining:
         cue.phase === "waiting"
@@ -313,6 +316,11 @@ export class AudioSession implements PlaybackSession {
       this.state.phase === "idle"
     )
       return;
+    if (this.clip.steps) {
+      const step = this.clip.steps[(this.state.step ?? 0) + delta];
+      if (step) this.seek(step.start);
+      return;
+    }
     const cue = this.clip.cues.find(
       (item) => item.index === this.state.index + delta && item.reading === 1,
     );

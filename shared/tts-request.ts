@@ -47,3 +47,8 @@ export function billableCharacters(segments: readonly string[]) {
   return Array.from(buildSsml(segments).replace(/<mark name="s\d+"\/>/gu, ""))
     .length;
 }
+
+/** Natural continuous reading: timepoints add no writing pauses or SSML breaks. */
+export function buildContinuousSsml(units: readonly string[]) {
+  return `<speak>${units.map((text, i) => `${i ? ` <mark name="s${i}"/>` : ""}${xml(text)}`).join("")}</speak>`;
+}

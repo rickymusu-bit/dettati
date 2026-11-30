@@ -6,14 +6,14 @@ Dettati di parole e testi in inglese, francese, spagnolo e tedesco. Il sito è s
 
 1. Scegli la lingua e la modalità: lista di parole oppure testo.
 2. Per le parole scegli una raccolta o **Mischia le liste**. Puoi selezionare i sottoargomenti e rimuovere parole. I termini condivisi compaiono una volta; non si possono aggiungere parole o modificare testi.
-3. Imposta voce, velocità, ripetizioni e pause. Nelle liste puoi scegliere quante parole dettare; l’ordine è sempre casuale.
+3. Scegli Principiante, Intermedio, Avanzato o Esperto. I controlli precisi di voce, velocità, ripetizioni e pause sono in **Impostazioni avanzate**. Nelle liste puoi scegliere quante parole dettare; l’ordine è sempre casuale.
 4. Premi **Continua** e attendi il caricamento. La schermata pronta consiglia di verificare il volume e offre **Prova audio**, facoltativa, e **Avvia il dettato**. La prova usa l’anteprima statica della voce selezionata, precaricata per avviarsi dal tocco; avviare il dettato interrompe la prova.
-5. Durante l’ascolto sono visibili soltanto la numerazione **Parola N di M** (oppure **Frase** nei testi) e i comandi **Precedente**, **Pausa/Riprendi**, **Successivo**, **Termina dettato**. Non ci sono countdown o anticipazioni delle soluzioni.
+5. Durante l’ascolto sono visibili soltanto la numerazione **Parola N di M** (oppure **Gruppo** nei testi, con l’indicazione delle letture integrali) e i comandi **Precedente**, **Pausa/Riprendi**, **Successivo**, **Termina dettato**. Non ci sono countdown o anticipazioni delle soluzioni.
 6. **Termina dettato** e la conclusione naturale mostrano automaticamente le soluzioni: una volta per ogni parola iniziata, nell’ordine del primo ascolto, escludendo quelle saltate. **Nuovo dettato** torna alle impostazioni e prepara una nuova estrazione casuale. Il Back del browser resta disponibile anche senza pulsanti Indietro nel lettore.
 
-Sono disponibili un testo per lingua e otto voci nelle varianti en-GB, fr-FR, es-ES e de-DE. La homepage mostra soltanto il nome della lingua. Le scelte delle raccolte e le rimozioni restano in memoria; localStorage conserva le preferenze, senza materiale personale.
+Sono disponibili cinque brani per lingua, una biblioteca con ricerca e filtri facoltativi e otto voci nelle varianti en-GB, fr-FR, es-ES e de-DE. La homepage mostra soltanto il nome della lingua. Le scelte delle raccolte e le rimozioni restano in memoria; localStorage conserva le preferenze, senza materiale personale.
 
-Gli audio vengono scaricati dal sito e composti localmente in un unico WAV con pause e ripetizioni. Il lettore nativo regola la velocità mantenendo l’altezza e supporta Media Session. La riproduzione non dipende da timer JavaScript e può continuare a schermo bloccato; la continuità effettiva dipende dal dispositivo e va verificata su telefoni reali. Il limite è 1.000 segmenti e 20 minuti. Un file mancante produce un errore senza richiedere una nuova sintesi.
+Gli audio vengono scaricati dal sito e composti localmente in un unico WAV con pause e ripetizioni. Per le liste, il lettore nativo regola la velocità mantenendo l’altezza. Per i testi, un Worker locale prepara le diverse velocità delle tre fasi, mantenendo il timbro e lasciando il lettore a 1×. Entrambi supportano Media Session. La riproduzione non dipende da timer JavaScript e può continuare a schermo bloccato; la continuità effettiva dipende dal dispositivo e va verificata su telefoni reali. Il limite è 1.000 segmenti e 20 minuti. Un file mancante produce un errore senza richiedere una nuova sintesi.
 
 I campi delle pause consentono cancellazione e riscrittura prima della conferma. I limiti sono 0–30 secondi tra letture e 0–120 secondi per scrivere; la pausa tra letture si applica solo quando le letture sono almeno due. Quantità e materiale determinano la selezione: cambiare velocità o pause e riprovare un caricamento non rimescola l’ordine. Il vecchio parametro di ordinamento salvato viene ignorato e rimosso dalle preferenze.
 
@@ -44,7 +44,7 @@ Sito: https://rickymusu-bit.github.io/dettati/. Non servono variabili di backend
 
 ## Audio del catalogo: solo manutenzione
 
-Le 1.000 registrazioni Google Cloud Neural2 già pubblicate sono riutilizzate. Il generatore amministrativo è separato dall’app: `scripts/tts/` contiene esclusivamente l’adattatore Google usato dal generatore, senza server HTTP. Solo un manutentore che modifica il catalogo può avviare nuove sintesi.
+Il catalogo comprende 5.296 registrazioni Google Cloud Neural2: le 1.000 già pubblicate sono riutilizzate e le 4.296 aggiuntive sono MP3 pre-generati. Il generatore amministrativo è separato dall’app: `scripts/tts/` contiene esclusivamente l’adattatore Google usato dal generatore, senza server HTTP. Solo un manutentore che modifica il catalogo può avviare nuove sintesi.
 
 ```sh
 npm run audio:plan
@@ -53,6 +53,12 @@ npm run audio:check -- --complete
 
 Il piano mostra registrazioni mancanti e caratteri stimati senza chiamare Google. Per nuovi contenuti, configura `GOOGLE_TTS_API_KEY` nei **Repository secrets** ed esegui manualmente **Actions → Generate predefined audio**. La chiave è esposta soltanto al passo di generazione; non entra in build o browser. Il workflow non parte da visite al sito, PR o normali deploy. In locale il generatore legge la variabile d’ambiente `GOOGLE_TTS_API_KEY` con `npm run audio:generate`.
 
-Il generatore riutilizza WAV validi, salva i progressi e pubblica un ramo con i file. Per l’apertura automatica della PR serve **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**; altrimenti apri la PR dal ramo `audio/generated-*` già creato. Non rilanciare la sintesi soltanto per creare una PR. Gli artifact conservano anche i progressi parziali di una generazione interrotta.
+Il generatore riutilizza WAV e MP3 validi, salva i progressi e pubblica un ramo con i file. Per l’apertura automatica della PR serve **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**; altrimenti apri la PR dal ramo `audio/generated-*` già creato. Non rilanciare la sintesi soltanto per creare una PR. Gli artifact conservano anche i progressi parziali di una generazione interrotta.
 
 Google richiede API e fatturazione attive. Le richieste rispettano 5.000 byte UTF-8 incluso il markup; `audio:plan` comprende il markup fatturabile. Le condizioni economiche sono nella [pagina ufficiale](https://cloud.google.com/text-to-speech/pricing).
+
+## Biblioteca illustrata e difficoltà
+
+La prima fase della issue #14 aggiunge 20 brani verificabili nelle quattro lingue, 25 temi e raccolte ortografiche, ricerca e filtri combinabili, opere d'arte locali con crediti e tre fasi di dettatura dei testi. I livelli Principiante, Intermedio, Avanzato ed Esperto regolano insieme velocità, letture e pause; i controlli precisi sono in Impostazioni avanzate. Il livello linguistico dei testi è indipendente.
+
+Vedere [procedura editoriale e audio](docs/catalogo.md) e [licenze dei contenuti](CONTENT-LICENSE.md). L'espansione successiva del campione richiede prima la revisione percettiva e le prove su telefoni reali descritte nella procedura.
