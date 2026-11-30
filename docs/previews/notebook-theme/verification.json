@@ -1,0 +1,469 @@
+{
+  "method": "Chromium local UI; axe WCAG A/AA; desktop 1280px, mobile/touch 390px, narrow/touch 320px and 200% equivalent reflow (640 CSS px at DPR 2). No physical-phone test.",
+  "results": [
+    {
+      "viewport": "desktop",
+      "name": "home",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "modes",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "collections",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "wizard",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "settings",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "ready",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "reader",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "volume-alert",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "solutions",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "library",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "school-dialog",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "long-title",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "name": "credits",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "home",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "modes",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "collections",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "wizard",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "settings",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "ready",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "reader",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "volume-alert",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "solutions",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "library",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "school-dialog",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "long-title",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "name": "credits",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "home",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "modes",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "collections",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "wizard",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "settings",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "ready",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "reader",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "volume-alert",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "solutions",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "library",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "school-dialog",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "long-title",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "credits",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "home",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "modes",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "collections",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "wizard",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "settings",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "ready",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "reader",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "volume-alert",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "solutions",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "library",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "school-dialog",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "long-title",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow-320",
+      "name": "credits",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    }
+  ],
+  "gallery": [
+    {
+      "viewport": "desktop",
+      "name": "home",
+      "file": "desktop-home.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "modes",
+      "file": "desktop-modes.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "collections",
+      "file": "desktop-collections.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "wizard",
+      "file": "desktop-wizard.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "settings",
+      "file": "desktop-settings.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "ready",
+      "file": "desktop-ready.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "reader",
+      "file": "desktop-reader.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "solutions",
+      "file": "desktop-solutions.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "library",
+      "file": "desktop-library.jpg"
+    },
+    {
+      "viewport": "desktop",
+      "name": "credits",
+      "file": "desktop-credits.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "home",
+      "file": "mobile-home.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "modes",
+      "file": "mobile-modes.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "collections",
+      "file": "mobile-collections.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "wizard",
+      "file": "mobile-wizard.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "settings",
+      "file": "mobile-settings.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "ready",
+      "file": "mobile-ready.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "reader",
+      "file": "mobile-reader.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "solutions",
+      "file": "mobile-solutions.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "library",
+      "file": "mobile-library.jpg"
+    },
+    {
+      "viewport": "mobile",
+      "name": "credits",
+      "file": "mobile-credits.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "home",
+      "file": "zoom-200-home.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "modes",
+      "file": "zoom-200-modes.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "collections",
+      "file": "zoom-200-collections.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "wizard",
+      "file": "zoom-200-wizard.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "settings",
+      "file": "zoom-200-settings.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "ready",
+      "file": "zoom-200-ready.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "reader",
+      "file": "zoom-200-reader.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "solutions",
+      "file": "zoom-200-solutions.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "library",
+      "file": "zoom-200-library.jpg"
+    },
+    {
+      "viewport": "zoom-200",
+      "name": "credits",
+      "file": "zoom-200-credits.jpg"
+    }
+  ]
+}

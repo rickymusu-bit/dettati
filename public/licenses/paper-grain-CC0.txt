@@ -1,0 +1,10 @@
+Grana procedurale della carta di Dettati.
+
+Asset: src/assets/paper-grain.png
+Generatore originale: scripts/paper-texture.py
+Origine: rumore e fibre generati proceduralmente, senza immagini esterne.
+
+L'asset della grana è dedicato al pubblico dominio secondo CC0 1.0 Universal.
+Testo e riepilogo della dedicazione:
+https://creativecommons.org/publicdomain/zero/1.0/
+https://creativecommons.org/publicdomain/zero/1.0/legalcode

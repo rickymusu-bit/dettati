@@ -1,3 +1,4 @@
+import InkBorder from "./InkBorder";
 import {
   useEffect,
   useRef,
@@ -111,7 +112,13 @@ export default function WordWizard({
           </li>
         ))}
       </ol>
-      <section className="wizard-card" aria-labelledby="wizard-title">
+      <section
+        className="wizard-card ink-surface"
+        aria-labelledby="wizard-title"
+      >
+        <InkBorder
+          id={`wizard:${state.language}:${state.kind}:${state.step}`}
+        />
         <h1 ref={heading} id="wizard-title" tabIndex={-1}>
           {names[state.step - 1]}
         </h1>
@@ -122,11 +129,14 @@ export default function WordWizard({
               {themes.map((theme) => (
                 <div className="art-card" key={theme.id}>
                   <button
-                    className="choice-card collection-choice"
+                    className="choice-card collection-choice ink-surface"
                     aria-label={wizardThemeName(theme.id)}
                     key={theme.id}
                     onClick={() => review("theme", [theme.id])}
                   >
+                    <InkBorder
+                      id={`collection:${state.language}:${theme.id}`}
+                    />
                     <ChoiceArt kind={theme.id} />
                     <strong>{wizardThemeName(theme.id)}</strong>
                     <span className="card-meta">
@@ -142,10 +152,11 @@ export default function WordWizard({
             <div className="choice-grid special-choices">
               <div className="art-card">
                 <button
-                  className="choice-card"
+                  className="choice-card ink-surface"
                   aria-label="Mischia le liste"
                   onClick={() => review("mix", [])}
                 >
+                  <InkBorder id={`mix:${state.language}`} />
                   <ChoiceArt kind="mix" />
                   <strong>Mischia le liste</strong>
                   <span className="card-meta">Da definire</span>
@@ -168,7 +179,11 @@ export default function WordWizard({
                 <legend>Raccolte</legend>
                 <div className="topic-options">
                   {themes.map((theme) => (
-                    <label key={theme.id}>
+                    <label className="ink-surface" key={theme.id}>
+                      <InkBorder
+                        id={`mix-theme:${state.language}:${theme.id}`}
+                        selected={state.themeIds.includes(theme.id)}
+                      />
                       <input
                         type="checkbox"
                         checked={state.themeIds.includes(theme.id)}
@@ -195,7 +210,11 @@ export default function WordWizard({
                       {topics
                         .filter((topic) => topic.theme === theme)
                         .map((topic) => (
-                          <label key={topic.id}>
+                          <label className="ink-surface" key={topic.id}>
+                            <InkBorder
+                              id={`topic:${state.language}:${topic.id}`}
+                              selected={draft.topicIds.includes(topic.id)}
+                            />
                             <input
                               type="checkbox"
                               checked={draft.topicIds.includes(topic.id)}

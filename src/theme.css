@@ -1,0 +1,306 @@
+/* Notebook theme: the paper, ruling and margin are three independent layers. */
+:root {
+  --paper: #faf7ef;
+  --panel: #fffcf6;
+  --accent: #72263d;
+  --ink: #392b30;
+  --muted: #66595e;
+  --paper-rule: #c1cbd078;
+  --paper-margin: #ba606c;
+  --control-border: #96717d;
+  --selection: #f1e3e7;
+  --notebook-spacing: 32px;
+  --notebook-margin: max(8px, calc((100vw - 1320px) / 2 + 20px));
+  --paper-shadow: 0 2px 10px #392b3006;
+  background: var(--paper);
+}
+body {
+  min-height: 100svh;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(var(--notebook-margin) - 1px),
+      var(--paper-margin) calc(var(--notebook-margin) - 1px),
+      var(--paper-margin) calc(var(--notebook-margin) + 1px),
+      transparent calc(var(--notebook-margin) + 1px)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--notebook-spacing) - 1px),
+      var(--paper-rule) calc(var(--notebook-spacing) - 1px),
+      var(--paper-rule) var(--notebook-spacing)
+    ),
+    url("./assets/paper-grain.png");
+  background-size:
+    100% 100%,
+    100% var(--notebook-spacing),
+    256px 256px;
+  background-position:
+    0 0,
+    0 7px,
+    0 0;
+}
+.ink-surface {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: var(--paper-shadow);
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(#fffcf6b3, #fffcf6b3), url("./assets/paper-grain.png");
+}
+.ink-border {
+  position: absolute;
+  display: block;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--ink-color, var(--accent));
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.ink-border__primary {
+  opacity: 0.7;
+}
+.ink-border__retrace {
+  opacity: 0;
+}
+.choice-card > .ink-border .ink-border__retrace,
+.topic-options > label > .ink-border .ink-border__retrace {
+  opacity: 0.55;
+}
+.ink-border--selected .ink-border__primary {
+  opacity: 1;
+}
+.ink-border--selected .ink-border__retrace,
+.topic-options > label > .ink-border--selected .ink-border__retrace,
+.ink-surface[aria-pressed="true"] > .ink-border .ink-border__retrace,
+.ink-surface.chosen > .ink-border .ink-border__retrace {
+  opacity: 0.9;
+}
+
+/* Keep the original border boxes and content geometry; only replace their ink. */
+.panel.ink-surface,
+.wizard-card.ink-surface,
+.art-card > .choice-card.ink-surface,
+.topic-options label.ink-surface,
+.cefr-dialog.ink-surface,
+.volume-alert.ink-surface {
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: var(--paper-shadow);
+}
+.art-card > .choice-card.ink-surface {
+  overflow: visible;
+  background-color: var(--panel);
+  transform: none;
+}
+.choice-card.ink-surface:hover,
+.choice-card.ink-surface:active {
+  transform: none;
+  border-color: transparent;
+}
+.choice-card.ink-surface:hover > .ink-border .ink-border__primary {
+  opacity: 1;
+}
+.choice-card.ink-surface:is(:hover, :focus-visible, :active) > .ink-border .ink-border__retrace {
+  opacity: 0.9;
+}
+
+/* A short pen stroke belongs to the title; it never moves the card's content. */
+.choice-card strong,
+.choice-card .card-copy h2,
+.topic-options label > span {
+  --title-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5 C42 1 72 7 103 4 S158 6 198 3' fill='none' stroke='%2372263d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 0.3em;
+  padding-bottom: 0.3em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.choice-card:is(:focus-visible, :active, .chosen, [aria-pressed="true"]) strong,
+.choice-card:is(:focus-visible, :active, .chosen, [aria-pressed="true"]) .card-copy h2,
+.topic-options label:has(:checked, :focus-visible) > span,
+.topic-options label:active > span {
+  background-image: var(--title-stroke);
+}
+@media (hover: hover) {
+  .choice-card:hover strong,
+  .choice-card:hover .card-copy h2,
+  .topic-options label:hover > span {
+    background-image: var(--title-stroke);
+  }
+}
+.topic-options label.ink-surface:has(:checked) {
+  background-color: var(--selection);
+}
+.ink-surface:focus-visible,
+.ink-surface:has(> input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+.word-wizard .settings.ink-surface {
+  background: transparent;
+  box-shadow: none;
+}
+.session.ink-surface .ink-border__primary {
+  opacity: 0.5;
+}
+.session.ink-surface {
+  box-shadow: none;
+}
+.cefr-dialog.ink-surface,
+.volume-alert.ink-surface {
+  position: fixed;
+}
+
+button.primary,
+button.secondary,
+.word-wizard button.primary,
+.word-wizard button.secondary,
+select,
+input[type="search"],
+input[type="number"],
+.number-field,
+.word-chips li,
+.word-wizard .word-chips li,
+.word-chips button,
+.review-heading > span,
+.empty-list,
+.notice,
+.text-cover,
+.library-filters,
+.cefr-dialog,
+.volume-alert {
+  border-radius: 0;
+}
+.primary,
+.word-wizard .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 1px 1px #392b3014;
+}
+.secondary,
+.word-wizard .secondary,
+select,
+input[type="search"],
+input[type="number"],
+.number-field {
+  border-color: var(--control-border);
+  box-shadow: none;
+  background-color: var(--panel);
+}
+.secondary:hover:not(:disabled) {
+  background-color: #f4ece5;
+}
+.word-wizard .primary:active:not(:disabled),
+.word-wizard .secondary:active:not(:disabled) {
+  transform: none;
+}
+.primary,
+.secondary,
+.text-button,
+select,
+.library-search input {
+  min-height: 44px;
+}
+.word-chips button,
+.word-wizard .word-chips button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.site-credits > a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+}
+.facets label {
+  min-height: 44px;
+}
+.word-chips li {
+  border-color: var(--control-border);
+}
+.wizard-progress li {
+  border-bottom: 1px solid var(--control-border);
+}
+.wizard-progress li > span:first-child {
+  border-radius: 0;
+  border-color: var(--control-border);
+  background: var(--panel);
+}
+.wizard-progress li[aria-current="step"],
+.wizard-progress li.done {
+  border-bottom: 3px double var(--accent);
+}
+.wizard-progress li[aria-current="step"] > span:first-child,
+.wizard-progress .done > span:first-child {
+  border-color: var(--accent);
+}
+.wizard-card > h1,
+.library > h1,
+.text-details > h1 {
+  text-decoration: underline;
+  text-decoration-color: #72263d55;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.site-header {
+  border-bottom-color: #72263d35;
+}
+.phase-progress {
+  border-radius: 0;
+  background: #ded1c8;
+}
+.phase-progress > span {
+  background: var(--accent);
+}
+
+/* Every wrapped solution line has its own ruling, tied to its real line height. */
+.session-completed .solution {
+  background: transparent;
+  border-radius: 0;
+  line-height: 2em;
+}
+.solution li {
+  padding: 0 0 0 0.25em;
+  line-height: 2em;
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    #c1cbd0b3 0
+  );
+  background-size: 100% 2em;
+  background-position: 0 -0.35em;
+}
+.solution li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (forced-colors: active) {
+  body,
+  .ink-surface {
+    background-image: none;
+  }
+  .ink-border {
+    display: none;
+  }
+  .panel.ink-surface,
+  .wizard-card.ink-surface,
+  .art-card > .choice-card.ink-surface,
+  .topic-options label.ink-surface,
+  .cefr-dialog.ink-surface,
+  .volume-alert.ink-surface {
+    border-color: CanvasText;
+  }
+  .topic-options label.ink-surface:has(:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
