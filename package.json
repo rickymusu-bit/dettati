@@ -14,6 +14,8 @@
     "audio:rhythm:generate": "node scripts/generate-audio.mjs --rhythm",
     "audio:samples:plan": "node scripts/rhythm-samples.mjs --dry-run",
     "audio:samples": "node scripts/rhythm-samples.mjs",
+    "audio:benchmark:plan": "node scripts/rhythm-benchmark.mjs --dry-run",
+    "audio:benchmark": "node scripts/rhythm-benchmark.mjs",
     "audio:generate": "node scripts/generate-audio.mjs",
     "audio:check": "node scripts/check-audio.mjs",
     "media:editor": "node scripts/media-editor.mjs",

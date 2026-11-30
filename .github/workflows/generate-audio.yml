@@ -5,7 +5,7 @@ on:
       operation:
         description: Operazione audio
         type: choice
-        options: [samples, natural-catalog, rhythm-catalog]
+        options: [samples, benchmark, natural-catalog, rhythm-catalog]
         default: samples
         required: true
 
@@ -33,6 +33,21 @@ jobs:
       - name: Estimate samples
         if: inputs.operation == 'samples'
         run: npm run audio:samples:plan
+      - name: Estimate speed benchmark
+        if: inputs.operation == 'benchmark'
+        run: npm run audio:benchmark:plan
+      - name: Generate fixed phrase at 50 to 100 percent
+        if: inputs.operation == 'benchmark'
+        run: npm run audio:benchmark
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+      - name: Preserve speed benchmark
+        if: inputs.operation == 'benchmark' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-speed-benchmark
+          path: artifacts/rhythm-benchmark/
+          retention-days: 30
       - name: Generate comparison samples only
         if: inputs.operation == 'samples'
         run: npm run audio:samples
@@ -46,32 +61,32 @@ jobs:
           path: artifacts/rhythm-samples/
           retention-days: 30
       - name: Estimate catalog
-        if: inputs.operation != 'samples'
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
         run: |
           if [ "${{ inputs.operation }}" = "rhythm-catalog" ]; then npm run audio:rhythm:plan; else npm run audio:plan; fi
       - name: Generate missing recordings
-        if: inputs.operation != 'samples'
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
         run: |
           if [ "${{ inputs.operation }}" = "rhythm-catalog" ]; then npm run audio:rhythm:generate; else npm run audio:generate; fi
         env:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
       - run: npm run audio:prune
-        if: inputs.operation != 'samples'
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - name: Preserve generated files, including partial progress
         uses: actions/upload-artifact@v4
-        if: inputs.operation != 'samples' && always()
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark' && always()
         with:
           name: predefined-audio
           path: public/audio/
           retention-days: 30
       - run: npm run audio:check -- --complete
-        if: inputs.operation != 'samples'
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - run: npm test
-        if: inputs.operation != 'samples'
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - run: npm run build
-        if: inputs.operation != 'samples'
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - name: Open ready pull request with the audio files
-        if: inputs.operation != 'samples'
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
         env:
           GH_TOKEN: ${{ github.token }}
           BASE_BRANCH: ${{ github.ref_name }}
