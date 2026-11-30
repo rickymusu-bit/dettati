@@ -69,3 +69,9 @@ Vedere [procedura editoriale](docs/catalogo.md) e [licenze dei contenuti](CONTEN
 Solo prosa continua contemporanea; niente poesia, teatro, versi, dialoghi estesi, grafie storiche o nomi propri insoliti. Sono ammessi soltanto brevi interventi di discorso diretto con punteggiatura semplice. I criteri per le ricerche automatiche sono salvati in [AGENTS.md](AGENTS.md), nella [procedura di selezione](docs/selezione-testi.md) e nella policy strutturata.
 
 Il catalogo corrente contiene tre estratti divulgativi conformi, uno per lingua. Non si reinseriscono brani esclusi per raggiungere un numero prefissato. `npm run content:check`, la build e il generatore audio richiedono la revisione editoriale di ogni testo prima di pubblicarlo o sintetizzarlo.
+
+## Tema grafico
+
+Carta écru con grana locale CC0, righe e margine CSS; card con angoli vivi e contorni SVG deterministici, diversi per ogni ID. Selezione con tratto ripassato, focus distinto e controlli angolari. Helvetica, colori principali, loghi e opere rimangono invariati. Le righe compaiono anche nelle soluzioni, allineate all’interlinea.
+
+[Specifiche e verifiche](docs/tema-grafico.md) · [Anteprime desktop e mobile](docs/anteprime-tema.md). Le prove visuali usano strumenti facoltativi esterni alle dipendenze del sito.
