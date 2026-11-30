@@ -12,7 +12,9 @@ assert(
 );
 const assets = [
   ...html.matchAll(/(?:src|href)="(\/dettati\/assets\/[^"?#]+)"/gu),
+  ...html.matchAll(/import\("(\/dettati\/assets\/[^"?#]+)"\)/gu),
 ].map((match) => match[1]);
+assert(html.includes('script type="module">'), "Il controllo versione deve precedere il download dell’app.");
 assert(
   assets.some((asset) => asset.endsWith(".js")),
   "Manca il modulo JavaScript della build Vite.",
