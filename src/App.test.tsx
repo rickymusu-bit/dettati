@@ -205,7 +205,7 @@ it("shows animated loading, then only a volume test, advice and start action", a
     screen.getAllByRole("button").map((button) => button.textContent),
   ).toEqual(["Prova audio", "Avvia il dettato"]);
   expect(screen.queryByText(/Audio pronto|Preparazione audio/)).toBeNull();
-  expect(document.querySelector(".session svg")).toBeNull();
+  expect(document.querySelector(".session svg:not(.ink-border)")).toBeNull();
   expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 });
 it("annuls loading and ignores a late result", async () => {

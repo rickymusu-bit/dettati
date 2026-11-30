@@ -1,3 +1,4 @@
+import InkBorder from "./InkBorder";
 import { useEffect, useRef } from "react";
 import art from "./content/art.json";
 import { library } from "./lib/library";
@@ -5,7 +6,8 @@ export default function Credits({ onBack }: { onBack: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
-    <section className="panel credits-page">
+    <section className="panel credits-page ink-surface">
+      <InkBorder id="page:credits" />
       <button className="secondary" onClick={onBack}>
         Indietro
       </button>
@@ -58,6 +60,13 @@ export default function Credits({ onBack }: { onBack: () => void }) {
         </article>
       ))}
       <h2>Software</h2>
+      <p>
+        Grana della carta generata per Dettati. —{" "}
+        <a href={`${import.meta.env.BASE_URL}licenses/paper-grain-CC0.txt`}>
+          CC0
+        </a>
+        .
+      </p>
       <p>
         React e React DOM — Meta Platforms, Inc. e collaboratori, licenza MIT.
       </p>

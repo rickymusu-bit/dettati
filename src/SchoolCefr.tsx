@@ -1,3 +1,4 @@
+import InkBorder from "./InkBorder";
 import { useId, useRef } from "react";
 export default function SchoolCefr() {
   const ref = useRef<HTMLDialogElement>(null),
@@ -12,12 +13,13 @@ export default function SchoolCefr() {
       </button>
       <dialog
         ref={ref}
-        className="cefr-dialog"
+        className="cefr-dialog ink-surface"
         aria-labelledby={id}
         onClick={(e) => {
           if (e.target === e.currentTarget) ref.current?.close();
         }}
       >
+        <InkBorder id="dialog:school-cefr" />
         <button
           className="secondary"
           autoFocus

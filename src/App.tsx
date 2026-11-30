@@ -1,3 +1,4 @@
+import InkBorder from "./InkBorder";
 import { fixedPlayback } from "./lib/difficulty";
 import { stageNames } from "./lib/three-phase";
 import {
@@ -428,7 +429,11 @@ export default function App({
   }
 
   const settingsPanel = (
-    <section className="panel settings" aria-labelledby="settings-title">
+    <section
+      className="panel settings ink-surface"
+      aria-labelledby="settings-title"
+    >
+      {preferences.mode === "text" && <InkBorder id="settings:voice" />}
       <div className="panel-heading">
         <div>
           <h2 id="settings-title">Impostazioni</h2>
@@ -542,9 +547,10 @@ export default function App({
           <Credits onBack={() => window.history.back()} />
         ) : view === "home" ? (
           <section
-            className="word-wizard wizard-card"
+            className="word-wizard wizard-card ink-surface"
             aria-labelledby="home-title"
           >
+            <InkBorder id="home:languages" />
             <h1 id="home-title" tabIndex={-1} ref={configHeading}>
               Lingua
             </h1>
@@ -553,9 +559,10 @@ export default function App({
                 <div className="art-card" key={language.id}>
                   <button
                     key={language.id}
-                    className="choice-card"
+                    className="choice-card ink-surface"
                     onClick={() => selectLanguage(language.id)}
                   >
+                    <InkBorder id={`language:${language.id}`} />
                     <ChoiceArt kind={language.id} />
                     <strong>{language.name}</strong>
                   </button>
@@ -579,20 +586,22 @@ export default function App({
             <div className="home-choices">
               <div className="art-card">
                 <button
-                  className="choice-card home-choice words-choice"
+                  className="choice-card home-choice words-choice ink-surface"
                   aria-label="Lista di parole"
                   onClick={enterWords}
                 >
+                  <InkBorder id="mode:words" />
                   <ChoiceArt kind="words" />
                   <strong>Lista di parole</strong>
                 </button>
               </div>
               <div className="art-card">
                 <button
-                  className="choice-card home-choice text-choice"
+                  className="choice-card home-choice text-choice ink-surface"
                   aria-label="Testo"
                   onClick={enterText}
                 >
+                  <InkBorder id="mode:text" />
                   <ChoiceArt kind="text" />
                   <strong>Testo</strong>
                 </button>
@@ -657,10 +666,11 @@ function PreparationView({ onCancel }: { onCancel: () => void }) {
   }, []);
   return (
     <section
-      className="session panel loading-panel"
+      className="session panel loading-panel ink-surface"
       aria-labelledby="loading-title"
       aria-busy="true"
     >
+      <InkBorder id="session:loading" />
       <span className="loading-spinner" aria-hidden="true" />
       <h1 id="loading-title" ref={heading} tabIndex={-1} role="status">
         Caricamento…
@@ -685,11 +695,12 @@ function VolumeAlert({ onEnable }: { onEnable: () => void }) {
     <dialog
       role="alertdialog"
       ref={dialog}
-      className="volume-alert"
+      className="volume-alert ink-surface"
       aria-labelledby="volume-title"
       aria-describedby="volume-description"
       onCancel={(event) => event.preventDefault()}
     >
+      <InkBorder id="dialog:volume" />
       <h2 id="volume-title">Audio disattivato</h2>
       <p id="volume-description">Riattiva l’audio o alza il volume.</p>
       <button className="primary" onClick={onEnable} autoFocus>
@@ -732,9 +743,10 @@ function SessionView({
   const answers = state.heardIndices.map((index) => solution[index]);
   return (
     <section
-      className={`session panel session-${stage}`}
+      className={`session panel ink-surface session-${stage}`}
       aria-labelledby="session-title"
     >
+      <InkBorder id={`session:${stage}`} />
       <h1
         id="session-title"
         className={stage === "completed" ? undefined : "sr-only"}
