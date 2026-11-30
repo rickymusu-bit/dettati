@@ -75,3 +75,13 @@ a DPR 2, per un'immagine larga 1280 pixel. Non è una prova su telefoni fisici.
 Le [anteprime](anteprime-tema.md) sono screenshot del sito, non mockup. Il report
 strutturato è in `previews/notebook-theme/verification.json`. I test unitari
 coprono determinismo, geometria, dimensioni reali, selezione e cleanup.
+
+## Rifinitura del logo e delle card
+
+Il logo lungo è stato modificato con lo strumento di modifica immagini a partire
+all'asset precedente: asole delle t più strette, punto pieno sulla i separato dal
+tratto orizzontale, cerchietto finale trasparente. Il logo breve non cambia.
+Il margine rosso è continuo e spesso 2 CSS px; le card hanno una seconda passata
+visibile anche a riposo. Una sottolineatura SVG borgogna compare sotto il titolo
+al passaggio del mouse, al focus e alla pressione; sulle opzioni selezionate resta
+visibile. Il focus esterno e i checkbox mantengono distinta la selezione.

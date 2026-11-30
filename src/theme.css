@@ -6,7 +6,7 @@
   --ink: #392b30;
   --muted: #66595e;
   --paper-rule: #c1cbd078;
-  --paper-margin: #cb919980;
+  --paper-margin: #ba606c;
   --control-border: #96717d;
   --selection: #f1e3e7;
   --notebook-spacing: 32px;
@@ -21,7 +21,8 @@ body {
     linear-gradient(
       to right,
       transparent calc(var(--notebook-margin) - 1px),
-      var(--paper-margin) var(--notebook-margin),
+      var(--paper-margin) calc(var(--notebook-margin) - 1px),
+      var(--paper-margin) calc(var(--notebook-margin) + 1px),
       transparent calc(var(--notebook-margin) + 1px)
     ),
     repeating-linear-gradient(
@@ -69,10 +70,15 @@ body {
 .ink-border__retrace {
   opacity: 0;
 }
+.choice-card > .ink-border .ink-border__retrace,
+.topic-options > label > .ink-border .ink-border__retrace {
+  opacity: 0.55;
+}
 .ink-border--selected .ink-border__primary {
   opacity: 1;
 }
 .ink-border--selected .ink-border__retrace,
+.topic-options > label > .ink-border--selected .ink-border__retrace,
 .ink-surface[aria-pressed="true"] > .ink-border .ink-border__retrace,
 .ink-surface.chosen > .ink-border .ink-border__retrace {
   opacity: 0.9;
@@ -101,6 +107,35 @@ body {
 }
 .choice-card.ink-surface:hover > .ink-border .ink-border__primary {
   opacity: 1;
+}
+.choice-card.ink-surface:is(:hover, :focus-visible, :active) > .ink-border .ink-border__retrace {
+  opacity: 0.9;
+}
+
+/* A short pen stroke belongs to the title; it never moves the card's content. */
+.choice-card strong,
+.choice-card .card-copy h2,
+.topic-options label > span {
+  --title-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5 C42 1 72 7 103 4 S158 6 198 3' fill='none' stroke='%2372263d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 0.3em;
+  padding-bottom: 0.3em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.choice-card:is(:focus-visible, :active, .chosen, [aria-pressed="true"]) strong,
+.choice-card:is(:focus-visible, :active, .chosen, [aria-pressed="true"]) .card-copy h2,
+.topic-options label:has(:checked, :focus-visible) > span,
+.topic-options label:active > span {
+  background-image: var(--title-stroke);
+}
+@media (hover: hover) {
+  .choice-card:hover strong,
+  .choice-card:hover .card-copy h2,
+  .topic-options label:hover > span {
+    background-image: var(--title-stroke);
+  }
 }
 .topic-options label.ink-surface:has(:checked) {
   background-color: var(--selection);
