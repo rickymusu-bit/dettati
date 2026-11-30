@@ -1,3 +1,4 @@
+import InkBorder from "./InkBorder";
 import { useEffect, useRef } from "react";
 import SchoolCefr from "./SchoolCefr";
 import ChoiceArt from "./ChoiceArt";
@@ -98,7 +99,11 @@ export default function Library({
       <div className="library-grid">
         {texts.map((t) => (
           <article className="art-card library-card" key={t.id}>
-            <button className="choice-card" onClick={() => onSelect(t)}>
+            <button
+              className="choice-card ink-surface"
+              onClick={() => onSelect(t)}
+            >
+              <InkBorder id={`library:${t.id}`} />
               <ChoiceArt kind={`text:${t.id}`} />
               <div className="card-copy">
                 <h2 lang={t.language}>{t.title}</h2>
@@ -120,7 +125,8 @@ export function TextDetails({ text: t }: { text: LibraryText }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [t.id]);
   return (
-    <section className="panel text-details">
+    <section className="panel text-details ink-surface">
+      <InkBorder id={`text-detail:${t.id}`} />
       <div className="text-cover">
         <ChoiceArt kind={`text:${t.id}`} />
       </div>
