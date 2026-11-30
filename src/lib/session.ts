@@ -20,6 +20,8 @@ export interface SessionState {
   role?: "intro" | "group" | "review";
   step?: number;
   steps?: number;
+  stageDuration?: number;
+  stageRemaining?: number;
 }
 export interface SessionSettings {
   voice: Voice;

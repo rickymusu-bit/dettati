@@ -32,6 +32,21 @@ const audio = JSON.parse(
   await readFile(resolve(directory, "audio/manifest.json"), "utf8"),
 );
 const recordings = new Set(Object.values(audio.clips));
+const voices = JSON.parse(
+  await readFile(resolve("shared/tts-voices.json"), "utf8"),
+);
+for (const key of Object.keys(audio.clips))
+  assert(
+    voices.some((v) => v.id === JSON.parse(key)[0]),
+    "La distribuzione contiene una voce rimossa.",
+  );
+const publishedRecordings = (await readdir(resolve(directory, "audio"))).filter(
+  (file) => /\.(?:mp3|wav)$/u.test(file),
+);
+assert(
+  publishedRecordings.every((file) => recordings.has(file)),
+  "La distribuzione contiene audio non referenziati.",
+);
 for (const file of recordings) {
   assert(typeof file === "string" && /^[a-f0-9]{64}\.(?:wav|mp3)$/u.test(file));
   assert(
@@ -85,12 +100,15 @@ const newAudioSize = (
   await Promise.all(mp3s.map((f) => sizeOf(resolve(directory, "audio", f))))
 ).reduce((a, b) => a + b, 0);
 assert(
-  newAudioSize +
-    (await sizeOf(resolve(directory, "art"))) +
-    (await sizeOf(resolve(directory, "vendor"))) <
-    150 * 1024 * 1024,
+  newAudioSize + (await sizeOf(resolve(directory, "art"))) < 150 * 1024 * 1024,
   "I nuovi asset del campione superano 150 MiB.",
 );
 console.log(
   `Nuovi asset del campione: ${((newAudioSize + (await sizeOf(resolve(directory, "art")))) / 1048576).toFixed(1)} MiB.`,
 );
+
+for (const path of ["tools", "scripts", "vendor"])
+  assert(
+    !(await readdir(directory)).includes(path),
+    `Strumento di manutenzione pubblicato: ${path}`,
+  );

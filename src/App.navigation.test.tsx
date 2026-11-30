@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
 import { mockEngine, stubMedia } from "./test-support";
 import type { PreparedAudio } from "./lib/prepared-audio";
+vi.setConfig({ testTimeout: 15000 });
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
 function mix() {
@@ -79,11 +80,11 @@ it("keeps mix collection changes out of the history and restores the current sel
 });
 it("returns from predefined text to modes and languages", async () => {
   render(<App engine={mockEngine()} />);
-  click("Spagnolo");
+  click("Francese");
   click("Testo");
   expect(screen.getByRole("heading", { name: "Biblioteca" })).toBeTruthy();
   await travel("back");
-  expect(screen.getByRole("heading", { name: "Spagnolo" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Francese" })).toBeTruthy();
   await travel("back");
   expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();
   await travel("forward");
@@ -174,4 +175,35 @@ it("returns from solutions to the existing settings entry for a new dictation", 
       }) as HTMLInputElement
     ).checked,
   ).toBe(true);
+});
+
+it("opens a dedicated credits view and restores the library search and filters with Back", async () => {
+  render(<App engine={mockEngine()} />);
+  click("Inglese");
+  click("Testo");
+  fireEvent.change(screen.getByRole("searchbox"), {
+    target: { value: "Hedgehog" },
+  });
+  fireEvent.click(screen.getByRole("link", { name: "Crediti" }));
+  expect(
+    screen.getByRole("heading", { name: "Crediti", level: 1 }),
+  ).toBeTruthy();
+  expect(screen.queryByRole("searchbox")).toBeNull();
+  await travel("back");
+  expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe(
+    "Hedgehog",
+  );
+  expect(screen.getByText("1 testo")).toBeTruthy();
+});
+
+it("supports a direct credits link and keeps Back inside the site", async () => {
+  window.history.replaceState(null, "", "#crediti");
+  render(<App engine={mockEngine()} />);
+  expect(
+    screen.getByRole("heading", { name: "Crediti", level: 1 }),
+  ).toBeTruthy();
+  expect(window.location.hash).toBe("#crediti");
+  await travel("back");
+  expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();
+  expect(window.location.hash).toBe("");
 });

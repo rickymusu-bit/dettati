@@ -79,32 +79,6 @@ const data: Record<string, [string, string, string[]][]> = {
       ["chevaux", "yeux", "journaux", "travaux", "bijoux"],
     ],
   ],
-  es: [
-    [
-      "accents",
-      "Accenti grafici",
-      ["árbol", "canción", "lápiz", "música", "difícil"],
-    ],
-    ["bv", "B e v", ["beber", "vivir", "ventana", "biblioteca", "volver"]],
-    ["gj", "G e j", ["gente", "girar", "jardín", "jirafa", "viaje"]],
-    ["h", "H muta", ["hoy", "hacer", "hielo", "hablar", "almohada"]],
-    ["rr", "R e rr", ["perro", "carro", "rosa", "alrededor", "sonrisa"]],
-    ["czs", "C, z e s", ["cielo", "zapato", "sopa", "cereza", "azúcar"]],
-    [
-      "hiatus",
-      "Dittonghi e iati",
-      ["ciudad", "aire", "puerta", "país", "río", "poeta"],
-    ],
-    [
-      "context",
-      "Omofoni in contesto",
-      [
-        "Voy a ver el mar.",
-        "Tiene que haber una solución.",
-        "La vaca come hierba.",
-      ],
-    ],
-  ],
   de: [
     [
       "nouns",

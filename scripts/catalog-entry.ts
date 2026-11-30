@@ -5,4 +5,7 @@ export {
 export { decodeWav } from "../src/lib/wav";
 export { decodeSynthesisResult } from "../src/lib/speech-result";
 export { encodeWav } from "../src/lib/prepared-audio";
-export { library } from "../src/lib/library";
+import { library } from "../src/lib/library";
+import { validateEditorialSelection } from "../src/lib/editorial-policy";
+validateEditorialSelection(library);
+export { library, validateEditorialSelection };

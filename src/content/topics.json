@@ -28,18 +28,6 @@
         "neuf",
         "dix"
       ],
-      "es": [
-        "uno",
-        "dos",
-        "tres",
-        "cuatro",
-        "cinco",
-        "seis",
-        "siete",
-        "ocho",
-        "nueve",
-        "diez"
-      ],
       "de": [
         "eins",
         "zwei",
@@ -59,10 +47,27 @@
     "id": "ordinals",
     "name": "Ordinali",
     "words": {
-      "en": ["first", "second", "third", "fourth", "fifth"],
-      "fr": ["premier", "deuxième", "troisième", "quatrième", "cinquième"],
-      "es": ["primero", "segundo", "tercero", "cuarto", "quinto"],
-      "de": ["erste", "zweite", "dritte", "vierte", "fünfte"]
+      "en": [
+        "first",
+        "second",
+        "third",
+        "fourth",
+        "fifth"
+      ],
+      "fr": [
+        "premier",
+        "deuxième",
+        "troisième",
+        "quatrième",
+        "cinquième"
+      ],
+      "de": [
+        "erste",
+        "zweite",
+        "dritte",
+        "vierte",
+        "fünfte"
+      ]
     }
   },
   {
@@ -70,10 +75,21 @@
     "id": "decimals",
     "name": "Decimali",
     "words": {
-      "en": ["one point five", "two point three", "zero point seven"],
-      "fr": ["un virgule cinq", "deux virgule trois", "zéro virgule sept"],
-      "es": ["uno coma cinco", "dos coma tres", "cero coma siete"],
-      "de": ["eins Komma fünf", "zwei Komma drei", "null Komma sieben"]
+      "en": [
+        "one point five",
+        "two point three",
+        "zero point seven"
+      ],
+      "fr": [
+        "un virgule cinq",
+        "deux virgule trois",
+        "zéro virgule sept"
+      ],
+      "de": [
+        "eins Komma fünf",
+        "zwei Komma drei",
+        "null Komma sieben"
+      ]
     }
   },
   {
@@ -103,17 +119,6 @@
         "oncle",
         "cousin"
       ],
-      "es": [
-        "madre",
-        "padre",
-        "hermana",
-        "hermano",
-        "abuela",
-        "abuelo",
-        "tía",
-        "tío",
-        "primo"
-      ],
       "de": [
         "Mutter",
         "Vater",
@@ -132,10 +137,27 @@
     "id": "relationships",
     "name": "Relazioni",
     "words": {
-      "en": ["friend", "neighbour", "partner", "child", "parent"],
-      "fr": ["ami", "voisin", "partenaire", "enfant", "parent"],
-      "es": ["amigo", "vecino", "pareja", "hijo", "progenitor"],
-      "de": ["Freund", "Nachbar", "Partner", "Kind", "Elternteil"]
+      "en": [
+        "friend",
+        "neighbour",
+        "partner",
+        "child",
+        "parent"
+      ],
+      "fr": [
+        "ami",
+        "voisin",
+        "partenaire",
+        "enfant",
+        "parent"
+      ],
+      "de": [
+        "Freund",
+        "Nachbar",
+        "Partner",
+        "Kind",
+        "Elternteil"
+      ]
     }
   },
   {
@@ -165,17 +187,6 @@
         "nez",
         "bouche"
       ],
-      "es": [
-        "cabeza",
-        "mano",
-        "brazo",
-        "pierna",
-        "pie",
-        "ojo",
-        "oreja",
-        "nariz",
-        "boca"
-      ],
       "de": [
         "Kopf",
         "Hand",
@@ -194,10 +205,27 @@
     "id": "organs",
     "name": "Organi",
     "words": {
-      "en": ["heart", "lung", "brain", "stomach", "bone"],
-      "fr": ["cœur", "poumon", "cerveau", "estomac", "os"],
-      "es": ["corazón", "pulmón", "cerebro", "estómago", "hueso"],
-      "de": ["Herz", "Lunge", "Gehirn", "Magen", "Knochen"]
+      "en": [
+        "heart",
+        "lung",
+        "brain",
+        "stomach",
+        "bone"
+      ],
+      "fr": [
+        "cœur",
+        "poumon",
+        "cerveau",
+        "estomac",
+        "os"
+      ],
+      "de": [
+        "Herz",
+        "Lunge",
+        "Gehirn",
+        "Magen",
+        "Knochen"
+      ]
     }
   },
   {
@@ -205,10 +233,27 @@
     "id": "appearance",
     "name": "Aspetto fisico",
     "words": {
-      "en": ["hair", "skin", "freckle", "beard", "curl"],
-      "fr": ["cheveux", "peau", "tache de rousseur", "barbe", "boucle"],
-      "es": ["pelo", "piel", "peca", "barba", "rizo"],
-      "de": ["Haar", "Haut", "Sommersprosse", "Bart", "Locke"]
+      "en": [
+        "hair",
+        "skin",
+        "freckle",
+        "beard",
+        "curl"
+      ],
+      "fr": [
+        "cheveux",
+        "peau",
+        "tache de rousseur",
+        "barbe",
+        "boucle"
+      ],
+      "de": [
+        "Haar",
+        "Haut",
+        "Sommersprosse",
+        "Bart",
+        "Locke"
+      ]
     }
   },
   {
@@ -216,10 +261,30 @@
     "id": "clothes",
     "name": "Vestiti",
     "words": {
-      "en": ["shirt", "trousers", "skirt", "dress", "coat", "jumper"],
-      "fr": ["chemise", "pantalon", "jupe", "robe", "manteau", "pull"],
-      "es": ["camisa", "pantalón", "falda", "vestido", "abrigo", "jersey"],
-      "de": ["Hemd", "Hose", "Rock", "Kleid", "Mantel", "Pullover"]
+      "en": [
+        "shirt",
+        "trousers",
+        "skirt",
+        "dress",
+        "coat",
+        "jumper"
+      ],
+      "fr": [
+        "chemise",
+        "pantalon",
+        "jupe",
+        "robe",
+        "manteau",
+        "pull"
+      ],
+      "de": [
+        "Hemd",
+        "Hose",
+        "Rock",
+        "Kleid",
+        "Mantel",
+        "Pullover"
+      ]
     }
   },
   {
@@ -227,7 +292,15 @@
     "id": "shoes",
     "name": "Calzature e accessori",
     "words": {
-      "en": ["shoe", "boot", "sock", "hat", "scarf", "glove", "belt"],
+      "en": [
+        "shoe",
+        "boot",
+        "sock",
+        "hat",
+        "scarf",
+        "glove",
+        "belt"
+      ],
       "fr": [
         "chaussure",
         "botte",
@@ -237,16 +310,15 @@
         "gant",
         "ceinture"
       ],
-      "es": [
-        "zapato",
-        "bota",
-        "calcetín",
-        "sombrero",
-        "bufanda",
-        "guante",
-        "cinturón"
-      ],
-      "de": ["Schuh", "Stiefel", "Socke", "Hut", "Schal", "Handschuh", "Gürtel"]
+      "de": [
+        "Schuh",
+        "Stiefel",
+        "Socke",
+        "Hut",
+        "Schal",
+        "Handschuh",
+        "Gürtel"
+      ]
     }
   },
   {
@@ -273,16 +345,6 @@
         "pomme de terre",
         "tomate",
         "oignon"
-      ],
-      "es": [
-        "manzana",
-        "pera",
-        "plátano",
-        "naranja",
-        "zanahoria",
-        "patata",
-        "tomate",
-        "cebolla"
       ],
       "de": [
         "Apfel",
@@ -311,16 +373,15 @@
         "salt",
         "butter"
       ],
-      "fr": ["eau", "lait", "thé", "café", "farine", "sucre", "sel", "beurre"],
-      "es": [
-        "agua",
-        "leche",
-        "té",
+      "fr": [
+        "eau",
+        "lait",
+        "thé",
         "café",
-        "harina",
-        "azúcar",
-        "sal",
-        "mantequilla"
+        "farine",
+        "sucre",
+        "sel",
+        "beurre"
       ],
       "de": [
         "Wasser",
@@ -339,9 +400,20 @@
     "id": "meals",
     "name": "Pasti",
     "words": {
-      "en": ["breakfast", "lunch", "dinner", "snack", "dessert"],
-      "fr": ["petit-déjeuner", "déjeuner", "dîner", "goûter", "dessert"],
-      "es": ["desayuno", "comida", "cena", "merienda", "postre"],
+      "en": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "snack",
+        "dessert"
+      ],
+      "fr": [
+        "petit-déjeuner",
+        "déjeuner",
+        "dîner",
+        "goûter",
+        "dessert"
+      ],
       "de": [
         "Frühstück",
         "Mittagessen",
@@ -356,10 +428,27 @@
     "id": "pets",
     "name": "Domestici",
     "words": {
-      "en": ["cat", "dog", "rabbit", "horse", "hamster"],
-      "fr": ["chat", "chien", "lapin", "cheval", "hamster"],
-      "es": ["gato", "perro", "conejo", "caballo", "hámster"],
-      "de": ["Katze", "Hund", "Kaninchen", "Pferd", "Hamster"]
+      "en": [
+        "cat",
+        "dog",
+        "rabbit",
+        "horse",
+        "hamster"
+      ],
+      "fr": [
+        "chat",
+        "chien",
+        "lapin",
+        "cheval",
+        "hamster"
+      ],
+      "de": [
+        "Katze",
+        "Hund",
+        "Kaninchen",
+        "Pferd",
+        "Hamster"
+      ]
     }
   },
   {
@@ -367,10 +456,27 @@
     "id": "wild",
     "name": "Selvatici",
     "words": {
-      "en": ["fox", "wolf", "bear", "lion", "elephant"],
-      "fr": ["renard", "loup", "ours", "lion", "éléphant"],
-      "es": ["zorro", "lobo", "oso", "león", "elefante"],
-      "de": ["Fuchs", "Wolf", "Bär", "Löwe", "Elefant"]
+      "en": [
+        "fox",
+        "wolf",
+        "bear",
+        "lion",
+        "elephant"
+      ],
+      "fr": [
+        "renard",
+        "loup",
+        "ours",
+        "lion",
+        "éléphant"
+      ],
+      "de": [
+        "Fuchs",
+        "Wolf",
+        "Bär",
+        "Löwe",
+        "Elefant"
+      ]
     }
   },
   {
@@ -378,10 +484,30 @@
     "id": "sea",
     "name": "Marini e insetti",
     "words": {
-      "en": ["whale", "dolphin", "shark", "butterfly", "bee", "ant"],
-      "fr": ["baleine", "dauphin", "requin", "papillon", "abeille", "fourmi"],
-      "es": ["ballena", "delfín", "tiburón", "mariposa", "abeja", "hormiga"],
-      "de": ["Wal", "Delfin", "Hai", "Schmetterling", "Biene", "Ameise"]
+      "en": [
+        "whale",
+        "dolphin",
+        "shark",
+        "butterfly",
+        "bee",
+        "ant"
+      ],
+      "fr": [
+        "baleine",
+        "dauphin",
+        "requin",
+        "papillon",
+        "abeille",
+        "fourmi"
+      ],
+      "de": [
+        "Wal",
+        "Delfin",
+        "Hai",
+        "Schmetterling",
+        "Biene",
+        "Ameise"
+      ]
     }
   },
   {
@@ -389,9 +515,20 @@
     "id": "subjects",
     "name": "Materie",
     "words": {
-      "en": ["mathematics", "history", "science", "geography", "art"],
-      "fr": ["mathématiques", "histoire", "sciences", "géographie", "dessin"],
-      "es": ["matemáticas", "historia", "ciencias", "geografía", "dibujo"],
+      "en": [
+        "mathematics",
+        "history",
+        "science",
+        "geography",
+        "art"
+      ],
+      "fr": [
+        "mathématiques",
+        "histoire",
+        "sciences",
+        "géographie",
+        "dessin"
+      ],
       "de": [
         "Mathematik",
         "Geschichte",
@@ -423,15 +560,6 @@
         "salle de classe",
         "cour de récréation",
         "bibliothèque"
-      ],
-      "es": [
-        "lápiz",
-        "bolígrafo",
-        "regla",
-        "cuaderno",
-        "aula",
-        "patio",
-        "biblioteca"
       ],
       "de": [
         "Bleistift",
@@ -467,15 +595,6 @@
         "pompier",
         "charpentier"
       ],
-      "es": [
-        "profesor",
-        "médico",
-        "enfermera",
-        "panadero",
-        "agricultor",
-        "bombero",
-        "carpintero"
-      ],
       "de": [
         "Lehrer",
         "Arzt",
@@ -492,10 +611,27 @@
     "id": "workplaces",
     "name": "Luoghi di lavoro",
     "words": {
-      "en": ["office", "factory", "workshop", "bakery", "hospital"],
-      "fr": ["bureau", "usine", "atelier", "boulangerie", "hôpital"],
-      "es": ["oficina", "fábrica", "taller", "panadería", "hospital"],
-      "de": ["Büro", "Fabrik", "Werkstatt", "Bäckerei", "Krankenhaus"]
+      "en": [
+        "office",
+        "factory",
+        "workshop",
+        "bakery",
+        "hospital"
+      ],
+      "fr": [
+        "bureau",
+        "usine",
+        "atelier",
+        "boulangerie",
+        "hôpital"
+      ],
+      "de": [
+        "Büro",
+        "Fabrik",
+        "Werkstatt",
+        "Bäckerei",
+        "Krankenhaus"
+      ]
     }
   },
   {
@@ -503,16 +639,27 @@
     "id": "buildings",
     "name": "Edifici e servizi",
     "words": {
-      "en": ["town hall", "museum", "post office", "police station", "park"],
-      "fr": ["mairie", "musée", "bureau de poste", "commissariat", "parc"],
-      "es": [
-        "ayuntamiento",
-        "museo",
-        "oficina de correos",
-        "comisaría",
-        "parque"
+      "en": [
+        "town hall",
+        "museum",
+        "post office",
+        "police station",
+        "park"
       ],
-      "de": ["Rathaus", "Museum", "Postamt", "Polizeiwache", "Park"]
+      "fr": [
+        "mairie",
+        "musée",
+        "bureau de poste",
+        "commissariat",
+        "parc"
+      ],
+      "de": [
+        "Rathaus",
+        "Museum",
+        "Postamt",
+        "Polizeiwache",
+        "Park"
+      ]
     }
   },
   {
@@ -520,10 +667,27 @@
     "id": "shops",
     "name": "Negozi",
     "words": {
-      "en": ["shop", "market", "supermarket", "bookshop", "chemist"],
-      "fr": ["magasin", "marché", "supermarché", "librairie", "pharmacie"],
-      "es": ["tienda", "mercado", "supermercado", "librería", "farmacia"],
-      "de": ["Geschäft", "Markt", "Supermarkt", "Buchhandlung", "Apotheke"]
+      "en": [
+        "shop",
+        "market",
+        "supermarket",
+        "bookshop",
+        "chemist"
+      ],
+      "fr": [
+        "magasin",
+        "marché",
+        "supermarché",
+        "librairie",
+        "pharmacie"
+      ],
+      "de": [
+        "Geschäft",
+        "Markt",
+        "Supermarkt",
+        "Buchhandlung",
+        "Apotheke"
+      ]
     }
   },
   {
@@ -531,10 +695,30 @@
     "id": "vehicles",
     "name": "Veicoli",
     "words": {
-      "en": ["car", "bus", "train", "bicycle", "aeroplane", "boat"],
-      "fr": ["voiture", "autobus", "train", "vélo", "avion", "bateau"],
-      "es": ["coche", "autobús", "tren", "bicicleta", "avión", "barco"],
-      "de": ["Auto", "Bus", "Zug", "Fahrrad", "Flugzeug", "Schiff"]
+      "en": [
+        "car",
+        "bus",
+        "train",
+        "bicycle",
+        "aeroplane",
+        "boat"
+      ],
+      "fr": [
+        "voiture",
+        "autobus",
+        "train",
+        "vélo",
+        "avion",
+        "bateau"
+      ],
+      "de": [
+        "Auto",
+        "Bus",
+        "Zug",
+        "Fahrrad",
+        "Flugzeug",
+        "Schiff"
+      ]
     }
   },
   {
@@ -542,9 +726,22 @@
     "id": "travel",
     "name": "Stazioni e viaggi",
     "words": {
-      "en": ["station", "airport", "ticket", "platform", "suitcase", "journey"],
-      "fr": ["gare", "aéroport", "billet", "quai", "valise", "voyage"],
-      "es": ["estación", "aeropuerto", "billete", "andén", "maleta", "viaje"],
+      "en": [
+        "station",
+        "airport",
+        "ticket",
+        "platform",
+        "suitcase",
+        "journey"
+      ],
+      "fr": [
+        "gare",
+        "aéroport",
+        "billet",
+        "quai",
+        "valise",
+        "voyage"
+      ],
       "de": [
         "Bahnhof",
         "Flughafen",
@@ -580,16 +777,6 @@
         "espagnol",
         "allemand"
       ],
-      "es": [
-        "Inglaterra",
-        "Francia",
-        "España",
-        "Alemania",
-        "británico",
-        "francés",
-        "español",
-        "alemán"
-      ],
       "de": [
         "England",
         "Frankreich",
@@ -607,10 +794,30 @@
     "id": "landscapes",
     "name": "Paesaggi",
     "words": {
-      "en": ["mountain", "river", "lake", "island", "valley", "coast"],
-      "fr": ["montagne", "rivière", "lac", "île", "vallée", "côte"],
-      "es": ["montaña", "río", "lago", "isla", "valle", "costa"],
-      "de": ["Berg", "Fluss", "See", "Insel", "Tal", "Küste"]
+      "en": [
+        "mountain",
+        "river",
+        "lake",
+        "island",
+        "valley",
+        "coast"
+      ],
+      "fr": [
+        "montagne",
+        "rivière",
+        "lac",
+        "île",
+        "vallée",
+        "côte"
+      ],
+      "de": [
+        "Berg",
+        "Fluss",
+        "See",
+        "Insel",
+        "Tal",
+        "Küste"
+      ]
     }
   },
   {
@@ -618,10 +825,30 @@
     "id": "plants",
     "name": "Piante",
     "words": {
-      "en": ["tree", "flower", "grass", "leaf", "root", "seed"],
-      "fr": ["arbre", "fleur", "herbe", "feuille", "racine", "graine"],
-      "es": ["árbol", "flor", "hierba", "hoja", "raíz", "semilla"],
-      "de": ["Baum", "Blume", "Gras", "Blatt", "Wurzel", "Samen"]
+      "en": [
+        "tree",
+        "flower",
+        "grass",
+        "leaf",
+        "root",
+        "seed"
+      ],
+      "fr": [
+        "arbre",
+        "fleur",
+        "herbe",
+        "feuille",
+        "racine",
+        "graine"
+      ],
+      "de": [
+        "Baum",
+        "Blume",
+        "Gras",
+        "Blatt",
+        "Wurzel",
+        "Samen"
+      ]
     }
   },
   {
@@ -629,7 +856,14 @@
     "id": "environment",
     "name": "Ambiente",
     "words": {
-      "en": ["forest", "meadow", "soil", "waterfall", "earthquake", "volcano"],
+      "en": [
+        "forest",
+        "meadow",
+        "soil",
+        "waterfall",
+        "earthquake",
+        "volcano"
+      ],
       "fr": [
         "forêt",
         "prairie",
@@ -638,8 +872,14 @@
         "tremblement de terre",
         "volcan"
       ],
-      "es": ["bosque", "prado", "suelo", "cascada", "terremoto", "volcán"],
-      "de": ["Wald", "Wiese", "Boden", "Wasserfall", "Erdbeben", "Vulkan"]
+      "de": [
+        "Wald",
+        "Wiese",
+        "Boden",
+        "Wasserfall",
+        "Erdbeben",
+        "Vulkan"
+      ]
     }
   },
   {
@@ -663,14 +903,6 @@
         "basket-ball",
         "course à pied"
       ],
-      "es": [
-        "fútbol",
-        "natación",
-        "tenis",
-        "ciclismo",
-        "baloncesto",
-        "carrera"
-      ],
       "de": [
         "Fußball",
         "Schwimmen",
@@ -686,10 +918,30 @@
     "id": "equipment",
     "name": "Attrezzature",
     "words": {
-      "en": ["ball", "racket", "goal", "helmet", "swimming pool", "stadium"],
-      "fr": ["ballon", "raquette", "but", "casque", "piscine", "stade"],
-      "es": ["pelota", "raqueta", "portería", "casco", "piscina", "estadio"],
-      "de": ["Ball", "Schläger", "Tor", "Helm", "Schwimmbad", "Stadion"]
+      "en": [
+        "ball",
+        "racket",
+        "goal",
+        "helmet",
+        "swimming pool",
+        "stadium"
+      ],
+      "fr": [
+        "ballon",
+        "raquette",
+        "but",
+        "casque",
+        "piscine",
+        "stade"
+      ],
+      "de": [
+        "Ball",
+        "Schläger",
+        "Tor",
+        "Helm",
+        "Schwimmbad",
+        "Stadion"
+      ]
     }
   },
   {
@@ -697,9 +949,20 @@
     "id": "hobbies",
     "name": "Hobby",
     "words": {
-      "en": ["reading", "drawing", "gardening", "walking", "photography"],
-      "fr": ["lecture", "dessin", "jardinage", "promenade", "photographie"],
-      "es": ["lectura", "dibujo", "jardinería", "paseo", "fotografía"],
+      "en": [
+        "reading",
+        "drawing",
+        "gardening",
+        "walking",
+        "photography"
+      ],
+      "fr": [
+        "lecture",
+        "dessin",
+        "jardinage",
+        "promenade",
+        "photographie"
+      ],
       "de": [
         "Lesen",
         "Zeichnen",
@@ -714,7 +977,15 @@
     "id": "arts",
     "name": "Musica e cinema",
     "words": {
-      "en": ["music", "song", "guitar", "piano", "cinema", "film", "stage"],
+      "en": [
+        "music",
+        "song",
+        "guitar",
+        "piano",
+        "cinema",
+        "film",
+        "stage"
+      ],
       "fr": [
         "musique",
         "chanson",
@@ -724,16 +995,15 @@
         "film",
         "scène"
       ],
-      "es": [
-        "música",
-        "canción",
-        "guitarra",
-        "piano",
-        "cine",
-        "película",
-        "escenario"
-      ],
-      "de": ["Musik", "Lied", "Gitarre", "Klavier", "Kino", "Film", "Bühne"]
+      "de": [
+        "Musik",
+        "Lied",
+        "Gitarre",
+        "Klavier",
+        "Kino",
+        "Film",
+        "Bühne"
+      ]
     }
   },
   {
@@ -741,7 +1011,14 @@
     "id": "devices",
     "name": "Dispositivi",
     "words": {
-      "en": ["computer", "keyboard", "screen", "mouse", "printer", "tablet"],
+      "en": [
+        "computer",
+        "keyboard",
+        "screen",
+        "mouse",
+        "printer",
+        "tablet"
+      ],
       "fr": [
         "ordinateur",
         "clavier",
@@ -750,15 +1027,14 @@
         "imprimante",
         "tablette"
       ],
-      "es": [
-        "ordenador",
-        "teclado",
-        "pantalla",
-        "ratón",
-        "impresora",
-        "tableta"
-      ],
-      "de": ["Computer", "Tastatur", "Bildschirm", "Maus", "Drucker", "Tablet"]
+      "de": [
+        "Computer",
+        "Tastatur",
+        "Bildschirm",
+        "Maus",
+        "Drucker",
+        "Tablet"
+      ]
     }
   },
   {
@@ -766,7 +1042,14 @@
     "id": "internet",
     "name": "Internet",
     "words": {
-      "en": ["website", "password", "message", "download", "link", "file"],
+      "en": [
+        "website",
+        "password",
+        "message",
+        "download",
+        "link",
+        "file"
+      ],
       "fr": [
         "site web",
         "mot de passe",
@@ -775,15 +1058,14 @@
         "lien",
         "fichier"
       ],
-      "es": [
-        "sitio web",
-        "contraseña",
-        "mensaje",
-        "descarga",
-        "enlace",
-        "archivo"
-      ],
-      "de": ["Webseite", "Passwort", "Nachricht", "Download", "Link", "Datei"]
+      "de": [
+        "Webseite",
+        "Passwort",
+        "Nachricht",
+        "Download",
+        "Link",
+        "Datei"
+      ]
     }
   },
   {
@@ -791,7 +1073,14 @@
     "id": "symptoms",
     "name": "Sintomi e medicina",
     "words": {
-      "en": ["fever", "cough", "headache", "cold", "medicine", "bandage"],
+      "en": [
+        "fever",
+        "cough",
+        "headache",
+        "cold",
+        "medicine",
+        "bandage"
+      ],
       "fr": [
         "fièvre",
         "toux",
@@ -799,14 +1088,6 @@
         "rhume",
         "médicament",
         "pansement"
-      ],
-      "es": [
-        "fiebre",
-        "tos",
-        "dolor de cabeza",
-        "resfriado",
-        "medicamento",
-        "venda"
       ],
       "de": [
         "Fieber",
@@ -823,10 +1104,27 @@
     "id": "hygiene",
     "name": "Igiene",
     "words": {
-      "en": ["soap", "toothbrush", "toothpaste", "towel", "shower"],
-      "fr": ["savon", "brosse à dents", "dentifrice", "serviette", "douche"],
-      "es": ["jabón", "cepillo de dientes", "dentífrico", "toalla", "ducha"],
-      "de": ["Seife", "Zahnbürste", "Zahnpasta", "Handtuch", "Dusche"]
+      "en": [
+        "soap",
+        "toothbrush",
+        "toothpaste",
+        "towel",
+        "shower"
+      ],
+      "fr": [
+        "savon",
+        "brosse à dents",
+        "dentifrice",
+        "serviette",
+        "douche"
+      ],
+      "de": [
+        "Seife",
+        "Zahnbürste",
+        "Zahnpasta",
+        "Handtuch",
+        "Dusche"
+      ]
     }
   },
   {
@@ -834,10 +1132,30 @@
     "id": "feelings",
     "name": "Sentimenti",
     "words": {
-      "en": ["joy", "sadness", "fear", "anger", "love", "surprise"],
-      "fr": ["joie", "tristesse", "peur", "colère", "amour", "surprise"],
-      "es": ["alegría", "tristeza", "miedo", "ira", "amor", "sorpresa"],
-      "de": ["Freude", "Traurigkeit", "Angst", "Wut", "Liebe", "Überraschung"]
+      "en": [
+        "joy",
+        "sadness",
+        "fear",
+        "anger",
+        "love",
+        "surprise"
+      ],
+      "fr": [
+        "joie",
+        "tristesse",
+        "peur",
+        "colère",
+        "amour",
+        "surprise"
+      ],
+      "de": [
+        "Freude",
+        "Traurigkeit",
+        "Angst",
+        "Wut",
+        "Liebe",
+        "Überraschung"
+      ]
     }
   },
   {
@@ -845,17 +1163,30 @@
     "id": "moods",
     "name": "Stati d'animo",
     "words": {
-      "en": ["happy", "sad", "calm", "worried", "proud", "excited"],
-      "fr": ["heureux", "triste", "calme", "inquiet", "fier", "enthousiaste"],
-      "es": [
-        "feliz",
-        "triste",
-        "tranquilo",
-        "preocupado",
-        "orgulloso",
-        "ilusionado"
+      "en": [
+        "happy",
+        "sad",
+        "calm",
+        "worried",
+        "proud",
+        "excited"
       ],
-      "de": ["glücklich", "traurig", "ruhig", "besorgt", "stolz", "aufgeregt"]
+      "fr": [
+        "heureux",
+        "triste",
+        "calme",
+        "inquiet",
+        "fier",
+        "enthousiaste"
+      ],
+      "de": [
+        "glücklich",
+        "traurig",
+        "ruhig",
+        "besorgt",
+        "stolz",
+        "aufgeregt"
+      ]
     }
   },
   {
@@ -863,7 +1194,15 @@
     "id": "daily",
     "name": "Verbi quotidiani",
     "words": {
-      "en": ["eat", "drink", "sleep", "read", "write", "speak", "listen"],
+      "en": [
+        "eat",
+        "drink",
+        "sleep",
+        "read",
+        "write",
+        "speak",
+        "listen"
+      ],
       "fr": [
         "manger",
         "boire",
@@ -872,15 +1211,6 @@
         "écrire",
         "parler",
         "écouter"
-      ],
-      "es": [
-        "comer",
-        "beber",
-        "dormir",
-        "leer",
-        "escribir",
-        "hablar",
-        "escuchar"
       ],
       "de": [
         "essen",
@@ -898,9 +1228,22 @@
     "id": "movement",
     "name": "Movimento",
     "words": {
-      "en": ["walk", "run", "jump", "swim", "climb", "turn"],
-      "fr": ["marcher", "courir", "sauter", "nager", "grimper", "tourner"],
-      "es": ["caminar", "correr", "saltar", "nadar", "trepar", "girar"],
+      "en": [
+        "walk",
+        "run",
+        "jump",
+        "swim",
+        "climb",
+        "turn"
+      ],
+      "fr": [
+        "marcher",
+        "courir",
+        "sauter",
+        "nager",
+        "grimper",
+        "tourner"
+      ],
       "de": [
         "gehen",
         "laufen",
@@ -916,10 +1259,33 @@
     "id": "physical",
     "name": "Caratteristiche fisiche",
     "words": {
-      "en": ["big", "small", "tall", "short", "long", "round", "heavy"],
-      "fr": ["grand", "petit", "haut", "bas", "long", "rond", "lourd"],
-      "es": ["grande", "pequeño", "alto", "bajo", "largo", "redondo", "pesado"],
-      "de": ["groß", "klein", "hoch", "niedrig", "lang", "rund", "schwer"]
+      "en": [
+        "big",
+        "small",
+        "tall",
+        "short",
+        "long",
+        "round",
+        "heavy"
+      ],
+      "fr": [
+        "grand",
+        "petit",
+        "haut",
+        "bas",
+        "long",
+        "rond",
+        "lourd"
+      ],
+      "de": [
+        "groß",
+        "klein",
+        "hoch",
+        "niedrig",
+        "lang",
+        "rund",
+        "schwer"
+      ]
     }
   },
   {
@@ -927,7 +1293,14 @@
     "id": "character",
     "name": "Carattere",
     "words": {
-      "en": ["kind", "brave", "patient", "curious", "honest", "generous"],
+      "en": [
+        "kind",
+        "brave",
+        "patient",
+        "curious",
+        "honest",
+        "generous"
+      ],
       "fr": [
         "gentil",
         "courageux",
@@ -935,14 +1308,6 @@
         "curieux",
         "honnête",
         "généreux"
-      ],
-      "es": [
-        "amable",
-        "valiente",
-        "paciente",
-        "curioso",
-        "honrado",
-        "generoso"
       ],
       "de": [
         "freundlich",
@@ -959,7 +1324,14 @@
     "id": "prepositions",
     "name": "Preposizioni",
     "words": {
-      "en": ["under", "above", "behind", "between", "beside", "in front of"],
+      "en": [
+        "under",
+        "above",
+        "behind",
+        "between",
+        "beside",
+        "in front of"
+      ],
       "fr": [
         "sous",
         "au-dessus de",
@@ -968,15 +1340,14 @@
         "à côté de",
         "devant"
       ],
-      "es": [
-        "debajo de",
-        "encima de",
-        "detrás de",
-        "entre",
-        "al lado de",
-        "delante de"
-      ],
-      "de": ["unter", "über", "hinter", "zwischen", "neben", "vor"]
+      "de": [
+        "unter",
+        "über",
+        "hinter",
+        "zwischen",
+        "neben",
+        "vor"
+      ]
     }
   },
   {
@@ -993,15 +1364,14 @@
         "east",
         "west"
       ],
-      "fr": ["gauche", "droite", "tout droit", "nord", "sud", "est", "ouest"],
-      "es": [
-        "izquierda",
-        "derecha",
-        "todo recto",
-        "norte",
-        "sur",
-        "este",
-        "oeste"
+      "fr": [
+        "gauche",
+        "droite",
+        "tout droit",
+        "nord",
+        "sud",
+        "est",
+        "ouest"
       ],
       "de": [
         "links",
@@ -1026,8 +1396,13 @@
         "goodbye",
         "see you soon"
       ],
-      "fr": ["bonjour", "bonsoir", "salut", "au revoir", "à bientôt"],
-      "es": ["hola", "buenos días", "buenas tardes", "adiós", "hasta pronto"],
+      "fr": [
+        "bonjour",
+        "bonsoir",
+        "salut",
+        "au revoir",
+        "à bientôt"
+      ],
       "de": [
         "hallo",
         "guten Morgen",
@@ -1042,9 +1417,20 @@
     "id": "politeness",
     "name": "Cortesia",
     "words": {
-      "en": ["please", "thank you", "excuse me", "you are welcome", "sorry"],
-      "fr": ["s'il vous plaît", "merci", "excusez-moi", "de rien", "pardon"],
-      "es": ["por favor", "gracias", "disculpe", "de nada", "perdón"],
+      "en": [
+        "please",
+        "thank you",
+        "excuse me",
+        "you are welcome",
+        "sorry"
+      ],
+      "fr": [
+        "s'il vous plaît",
+        "merci",
+        "excusez-moi",
+        "de rien",
+        "pardon"
+      ],
       "de": [
         "bitte",
         "danke",

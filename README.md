@@ -1,29 +1,24 @@
 # Dettati.
 
-Dettati di parole e testi in inglese, francese, spagnolo e tedesco. Il sito è statico: tutti i materiali e gli audio sono predefiniti. Non contiene editor, account, backend, analytics o chiamate di sintesi durante l’uso.
+Dettati predefiniti di parole e testi in inglese, francese e tedesco. Sito statico senza account, analytics, input libero o chiamate TTS durante l’uso.
 
 ## Uso
 
-1. Scegli la lingua e la modalità: lista di parole oppure testo.
-2. Per le parole scegli una raccolta o **Mischia le liste**. Puoi selezionare i sottoargomenti e rimuovere parole. I termini condivisi compaiono una volta; non si possono aggiungere parole o modificare testi.
-3. Scegli Principiante, Intermedio, Avanzato o Esperto. I controlli precisi di voce, velocità, ripetizioni e pause sono in **Impostazioni avanzate**. Nelle liste puoi scegliere quante parole dettare; l’ordine è sempre casuale.
-4. Premi **Continua** e attendi il caricamento. La schermata pronta consiglia di verificare il volume e offre **Prova audio**, facoltativa, e **Avvia il dettato**. La prova usa l’anteprima statica della voce selezionata, precaricata per avviarsi dal tocco; avviare il dettato interrompe la prova.
-5. Durante l’ascolto sono visibili soltanto la numerazione **Parola N di M** (oppure **Gruppo** nei testi, con l’indicazione delle letture integrali) e i comandi **Precedente**, **Pausa/Riprendi**, **Successivo**, **Termina dettato**. Non ci sono countdown o anticipazioni delle soluzioni.
-6. **Termina dettato** e la conclusione naturale mostrano automaticamente le soluzioni: una volta per ogni parola iniziata, nell’ordine del primo ascolto, escludendo quelle saltate. **Nuovo dettato** torna alle impostazioni e prepara una nuova estrazione casuale. Il Back del browser resta disponibile anche senza pulsanti Indietro nel lettore.
+1. Scegli lingua e modalità: lista di parole oppure testo.
+2. Scegli una raccolta, oppure mischia liste e sottotemi; puoi rimuovere parole ma non aggiungerle. In biblioteca puoi cercare e filtrare i testi. Le card riportano il CEFR editoriale; **Scuola e CEFR** spiega i riferimenti scolastici orientativi.
+3. Scegli la voce. Velocità sempre naturale a **1×**: nessuna elaborazione del timbro, regolazione della velocità o difficoltà di riproduzione. Le precedenti preferenze numeriche vengono ignorate.
+4. Premi **Continua**. Prima dell’avvio trovi il consiglio di verificare il volume e una **Prova audio** facoltativa.
+5. Seguono **Prima lettura**, **Dettato**, **Rilettura finale**. Segnali distinti aprono e chiudono ciascuna fase; tra fasi ci sono 2 secondi di pausa. La barra mostra la durata rimanente senza countdown numerico. Nel dettato ogni elemento è letto una volta, con 8 secondi per scrivere; nei testi la pausa è di 8 secondi per parola del gruppo. Le letture integrali restano naturali, senza annunciare punteggiatura. Nelle liste le letture iniziale e finale separano gli elementi di 0,3 secondi.
+6. Durante il dettato dei testi la punteggiatura di frase e dialogo è obbligatoria: la annuncia l’altra voce della stessa lingua e variante, con pause di 0,25 secondi prima e dopo. Apostrofi interni, trattini delle parole, abbreviazioni e punti decimali restano naturali.
+7. **Precedente**, **Pausa/Riprendi**, **Successivo**, **Termina dettato** controllano la sessione. Alla conclusione compaiono le soluzioni, una volta per elemento effettivamente iniziato e nell’ordine del primo ascolto. I salti non contano come ascolto; le letture integrali contribuiscono alle soluzioni. **Nuovo dettato** rimescola le liste. Tutte le parole selezionate vengono usate, nello stesso ordine in tutte le fasi.
 
-Sono disponibili cinque brani per lingua, una biblioteca con ricerca e filtri facoltativi e otto voci nelle varianti en-GB, fr-FR, es-ES e de-DE. La homepage mostra soltanto il nome della lingua. Le scelte delle raccolte e le rimozioni restano in memoria; localStorage conserva le preferenze, senza materiale personale.
+Le tre fasi, i segnali e i silenzi sono composti in un solo WAV prima dell’avvio e riprodotti da HTMLAudioElement a 1× con Media Session. Il proseguimento non dipende da timer JavaScript. La continuità a schermo bloccato richiede comunque una prova sui telefoni reali. Limiti: 1.000 elementi e 20 minuti complessivi, senza troncamenti. Il limite viene verificato anche per le aggiunte future al catalogo.
 
-Gli audio vengono scaricati dal sito e composti localmente in un unico WAV con pause e ripetizioni. Per le liste, il lettore nativo regola la velocità mantenendo l’altezza. Per i testi, un Worker locale prepara le diverse velocità delle tre fasi, mantenendo il timbro e lasciando il lettore a 1×. Entrambi supportano Media Session. La riproduzione non dipende da timer JavaScript e può continuare a schermo bloccato; la continuità effettiva dipende dal dispositivo e va verificata su telefoni reali. Il limite è 1.000 segmenti e 20 minuti. Un file mancante produce un errore senza richiedere una nuova sintesi.
+Il volume hardware non è rilevabile dal sito: il test permette di verificarlo senza microfono o permessi aggiuntivi. Muto o volume zero segnalati dall’elemento audio bloccano la riproduzione e mostrano **Attiva audio**.
 
-I campi delle pause consentono cancellazione e riscrittura prima della conferma. I limiti sono 0–30 secondi tra letture e 0–120 secondi per scrivere; la pausa tra letture si applica solo quando le letture sono almeno due. Quantità e materiale determinano la selezione: cambiare velocità o pause e riprovare un caricamento non rimescola l’ordine. Il vecchio parametro di ordinamento salvato viene ignorato e rimosso dalle preferenze.
+## Sviluppo e pubblicazione
 
-Il volume hardware non è rilevabile in modo affidabile dal sito. La prova permette di regolarlo manualmente, senza microfono o altri permessi. Solo il muto o il volume zero segnalati dall’elemento audio bloccano avvio/ripresa: **Attiva audio** riabilita il lettore tramite gesto dell’utente. Se viene silenziato durante il dettato, questo si mette in pausa conservando la posizione.
-
-Lo storico delle parole riprodotte è locale alla sessione. Tiene conto degli intervalli di riproduzione continua, anche quando mancano callback della pagina a schermo bloccato; un salto o una pausa non vengono conteggiati come ascolto delle parole attraversate.
-
-## Sviluppo e verifiche
-
-Richiede Node.js 24.
+Node.js 24:
 
 ```sh
 npm ci
@@ -32,33 +27,45 @@ npm test
 npm run build
 ```
 
-Il percorso locale è `http://localhost:5173/dettati/`. `npm run build` verifica TypeScript, il catalogo completo, hash SHA-256, WAV e risorse Pages. I test coprono selezione e mix, rimozioni, lingue, navigazione Back/Forward, caricamento, annullamento, audio nativo, impostazioni e assenza di sintesi online. Non usano credenziali e non consumano quota.
+Anteprima locale: http://localhost:5173/dettati/. Il workflow **Verify and deploy Pages** controlla le PR e pubblica `dist/` su push a `main`. In Settings → Pages la sorgente deve essere **GitHub Actions**. Sito: https://rickymusu-bit.github.io/dettati/.
 
-L’interfaccia usa Helvetica, borgogna #72263D, sfondo écru #FAF7EF e pannelli crema #FFFCF6. I loghi in corsivo da penna stilografica `Dettati.` e `D.` sono immagini locali con trasparenza. La Content Security Policy limita le connessioni del sito alla stessa origine.
+La build verifica TypeScript, completezza del catalogo, hash e decodifica degli audio, asset compilati e assenza di sintesi online o strumenti di manutenzione nella distribuzione. La CSP limita le connessioni alla stessa origine. Helvetica, borgogna e sfondo écru; loghi locali trasparenti.
 
-## Pubblicazione
-
-In GitHub **Settings → Pages → Build and deployment → Source** seleziona **GitHub Actions**. Il workflow **Verify and deploy Pages** esegue test e build sulle PR; pubblica `dist/` solo su push a `main` o avvio manuale. Non pubblicare direttamente i sorgenti dal ramo: `index.html` deve essere compilato da Vite.
-
-Sito: https://rickymusu-bit.github.io/dettati/. Non servono variabili di backend né credenziali nel deploy; la vecchia variabile `TTS_BACKEND_URL` non viene più letta. Il backend HTTP è stato eliminato e non deve essere distribuito.
-
-## Audio del catalogo: solo manutenzione
-
-Il catalogo comprende 5.296 registrazioni Google Cloud Neural2: le 1.000 già pubblicate sono riutilizzate e le 4.296 aggiuntive sono MP3 pre-generati. Il generatore amministrativo è separato dall’app: `scripts/tts/` contiene esclusivamente l’adattatore Google usato dal generatore, senza server HTTP. Solo un manutentore che modifica il catalogo può avviare nuove sintesi.
+## Manutenzione audio
 
 ```sh
 npm run audio:plan
-npm run audio:check -- --complete
+npm run audio:check
 ```
 
-Il piano mostra registrazioni mancanti e caratteri stimati senza chiamare Google. Per nuovi contenuti, configura `GOOGLE_TTS_API_KEY` nei **Repository secrets** ed esegui manualmente **Actions → Generate predefined audio**. La chiave è esposta soltanto al passo di generazione; non entra in build o browser. Il workflow non parte da visite al sito, PR o normali deploy. In locale il generatore legge la variabile d’ambiente `GOOGLE_TTS_API_KEY` con `npm run audio:generate`.
+Il dry-run stima le registrazioni mancanti e i caratteri fatturabili senza chiamare Google. Per nuovi contenuti avvia manualmente **Generate predefined audio** sul branch scelto. La chiave `GOOGLE_TTS_API_KEY` rimane nei segreti GitHub ed è disponibile solo al generatore. Il workflow riutilizza gli audio validi, conserva i progressi, rimuove i file non più referenziati e salva un artifact anche in caso di errore. Se GitHub impedisce l’apertura automatica della PR, usa il ramo `audio/generated-*` già creato: non rigenerare soltanto per aprire una PR.
 
-Il generatore riutilizza WAV e MP3 validi, salva i progressi e pubblica un ramo con i file. Per l’apertura automatica della PR serve **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**; altrimenti apri la PR dal ramo `audio/generated-*` già creato. Non rilanciare la sintesi soltanto per creare una PR. Gli artifact conservano anche i progressi parziali di una generazione interrotta.
+I nuovi clip sono MP3 mono 24 kHz, 48 kbit/s. Le letture integrali usano SSML continuo con timepoint, senza pause aggiunte. Le richieste rispettano il limite Google di 5.000 byte incluso il markup. Controllare [prezzi e quote](https://cloud.google.com/text-to-speech/pricing) e il consumo effettivo in console.
 
-Google richiede API e fatturazione attive. Le richieste rispettano 5.000 byte UTF-8 incluso il markup; `audio:plan` comprende il markup fatturabile. Le condizioni economiche sono nella [pagina ufficiale](https://cloud.google.com/text-to-speech/pricing).
+## Miniature e crediti
 
-## Biblioteca illustrata e difficoltà
+```sh
+npm run media:editor
+```
 
-La prima fase della issue #14 aggiunge 20 brani verificabili nelle quattro lingue, 25 temi e raccolte ortografiche, ricerca e filtri combinabili, opere d'arte locali con crediti e tre fasi di dettatura dei testi. I livelli Principiante, Intermedio, Avanzato ed Esperto regolano insieme velocità, letture e pause; i controlli precisi sono in Impostazioni avanzate. Il livello linguistico dei testi è indipendente.
+Apri http://127.0.0.1:4174 sulla macchina di manutenzione. L’editor non fa parte del sito pubblico. Scegli la card e l’opera, trascina il ritaglio 16:10 o usa le frecce; regola lo zoom e verifica le anteprime desktop/mobile. Puoi aggiungere un’immagine locale compilando autore, fonte e diritti dell’opera e della fotografia. **Esporta modifiche** salva un pacchetto JSON con configurazione e file WebP:
 
-Vedere [procedura editoriale e audio](docs/catalogo.md) e [licenze dei contenuti](CONTENT-LICENSE.md). L'espansione successiva del campione richiede prima la revisione percettiva e le prove su telefoni reali descritte nella procedura.
+```sh
+npm run media:import -- /percorso/dettati-miniature.json
+npm test
+npm run build
+```
+
+L’importazione verifica tutte le immagini e i ritagli prima di scrivere. I ritagli delle card sono indipendenti, anche se condividono l’opera. Nessuna credenziale GitHub viene usata dall’editor. La pagina **Crediti** raccoglie immagini complete, attribuzioni, fonti, licenze dei testi e del software.
+
+## Spazio
+
+GitHub Pages consente un sito pubblicato fino a 1 GB. Il controllo della build usa un margine prudente di 750 MiB. R2 non è necessario per il catalogo attuale. Rimuovere file dal ramo corrente riduce la distribuzione, senza cancellare la cronologia Git.
+
+Vedere [procedura editoriale](docs/catalogo.md) e [licenze dei contenuti](CONTENT-LICENSE.md). Le prove automatiche non sostituiscono la revisione percettiva e le prove Android/iOS a schermo bloccato.
+
+## Criteri permanenti per i testi
+
+Solo prosa continua contemporanea; niente poesia, teatro, versi, dialoghi estesi, grafie storiche o nomi propri insoliti. Sono ammessi soltanto brevi interventi di discorso diretto con punteggiatura semplice. I criteri per le ricerche automatiche sono salvati in [AGENTS.md](AGENTS.md), nella [procedura di selezione](docs/selezione-testi.md) e nella policy strutturata.
+
+Il catalogo corrente contiene tre estratti divulgativi conformi, uno per lingua. Non si reinseriscono brani esclusi per raggiungere un numero prefissato. `npm run content:check`, la build e il generatore audio richiedono la revisione editoriale di ogni testo prima di pubblicarlo o sintetizzarlo.

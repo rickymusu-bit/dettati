@@ -26,7 +26,6 @@ function words(collection = "Tempo e calendario") {
 function settings() {
   words();
   click("Conferma la lista");
-  fireEvent.click(screen.getByText("Impostazioni avanzate"));
 }
 async function ready() {
   click("Continua");
@@ -58,7 +57,6 @@ it("starts with language choices and exposes no material editor or technical foo
     ),
   ).toBeNull();
   expect(screen.queryByRole("textbox")).toBeNull();
-  fireEvent.click(screen.getByText("Impostazioni avanzate"));
   expect(screen.getByRole("combobox", { name: "Voce" }).textContent).toBe(
     "FemminileMaschile",
   );
@@ -134,7 +132,6 @@ it.each(wizardLanguages)(
     fireEvent.click(
       screen.getByRole("button", { name: new RegExp(selected.title) }),
     );
-    fireEvent.click(screen.getByText("Impostazioni avanzate"));
     expect(screen.queryByRole("textbox")).toBeNull();
     const options = within(
       screen.getByRole("combobox", { name: "Voce" }),
@@ -161,41 +158,35 @@ it.each(wizardLanguages)(
     expect(screen.getByText(textGroups(selected, "beginner")[0])).toBeTruthy();
   },
 );
-it("retains a random subset across parameter changes and retries", async () => {
+it("exposes only voice selection and ignores legacy pacing preferences", async () => {
+  localStorage.setItem(
+    preferencesKey,
+    JSON.stringify({
+      ...defaults,
+      rate: 0.5,
+      repetitions: 3,
+      writePause: 120,
+      wordCount: 2,
+    }),
+  );
   const engine = mockEngine();
-  engine.prepare.mockRejectedValueOnce(new Error("Download interrotto"));
   render(<App engine={engine} />);
   settings();
-  expect(screen.queryByRole("radio")).toBeNull();
-  fireEvent.click(
-    screen.getByRole("checkbox", { name: "Tutte le parole della lista" }),
-  );
-  fireEvent.change(
-    screen.getByRole("spinbutton", { name: "Numero di parole" }),
-    { target: { value: "3" } },
-  );
-  click("Intermedio");
-  fireEvent.change(
-    screen.getByRole("combobox", { name: "Letture per parola" }),
-    { target: { value: "3" } },
-  );
-  fireEvent.change(screen.getByRole("spinbutton", { name: "Tra le letture" }), {
-    target: { value: "4" },
-  });
-  click("Continua");
-  await screen.findByRole("alert");
-  expect(engine.prepare.mock.calls[0][0]).toHaveLength(3);
-  expect(engine.prepare.mock.calls[0][1]).toMatchObject({
-    rate: 0.9,
-    repetitions: 3,
-    repeatPause: 4,
-  });
-  click("Esperto");
+  expect(screen.getAllByRole("combobox")).toHaveLength(1);
+  expect(screen.queryByRole("slider")).toBeNull();
+  expect(screen.queryByRole("spinbutton")).toBeNull();
+  expect(screen.queryByText("Impostazioni avanzate")).toBeNull();
   await ready();
-  expect(engine.prepare.mock.calls[1][0]).toEqual(
-    engine.prepare.mock.calls[0][0],
-  );
-  expect(engine.prepare.mock.calls[1][1].rate).toBe(1.15);
+  expect(engine.prepare.mock.calls[0][0]).toHaveLength(38);
+  expect(engine.prepare.mock.calls[0][1]).toMatchObject({
+    rate: 1,
+    repetitions: 1,
+    repeatPause: 0,
+    writePause: 8,
+    initialReading: true,
+    finalReading: true,
+    spokenPunctuation: true,
+  });
 });
 it("shows animated loading, then only a volume test, advice and start action", async () => {
   const engine = mockEngine();
@@ -265,11 +256,9 @@ it("shows only playback controls and reveals first-heard words once when termina
   expect(
     screen.getAllByRole("button").map((button) => button.textContent),
   ).toEqual(["Precedente", "Pausa", "Successivo", "Termina dettato"]);
-  expect(screen.getByRole("status").textContent).toBe(
-    `Parola 1 di ${order.length}`,
-  );
+  expect(screen.getByRole("status").textContent).toBe("Prima lettura");
   expect(screen.queryByRole("timer")).toBeNull();
-  expect(screen.queryByRole("progressbar")).toBeNull();
+  expect(screen.getByRole("progressbar")).toBeTruthy();
   expect(
     screen.queryByText(
       /Segmento|Ripeti segmento|Mostra soluzione|Indietro|Scrivi|Ascolta/,
@@ -277,13 +266,15 @@ it("shows only playback controls and reveals first-heard words once when termina
   ).toBeNull();
   const audio = document.querySelector("audio")!;
   act(() => {
-    audio.currentTime = 0.05;
+    audio.currentTime = 0.35;
     audio.dispatchEvent(new Event("timeupdate"));
   });
   click("Successivo");
   click("Successivo");
+  click("Successivo");
   const third = clip.cues.find(
-    (cue) => cue.index === 2 && cue.phase === "speaking",
+    (cue) =>
+      cue.index === 2 && cue.phase === "speaking" && cue.role === "group",
   )!;
   act(() => {
     audio.currentTime = third.start + 0.05;
@@ -389,7 +380,7 @@ it("plays the selected predefined preview, cancels it before dictation and ignor
   );
   act(() => request.onError("stale preview"));
   expect(screen.queryByText("stale preview")).toBeNull();
-  expect(screen.getByRole("status").textContent).toMatch(/^Parola 1/);
+  expect(screen.getByRole("status").textContent).toBe("Prima lettura");
 });
 it("allows starting without a successful optional preview", async () => {
   const engine = mockEngine();
@@ -404,74 +395,6 @@ it("allows starting without a successful optional preview", async () => {
   await act(async () => click("Avvia il dettato"));
   expect(screen.queryByRole("alert")).toBeNull();
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
-});
-it.each(["Tra le letture", "Per scrivere"])(
-  "allows clearing and replacing %s without reverting each keystroke",
-  async (name) => {
-    const engine = mockEngine();
-    render(<App engine={engine} />);
-    settings();
-    fireEvent.change(
-      screen.getByRole("combobox", { name: "Letture per parola" }),
-      { target: { value: "2" } },
-    );
-    const input = screen.getByRole("spinbutton", { name }) as HTMLInputElement;
-    fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: "" } });
-    expect(input.value).toBe("");
-    fireEvent.change(input, { target: { value: "12" } });
-    fireEvent.blur(input);
-    expect(input.value).toBe("12");
-    await ready();
-    expect(
-      engine.prepare.mock.calls[0][1][
-        name === "Tra le letture" ? "repeatPause" : "writePause"
-      ],
-    ).toBe(12);
-    const clip: PreparedAudio = await engine.prepare.mock.results[0].value;
-    const pause = clip.cues.find(
-      (cue) =>
-        cue.phase === "waiting" &&
-        cue.waitKind === (name === "Tra le letture" ? "repeat" : "write"),
-    )!;
-    expect((pause.end - pause.start) / clip.playbackRate!).toBeCloseTo(12);
-  },
-);
-it("normalizes empty and out-of-range pauses, including with one reading", async () => {
-  const engine = mockEngine();
-  render(<App engine={engine} />);
-  settings();
-  fireEvent.change(
-    screen.getByRole("combobox", { name: "Letture per parola" }),
-    { target: { value: "1" } },
-  );
-  const repeat = screen.getByRole("spinbutton", {
-    name: "Tra le letture",
-  }) as HTMLInputElement;
-  const write = screen.getByRole("spinbutton", {
-    name: "Per scrivere",
-  }) as HTMLInputElement;
-  expect(repeat.disabled).toBe(true);
-  expect(repeat.value).toBe("3");
-  fireEvent.focus(write);
-  fireEvent.change(write, { target: { value: "-4" } });
-  fireEvent.blur(write);
-  expect(write.value).toBe("0");
-  fireEvent.focus(write);
-  fireEvent.change(write, { target: { value: "121" } });
-  fireEvent.blur(write);
-  expect(write.value).toBe("120");
-  fireEvent.focus(write);
-  fireEvent.change(write, { target: { value: "0" } });
-  fireEvent.blur(write);
-  await ready();
-  expect(engine.prepare.mock.calls[0][1]).toMatchObject({
-    repetitions: 1,
-    repeatPause: 0,
-    writePause: 0,
-  });
-  const clip: PreparedAudio = await engine.prepare.mock.results[0].value;
-  expect(clip.cues.every((cue) => cue.phase === "speaking")).toBe(true);
 });
 it("always shuffles old ordered preferences and draws a new order only for a new dictation", async () => {
   localStorage.setItem(
@@ -532,7 +455,7 @@ it("blocks only an actually silenced media element and enables it via a gesture"
   await act(async () => click("Attiva audio"));
   expect(audio.muted).toBe(false);
   expect(screen.queryByRole("alertdialog")).toBeNull();
-  expect(screen.getByRole("status").textContent).toMatch(/^Parola 1/);
+  expect(screen.getByRole("status").textContent).toBe("Prima lettura");
 });
 
 it("keeps the optional preview preload from blocking a valid dictation", async () => {
@@ -569,62 +492,6 @@ it("cancels an optional preview preload without opening a late ready screen", as
   expect(document.querySelector("audio")).toBeNull();
 });
 
-it("shows four presets and keeps precise settings collapsed; each preset resets all linked timing values", async () => {
-  const engine = mockEngine();
-  render(<App engine={engine} />);
-  words();
-  click("Conferma la lista");
-  expect(
-    document.querySelector<HTMLDetailsElement>(".advanced-settings")!.open,
-  ).toBe(false);
-  expect(
-    screen
-      .getByRole("button", { name: "Principiante" })
-      .getAttribute("aria-pressed"),
-  ).toBe("true");
-  fireEvent.click(screen.getByText("Impostazioni avanzate"));
-  fireEvent.change(screen.getByRole("spinbutton", { name: "Tra le letture" }), {
-    target: { value: "7" },
-  });
-  fireEvent.change(
-    screen.getByRole("combobox", { name: "Letture per parola" }),
-    { target: { value: "1" } },
-  );
-  expect(
-    (
-      screen.getByRole("spinbutton", {
-        name: "Tra le letture",
-      }) as HTMLInputElement
-    ).disabled,
-  ).toBe(true);
-  fireEvent.change(
-    screen.getByRole("combobox", { name: "Letture per parola" }),
-    { target: { value: "2" } },
-  );
-  expect(
-    (
-      screen.getByRole("spinbutton", {
-        name: "Tra le letture",
-      }) as HTMLInputElement
-    ).value,
-  ).toBe("7");
-  click("Esperto");
-  expect(
-    (
-      screen.getByRole("spinbutton", {
-        name: "Tra le letture",
-      }) as HTMLInputElement
-    ).disabled,
-  ).toBe(true);
-  await ready();
-  expect(engine.prepare.mock.calls[0][1]).toMatchObject({
-    difficulty: "expert",
-    rate: 1.15,
-    repetitions: 1,
-    repeatPause: 0,
-    writePause: 3,
-  });
-});
 it("filters the illustrated library without exposing transcripts and keeps artwork controls outside selection buttons", () => {
   render(<App engine={mockEngine()} />);
   click("Inglese");
@@ -632,15 +499,36 @@ it("filters the illustrated library without exposing transcripts and keeps artwo
   expect(screen.getByRole("heading", { name: "Biblioteca" })).toBeTruthy();
   expect(screen.queryByText(library[0].text)).toBeNull();
   fireEvent.change(screen.getByRole("searchbox"), {
-    target: { value: "stevenson" },
+    target: { value: "hedgehog" },
   });
   expect(screen.getByText("1 testo")).toBeTruthy();
   expect(document.querySelector("button button")).toBeNull();
   fireEvent.click(
     screen.getByRole("button", {
-      name: /Happy Thought Robert Louis Stevenson/,
+      name: /Hedgehog spines/,
     }),
   );
-  expect(screen.getByRole("heading", { name: "Happy Thought" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Hedgehog spines" })).toBeTruthy();
   expect(screen.queryByText(library[2].text)).toBeNull();
+});
+
+it("shows CEFR and work metadata on cards, and the school mapping in an accessible dialog", () => {
+  render(<App engine={mockEngine()} />);
+  click("Inglese");
+  click("Testo");
+  const card = document.querySelector(".library-card")!;
+  expect(card.textContent).toContain(library[0].author);
+  expect(card.textContent).toContain(library[0].work);
+  expect(card.textContent).toContain(library[0].genre);
+  expect(card.textContent).toContain(library[0].cefr);
+  expect(card.textContent).not.toMatch(
+    /Primaria|Medie|Superiori|Molto facile|Difficile/,
+  );
+  expect(screen.queryByRole("button", { name: /Opera e crediti/ })).toBeNull();
+  click("Scuola e CEFR");
+  expect(screen.getByRole("dialog", { name: "Scuola e CEFR" })).toBeTruthy();
+  expect(screen.getByRole("table").textContent).toContain(
+    "Requisiti linguistici",
+  );
+  click("Chiudi");
 });

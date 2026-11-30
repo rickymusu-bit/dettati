@@ -28,7 +28,6 @@ describe("word wizard topics", () => {
     ).toContain("pillow");
   });
   it.each([
-    { language: "es-ES" as const, furniture: "estantería", object: "cuchara" },
     { language: "de-DE" as const, furniture: "Bücherregal", object: "Löffel" },
   ])(
     "groups household vocabulary correctly in $language",
@@ -80,13 +79,6 @@ describe("word wizard topics", () => {
       relative: ["hier", "aujourd'hui", "demain"],
     },
     {
-      language: "es-ES" as const,
-      days: "lunes,martes,miércoles,jueves,viernes,sábado,domingo",
-      months:
-        "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre",
-      relative: ["ayer", "hoy", "mañana"],
-    },
-    {
       language: "de-DE" as const,
       days: "Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag",
       months:
@@ -118,7 +110,7 @@ describe("word wizard topics", () => {
       ]);
     },
   );
-  it.each(["en-GB", "fr", "es-ES", "de-DE"] as const)(
+  it.each(["en-GB", "fr", "de-DE"] as const)(
     "keeps existing vocabulary available across all themes in %s",
     (language) => {
       for (const theme of themes) {

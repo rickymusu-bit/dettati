@@ -6,6 +6,9 @@ import { recordingKey, predefinedTexts } from "./predefined-material";
 import { segmentText } from "./segments";
 import { encodeWav } from "./prepared-audio";
 import { decodeWav } from "./wav";
+import { library } from "./library";
+import { wordKey } from "../../shared/word-key";
+import { dictationParts } from "./punctuation";
 const voice = new RecordedSpeechEngine().voices()[0];
 const settings = {
   voice,
@@ -65,11 +68,11 @@ it("downloads distinct predefined words once and composes pauses and repetitions
     signal(),
     vi.fn(),
   );
-  expect(clip.duration).toBe(18);
-  expect(clip.playbackRate).toBe(0.75);
+  expect(clip.duration).toBeCloseTo(40);
+  expect(clip.playbackRate).toBe(1);
   expect(clip.cues.filter((cue) => cue.phase === "speaking")).toHaveLength(9);
   expect(decodeWav(await clip.blob.arrayBuffer()).samples.length).toBe(
-    18 * 8000,
+    40 * 8000,
   );
   expect(fetcher).toHaveBeenCalledTimes(2);
   await speech.render("Monday", voice, 1.5, signal());
@@ -93,15 +96,15 @@ it("rejects unknown voices and excessive pauses or segment counts before downloa
   ).rejects.toThrow("Voce");
   await expect(
     engine().prepare(
-      Array(11).fill("Monday"),
+      Array(151).fill("Monday"),
       { ...settings, writePause: 120 },
       signal(),
       vi.fn(),
     ),
-  ).rejects.toThrow("lungo");
+  ).rejects.toThrow("20 minuti");
   await expect(
     engine().prepare(Array(1001).fill("Monday"), settings, signal(), vi.fn()),
-  ).rejects.toThrow("lungo");
+  ).rejects.toThrow("20 minuti");
   expect(fetcher).not.toHaveBeenCalled();
 });
 it("plays whole predefined text segments and reuses them after changing speed", async () => {
@@ -122,13 +125,54 @@ it("reports missing static files without trying any synthesis service", async ()
   );
   expect(fetcher).not.toHaveBeenCalled();
 });
-it("offers only the eight agreed voices in their exact locales", () => {
+it("offers only the six agreed voices in their exact locales", () => {
   const voices = engine().voices();
-  expect(voices).toHaveLength(8);
+  expect(voices).toHaveLength(6);
   expect([...new Set(voices.map((item) => item.lang))]).toEqual([
     "en-GB",
     "fr-FR",
-    "es-ES",
     "de-DE",
   ]);
+});
+it("loads speech and structural punctuation with different voices of the exact same locale", async () => {
+  const text = library.find((t) => t.id === "fr-arc-en-ciel")!;
+  const selected = new RecordedSpeechEngine()
+    .voices()
+    .find((v) => v.lang === text.language)!;
+  const read = vi.fn(async (_text: string, v: typeof selected) => ({
+    sampleRate: 8000,
+    samples: new Int16Array(8000 * 4).fill(v.id === selected.id ? 1000 : 2000),
+  }));
+  const catalog = {
+    read,
+    marks: () => text.units.map((_, i) => i * 0.1),
+  } as unknown as StaticAudioCatalog;
+  const prepared = await new RecordedSpeechEngine(catalog).prepare(
+    text.groups.beginner,
+    { ...settings, voice: selected, textId: text.id },
+    signal(),
+    vi.fn(),
+  );
+  expect(prepared.stages?.map((s) => s.role)).toEqual([
+    "intro",
+    "group",
+    "review",
+  ]);
+  for (const part of text.groups.beginner.flatMap((g) =>
+    dictationParts(g, text.language),
+  )) {
+    const calls = read.mock.calls.filter(
+      ([s]) => wordKey(s) === wordKey(part.text),
+    );
+    expect(calls.length).toBeGreaterThan(0);
+    expect(
+      calls.some(
+        ([, v]) =>
+          v.lang === selected.lang &&
+          (part.kind === "punctuation"
+            ? v.id !== selected.id
+            : v.id === selected.id),
+      ),
+    ).toBe(true);
+  }
 });

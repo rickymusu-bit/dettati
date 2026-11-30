@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import ChoiceArt, { ArtCredit } from "./ChoiceArt";
+import SchoolCefr from "./SchoolCefr";
+import ChoiceArt from "./ChoiceArt";
 import {
   library,
   filterLibrary,
   facetNames,
   facetValues,
-  lengthOf,
   linguisticLevels,
   type LibraryText,
   type LibraryFilters,
@@ -39,6 +39,7 @@ export default function Library({
       <h1 ref={heading} tabIndex={-1}>
         Biblioteca
       </h1>
+      <SchoolCefr />
       <label className="library-search">
         Titolo o autore
         <input
@@ -98,20 +99,16 @@ export default function Library({
         {texts.map((t) => (
           <article className="art-card library-card" key={t.id}>
             <button className="choice-card" onClick={() => onSelect(t)}>
-              <ChoiceArt kind={t.art} />
+              <ChoiceArt kind={`text:${t.id}`} />
               <div className="card-copy">
                 <h2 lang={t.language}>{t.title}</h2>
                 <p>{t.author}</p>
-                <p>{t.description}</p>
+                {t.work !== t.title && <p lang={t.language}>{t.work}</p>}
                 <p className="card-meta">
-                  {t.audience.join(" · ")}
-                  <br />
-                  {linguisticLevels[t.difficulty - 1]} · {lengthOf(t)} ·{" "}
-                  {t.wordCount} parole
+                  {t.genre} · {t.cefr} · {t.wordCount} parole
                 </p>
               </div>
             </button>
-            <ArtCredit kind={t.art} />
           </article>
         ))}
       </div>
@@ -125,8 +122,7 @@ export function TextDetails({ text: t }: { text: LibraryText }) {
   return (
     <section className="panel text-details">
       <div className="text-cover">
-        <ChoiceArt kind={t.art} />
-        <ArtCredit kind={t.art} />
+        <ChoiceArt kind={`text:${t.id}`} />
       </div>
       <h1 ref={heading} tabIndex={-1} lang={t.language}>
         {t.title}
@@ -138,7 +134,7 @@ export function TextDetails({ text: t }: { text: LibraryText }) {
         {t.wordCount} parole
       </p>
       <details>
-        <summary>Scheda e fonte</summary>
+        <summary>Scheda</summary>
         <dl>
           <dt>Opera</dt>
           <dd lang={t.language}>{t.work}</dd>
@@ -162,16 +158,7 @@ export function TextDetails({ text: t }: { text: LibraryText }) {
           <dd>{t.form}</dd>
           <dt>Trascrizione</dt>
           <dd>{t.normalization}</dd>
-          <dt>Diritti</dt>
-          <dd>{t.rights}</dd>
-          <dt>Attribuzione</dt>
-          <dd>{t.attribution}</dd>
         </dl>
-        <p>
-          <a href={t.source}>Fonte del testo</a> ·{" "}
-          <a href={t.history}>Cronologia e contributori</a> ·{" "}
-          <a href={t.licenseUrl}>{t.license}</a>
-        </p>
       </details>
     </section>
   );

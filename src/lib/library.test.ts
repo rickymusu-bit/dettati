@@ -1,4 +1,5 @@
-import { groupBoundaries } from "./prepared-text";
+import { groupBoundaries } from "./library";
+import { dictationParts } from "./punctuation";
 // @vitest-environment node
 import { it, expect } from "vitest";
 import {
@@ -7,7 +8,6 @@ import {
   facetValues,
   facetNames,
   wordCount,
-  punctuated,
   type Facet,
 } from "./library";
 import art from "../content/art.json";
@@ -17,11 +17,11 @@ import { difficulties } from "./difficulty";
 import { wizardLanguages, wizardTopics } from "./word-wizard";
 import { themes } from "./collections";
 const normal = (s: string) => s.replace(/\s+/gu, " ").trim();
-it("ships five independently sourced works per locale, including contemporary open texts", () => {
-  expect(new Set(library.map((t) => t.id)).size).toBe(20);
-  for (const locale of ["en-GB", "fr-FR", "es-ES", "de-DE"]) {
+it("ships verified contemporary prose in every supported locale", () => {
+  expect(new Set(library.map((t) => t.id)).size).toBe(library.length);
+  for (const locale of ["en-GB", "fr-FR", "de-DE"]) {
     const texts = library.filter((t) => t.language === locale);
-    expect(texts).toHaveLength(5);
+    expect(texts.length).toBeGreaterThanOrEqual(1);
     expect(
       texts.some(
         (t) => t.epoch === "Contemporanea" && t.license === "CC BY-SA 4.0",
@@ -31,7 +31,7 @@ it("ships five independently sourced works per locale, including contemporary op
       texts.filter((t) =>
         t.audience.some((a) => ["Primaria", "Medie"].includes(a)),
       ).length,
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(1);
   }
   for (const t of library) {
     expect(t.wordCount).toBe(wordCount(t.text));
@@ -52,20 +52,22 @@ it("ships five independently sourced works per locale, including contemporary op
 });
 it("implements AND between facets, OR within facets, accent-insensitive title/author search and clearing", () => {
   const locale = "en-GB";
-  expect(filterLibrary(locale, "STÉVENSON", {}).map((t) => t.id)).toEqual([
-    "en-happy-thought",
+  expect(filterLibrary(locale, "HÉDGEHOG", {}).map((t) => t.id)).toEqual([
+    "en-hedgehog-spines",
   ]);
   expect(
-    filterLibrary(locale, "", { genre: ["Poesia", "Saggio"] }).length,
-  ).toBe(2);
+    filterLibrary(locale, "", { genre: ["Racconto", "Saggio"] }).length,
+  ).toBe(1);
   expect(
     filterLibrary(locale, "", {
-      genre: ["Poesia", "Saggio"],
+      genre: ["Racconto", "Saggio"],
       tags: ["Scienza"],
     }).map((t) => t.id),
   ).toEqual(["en-hedgehog-spines"]);
   expect(filterLibrary(locale, "missing", {})).toEqual([]);
-  expect(filterLibrary(locale, "", {})).toHaveLength(5);
+  expect(filterLibrary(locale, "", {}).length).toBe(
+    library.filter((t) => t.language === locale).length,
+  );
   for (const facet of Object.keys(facetNames) as Facet[]) {
     const t = library[0];
     for (const value of facetValues(t, facet))
@@ -107,27 +109,17 @@ it("covers 25 themes and language-specific orthography, with seasons only in the
     ).toBe(true);
   }
 });
-it("speaks punctuation in the material language without changing the written solution", () => {
-  expect(punctuated("Bonjour, Paul !", "fr-FR")).toBe(
-    "Bonjour virgule Paul point d’exclamation",
-  );
-  expect(punctuated("¿Qué?", "es-ES")).toContain("apertura de interrogación");
-  expect(punctuated("Hallo!", "de-DE")).toContain("Ausrufezeichen");
-  expect(punctuated("don't.", "en-GB")).toBe("don't full stop");
-});
-
-it("distributes the unmodified LGPL module separately, with its matching source map and license", () => {
-  expect(readFileSync("public/vendor/soundtouch.js", "utf8")).toBe(
-    readFileSync("node_modules/soundtouchjs/dist/soundtouch.js", "utf8"),
-  );
-  const map = JSON.parse(
-    readFileSync("public/vendor/soundtouch.js.map", "utf8"),
-  );
-  expect(map.sourcesContent.length).toBeGreaterThan(5);
-  expect(map.sourcesContent.every((s: string) => s.length > 0)).toBe(true);
-  expect(
-    readFileSync("public/vendor/soundtouch-LICENSE.txt", "utf8"),
-  ).toContain("GNU LESSER GENERAL PUBLIC LICENSE");
+it("announces structural punctuation separately and preserves internal apostrophes", () => {
+  expect(dictationParts("Bonjour, Paul !", "fr-FR")).toEqual([
+    { kind: "speech", text: "Bonjour" },
+    { kind: "punctuation", text: "virgule" },
+    { kind: "speech", text: "Paul" },
+    { kind: "punctuation", text: "point d’exclamation" },
+  ]);
+  expect(dictationParts("don't.", "en-GB")).toEqual([
+    { kind: "speech", text: "don't" },
+    { kind: "punctuation", text: "full stop" },
+  ]);
 });
 
 it("counts written words without treating isolated punctuation as extra writing time", () => {

@@ -1,4 +1,5 @@
-import { difficulties, difficultyPreset } from "./lib/difficulty";
+import { fixedPlayback } from "./lib/difficulty";
+import { stageNames } from "./lib/three-phase";
 import {
   useEffect,
   useMemo,
@@ -9,7 +10,8 @@ import {
 } from "react";
 import { parseWords } from "./lib/segments";
 import WordWizard from "./WordWizard";
-import ChoiceArt, { ArtCredit, ArtCredits } from "./ChoiceArt";
+import ChoiceArt from "./ChoiceArt";
+import Credits from "./Credits";
 import Library, { TextDetails } from "./Library";
 import { library, textGroups, type LibraryFilters } from "./lib/library";
 import {
@@ -79,8 +81,8 @@ export default function App({
 }) {
   const [preferences, setPreferences] = useState(loadPreferences);
   const [view, setView] = useState<
-    "home" | "mode" | "words" | "text" | "library"
-  >("home");
+    "home" | "mode" | "words" | "text" | "library" | "credits"
+  >(() => (window.location.hash === "#crediti" ? "credits" : "home"));
   const [wizard, setWizard] = useState(() =>
     createWizardState(
       wizardLanguages.find(
@@ -304,14 +306,14 @@ export default function App({
   }
   const listSegments = useMemo(() => parseWords(draft.text), [draft.text]);
   const literaryGroups = useMemo(
-    () => textGroups(selectedText, preferences.grouping),
+    () => textGroups(selectedText, "beginner"),
     [selectedText, preferences.grouping],
   );
   const segments = preferences.mode === "list" ? listSegments : literaryGroups;
   const planned = useMemo(
     () =>
       preferences.mode === "list"
-        ? selectDictationWords(segments, preferences.wordCount)
+        ? selectDictationWords(segments, 0)
         : [...segments],
     [segments, preferences.mode, preferences.wordCount, round],
   );
@@ -343,7 +345,7 @@ export default function App({
     engine.speak({
       text: previewText[baseLanguage(voice.lang)] ?? "1, 2, 3.",
       voice,
-      rate: preferences.rate,
+      rate: 1,
       onEnd: () => {
         if (token === previewToken.current) setPreviewing(false);
       },
@@ -369,8 +371,9 @@ export default function App({
     const ordered = planned;
     const settings = {
       ...preferences,
+      ...fixedPlayback,
       textId: preferences.mode === "text" ? selectedText.id : undefined,
-      repeatPause: preferences.repetitions === 1 ? 0 : preferences.repeatPause,
+      repeatPause: 0,
       voice,
     };
     setSolution(ordered);
@@ -439,225 +442,42 @@ export default function App({
           Questo browser non supporta la riproduzione audio.
         </p>
       )}
-      <fieldset className="difficulty">
-        <legend>Difficoltà</legend>
-        <div className="difficulty-buttons">
-          {difficulties.map((item) => (
-            <button
-              key={item.id}
-              className={preferences.difficulty === item.id ? "selected" : ""}
-              aria-pressed={preferences.difficulty === item.id}
-              onClick={() => {
-                cancelPreview();
-                setError("");
-                setPreferences((current) => ({
-                  ...current,
-                  ...difficultyPreset(item.id),
-                }));
-              }}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <details className="advanced-settings">
-        <summary>Impostazioni avanzate</summary>
-        {availableVoices.length > 1 ? (
-          <label>
-            Voce
-            <select
-              value={voice?.id ?? ""}
-              onChange={(event) => {
-                const id = event.target.value;
-                if (availableVoices.some((item) => item.id === id))
-                  change("voiceId", id);
-              }}
-            >
-              {availableVoices.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : voice ? (
-          <p className="field-hint">{voice.name}</p>
-        ) : null}
-        {!voice && engine.supported && (
-          <p className="notice" role="status">
-            Voce non disponibile. Ricarica la pagina.
-          </p>
-        )}
-        <div className="voice-actions">
-          <button
-            className="secondary small"
-            onClick={preview}
-            disabled={!voice || !engine.supported}
+      {availableVoices.length > 1 ? (
+        <label>
+          Voce
+          <select
+            value={voice?.id ?? ""}
+            onChange={(event) => {
+              const id = event.target.value;
+              if (availableVoices.some((item) => item.id === id))
+                change("voiceId", id);
+            }}
           >
-            <Icon name="sound" />
-            {previewing ? "Interrompi anteprima" : "Ascolta la voce"}
-          </button>
-        </div>
-        <fieldset className="difficulty">
-          <legend>Velocità di lettura</legend>
-          <label className="range-label" htmlFor="rate">
-            Regolazione fine{" "}
-            <output htmlFor="rate">{preferences.rate.toFixed(2)}×</output>
-          </label>
-          <input
-            id="rate"
-            type="range"
-            min="0.5"
-            max="1.5"
-            step="0.05"
-            value={preferences.rate}
-            onChange={(event) => change("rate", Number(event.target.value))}
-          />
-        </fieldset>
-        <div className="timing-fields">
-          <label>
-            {preferences.mode === "list"
-              ? "Letture per parola"
-              : "Letture per gruppo"}
-            <select
-              value={preferences.repetitions}
-              onChange={(event) =>
-                change("repetitions", Number(event.target.value))
-              }
-            >
-              {[1, 2, 3].map((n) => (
-                <option key={n} value={n}>
-                  {n} {n === 1 ? "lettura" : "letture"}
-                </option>
-              ))}
-            </select>
-          </label>
-          <NumberField
-            label="Tra le letture"
-            disabled={preferences.repetitions === 1}
-            value={preferences.repeatPause}
-            max={30}
-            onChange={(value) => change("repeatPause", value)}
-          />
-          <NumberField
-            label={
-              preferences.mode === "text"
-                ? "Per scrivere (per parola)"
-                : "Per scrivere"
-            }
-            value={preferences.writePause}
-            max={120}
-            onChange={(value) => change("writePause", value)}
-          />
-        </div>
-        {preferences.mode === "list" && (
-          <div className="word-session-options">
-            <fieldset className="word-count">
-              <legend>Quante parole dettare</legend>
-              <label className="all-words">
-                <input
-                  type="checkbox"
-                  checked={preferences.wordCount === 0}
-                  onChange={(event) =>
-                    change(
-                      "wordCount",
-                      event.target.checked
-                        ? 0
-                        : Math.min(10, segments.length) || 1,
-                    )
-                  }
-                />{" "}
-                Tutte le parole della lista
-              </label>
-              <label className="count-input" htmlFor="word-count">
-                Numero di parole
-                <input
-                  id="word-count"
-                  type="number"
-                  min="1"
-                  max={Math.max(1, segments.length)}
-                  disabled={preferences.wordCount === 0 || !segments.length}
-                  value={
-                    preferences.wordCount === 0
-                      ? segments.length
-                      : Math.min(preferences.wordCount, segments.length) || 1
-                  }
-                  onChange={(event) => {
-                    const count = event.target.valueAsNumber;
-                    if (Number.isFinite(count))
-                      change(
-                        "wordCount",
-                        Math.max(
-                          1,
-                          Math.min(segments.length, Math.floor(count)),
-                        ),
-                      );
-                  }}
-                />
-              </label>
-            </fieldset>
-          </div>
-        )}
-        {preferences.mode === "text" && (
-          <fieldset className="text-reading-options">
-            <legend>Lettura del testo</legend>
-            <label>
-              Gruppi di parole
-              <select
-                value={preferences.grouping}
-                onChange={(e) =>
-                  change("grouping", e.target.value as Preferences["grouping"])
-                }
-              >
-                {difficulties.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={preferences.initialReading}
-                onChange={(e) => change("initialReading", e.target.checked)}
-              />{" "}
-              Lettura integrale iniziale
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={preferences.finalReading}
-                onChange={(e) => change("finalReading", e.target.checked)}
-              />{" "}
-              Rilettura integrale finale
-            </label>
-            <label>
-              Velocità letture integrali
-              <input
-                type="range"
-                min="0.5"
-                max="1.5"
-                step="0.05"
-                value={preferences.fullReadingRate}
-                onChange={(e) =>
-                  change("fullReadingRate", Number(e.target.value))
-                }
-              />
-              <output>{preferences.fullReadingRate.toFixed(2)}×</output>
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={preferences.spokenPunctuation}
-                onChange={(e) => change("spokenPunctuation", e.target.checked)}
-              />{" "}
-              Pronuncia la punteggiatura
-            </label>
-          </fieldset>
-        )}
-      </details>
+            {availableVoices.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : voice ? (
+        <p className="field-hint">{voice.name}</p>
+      ) : null}
+      {!voice && engine.supported && (
+        <p className="notice" role="status">
+          Voce non disponibile. Ricarica la pagina.
+        </p>
+      )}
+      <div className="voice-actions">
+        <button
+          className="secondary small"
+          onClick={preview}
+          disabled={!voice || !engine.supported}
+        >
+          <Icon name="sound" />
+          {previewing ? "Interrompi anteprima" : "Ascolta la voce"}
+        </button>
+      </div>
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -718,6 +538,8 @@ export default function App({
             }}
             onNew={newDictation}
           />
+        ) : view === "credits" ? (
+          <Credits onBack={() => window.history.back()} />
         ) : view === "home" ? (
           <section
             className="word-wizard wizard-card"
@@ -737,7 +559,6 @@ export default function App({
                     <ChoiceArt kind={language.id} />
                     <strong>{language.name}</strong>
                   </button>
-                  <ArtCredit kind={language.id} />
                 </div>
               ))}
             </div>
@@ -765,7 +586,6 @@ export default function App({
                   <ChoiceArt kind="words" />
                   <strong>Lista di parole</strong>
                 </button>
-                <ArtCredit kind="words" />
               </div>
               <div className="art-card">
                 <button
@@ -776,7 +596,6 @@ export default function App({
                   <ChoiceArt kind="text" />
                   <strong>Testo</strong>
                 </button>
-                <ArtCredit kind="text" />
               </div>
             </div>
           </section>
@@ -813,7 +632,20 @@ export default function App({
           </>
         )}
       </main>
-      <ArtCredits />
+      {!session && !preparing && view !== "credits" && (
+        <footer className="site-credits">
+          <a
+            href="#crediti"
+            onClick={(event) => {
+              event.preventDefault();
+              cancelPreview();
+              setView("credits");
+            }}
+          >
+            Crediti
+          </a>
+        </footer>
+      )}
     </>
   );
 }
@@ -837,66 +669,6 @@ function PreparationView({ onCancel }: { onCancel: () => void }) {
         Annulla
       </button>
     </section>
-  );
-}
-
-function NumberField({
-  label,
-  value,
-  max,
-  disabled = false,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  max: number;
-  disabled?: boolean;
-  onChange: (value: number) => void;
-}) {
-  const [draft, setDraft] = useState(String(value));
-  const editing = useRef(false);
-  useEffect(() => {
-    if (!editing.current) setDraft(String(value));
-  }, [value]);
-  function commit() {
-    editing.current = false;
-    const parsed = Number(draft);
-    const next =
-      draft.trim() && Number.isFinite(parsed)
-        ? Math.min(max, Math.max(0, Math.round(parsed)))
-        : value;
-    setDraft(String(next));
-    if (next !== value) onChange(next);
-  }
-  return (
-    <label>
-      {label}
-      <span className="number-field">
-        <input
-          type="number"
-          disabled={disabled}
-          inputMode="numeric"
-          min="0"
-          max={max}
-          step="1"
-          value={draft}
-          onFocus={() => {
-            editing.current = true;
-          }}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            const next = event.target.valueAsNumber;
-            if (Number.isInteger(next) && next >= 0 && next <= max)
-              onChange(next);
-          }}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur();
-          }}
-        />
-        <span aria-hidden="true">sec</span>
-      </span>
-    </label>
   );
 }
 
@@ -996,18 +768,33 @@ function SessionView({
         </>
       ) : stage === "active" ? (
         <>
-          <p className="word-position" role="status">
-            {state.role === "intro" ? (
-              "Ascolto integrale"
-            ) : state.role === "review" ? (
-              "Rilettura integrale"
-            ) : (
-              <>
-                {mode === "list" ? "Parola" : "Gruppo"} {state.index + 1} di{" "}
-                {state.total}
-              </>
-            )}
+          <p className="phase-name" role="status">
+            {stageNames[state.role ?? "group"]}
           </p>
+          {(state.role === "group" || !state.role) && (
+            <p className="word-position">
+              {mode === "list" ? "Parola" : "Gruppo"} {state.index + 1} di{" "}
+              {state.total}
+            </p>
+          )}
+          {state.stageDuration !== undefined && (
+            <div
+              className="phase-progress"
+              role="progressbar"
+              aria-label="Durata rimanente della fase"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(
+                (100 * (state.stageRemaining ?? 0)) / state.stageDuration,
+              )}
+            >
+              <span
+                style={{
+                  transform: `scaleX(${(state.stageRemaining ?? 0) / state.stageDuration})`,
+                }}
+              />
+            </div>
+          )}
           {state.error && (
             <p className="notice" role="alert">
               {state.error}

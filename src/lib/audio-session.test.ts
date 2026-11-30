@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioSession } from "./audio-session";
+import { composePhases } from "./three-phase";
 import type { PreparedAudio } from "./prepared-audio";
 const NativeURL = URL;
 const clip: PreparedAudio = {
@@ -219,17 +220,17 @@ describe("single-file audio session", () => {
   });
 });
 
-it("sets native speed with preserved pitch and reports countdowns in real seconds", () => {
+it("ignores legacy native speeds and reports remaining time at 1x", () => {
   const { audio, session, media, at } = setup({ ...clip, playbackRate: 0.5 });
-  expect(audio.playbackRate).toBe(0.5);
+  expect(audio.playbackRate).toBe(1);
   expect(audio.preservesPitch).toBe(true);
   session.start();
   at(1.5);
-  expect(session.getSnapshot().remaining).toBe(3);
+  expect(session.getSnapshot().remaining).toBe(2);
   expect(media.setPositionState).toHaveBeenLastCalledWith({
     duration: 14,
     position: 1.5,
-    playbackRate: 0.5,
+    playbackRate: 1,
   });
   session.dispose();
 });
@@ -372,4 +373,46 @@ it("ignores late playing and volume events after manual pause or disposal", () =
   audio.muted = true;
   audio.dispatchEvent(new Event("volumechange"));
   expect(session.getSnapshot()).toBe(state);
+});
+
+it("tracks phase remaining time across pauses, navigation and hidden playback without counting signals", async () => {
+  const pcm = { sampleRate: 8000, samples: new Int16Array(8000).fill(100) };
+  const phases = composePhases(
+    ["Monday", "Tuesday"],
+    {
+      speech: new Map([
+        ["Monday", pcm],
+        ["Tuesday", pcm],
+      ]),
+    },
+    "en-GB",
+    new AbortController().signal,
+  );
+  const { session, at } = setup(phases);
+  session.start();
+  at(0.2);
+  expect(session.getSnapshot().heardIndices).toEqual([]);
+  expect(session.getSnapshot().role).toBe("intro");
+  expect(session.getSnapshot().stageRemaining).toBeCloseTo(
+    phases.stages![0].end - 0.2,
+  );
+  at(0.4);
+  expect(session.getSnapshot().heardIndices).toEqual([0]);
+  session.pause();
+  const remaining = session.getSnapshot().stageRemaining;
+  expect(session.getSnapshot().phase).toBe("paused");
+  expect(session.getSnapshot().stageRemaining).toBe(remaining);
+  session.navigate(1);
+  expect(session.getSnapshot().role).toBe("group");
+  expect(session.getSnapshot().phase).toBe("paused");
+  session.resume();
+  await Promise.resolve();
+  at(phases.stages![2].start + 0.4);
+  document.dispatchEvent(new Event("visibilitychange"));
+  expect(session.getSnapshot().role).toBe("review");
+  expect(session.getSnapshot().stageRemaining).toBeCloseTo(
+    phases.stages![2].end - phases.stages![2].start - 0.4,
+  );
+  expect(session.getSnapshot().heardIndices).toEqual([0, 1]);
+  session.dispose();
 });

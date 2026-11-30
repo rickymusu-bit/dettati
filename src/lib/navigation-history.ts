@@ -3,7 +3,7 @@ import type { WizardState } from "./word-wizard";
 
 export interface NavigationView
   extends Pick<WizardState, "language" | "step" | "kind" | "themeIds"> {
-  view: "home" | "mode" | "words" | "text" | "library";
+  view: "home" | "mode" | "words" | "text" | "library" | "credits";
   textId?: string;
   libraryQuery?: string;
   libraryFilters?: LibraryFilters;
@@ -36,8 +36,11 @@ export class NavigationHistory {
     private initial: NavigationView,
     private restore: (route: NavigationView) => void,
   ) {
-    this.entries = [{ id: 0, route: copy(initial) }];
+    this.initial =
+      initial.view === "credits" ? { ...initial, view: "home" } : initial;
+    this.entries = [{ id: 0, route: copy(this.initial) }];
     this.write("replaceState", 0);
+    if (initial.view === "credits") this.record(initial);
   }
   start() {
     window.addEventListener("popstate", this.onPop);
@@ -47,12 +50,18 @@ export class NavigationHistory {
   }
   private write(method: "pushState" | "replaceState", id: number) {
     const existing = window.history.state;
+    const url = new URL(window.location.href);
+    url.hash =
+      this.entries.find((entry) => entry.id === id)?.route.view === "credits"
+        ? "crediti"
+        : "";
     window.history[method](
       {
         ...(typeof existing === "object" ? existing : {}),
         [stateKey]: { scope: this.scope, id },
       },
       "",
+      url,
     );
   }
   record(route: NavigationView) {

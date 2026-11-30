@@ -1,6 +1,6 @@
-import { library, punctuated } from "./library";
-import { TempoWorker } from "./tempo";
-import { prepareTextAudio, textPauseSeconds } from "./prepared-text";
+import { library, groupBoundaries } from "./library";
+import { dictationParts } from "./punctuation";
+import { composePhases } from "./three-phase";
 import recordedVoices from "../../shared/tts-voices.json";
 import type { SpeechRequest, Voice } from "./speech";
 import type { SessionSettings } from "./session";
@@ -9,7 +9,7 @@ import type {
   RenderSpeech,
   SpeechSamples,
 } from "./audio-speech";
-import { encodeWav, prepareAudio } from "./prepared-audio";
+import { encodeWav } from "./prepared-audio";
 import { StaticAudioCatalog } from "./static-audio";
 import { canonicalSegment, previewText } from "./predefined-material";
 import { wordKey } from "../../shared/word-key";
@@ -91,59 +91,61 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
         (t) => t.id === settings.textId && t.language === settings.voice.lang,
       );
       if (!text) throw new Error("Seleziona un testo predefinito.");
-      const groups = text.groups[settings.grouping ?? "beginner"];
+      const groups = text.groups.beginner;
       if (segments.join(" ") !== groups.join(" "))
         throw new Error("Gruppi non validi.");
-      if (groups.length > 1000 || textPauseSeconds(groups, settings) > 1200)
+      if (
+        groups.reduce(
+          (n, g) =>
+            n +
+            g
+              .trim()
+              .split(/\s+/u)
+              .filter((w) => /[\p{L}\p{N}]/u.test(w)).length *
+              8,
+          0,
+        ) > 1200
+      )
         throw new Error(
-          "Il dettato supera 20 minuti. Riduci le pause o scegli un testo più breve.",
+          "Il dettato supera 20 minuti. Scegli un testo più breve.",
         );
-      const spoken = groups.map((g) =>
-        settings.spokenPunctuation ? punctuated(g, text.language) : g,
+      const parts = groups.flatMap((g) => dictationParts(g, text.language));
+      const opposite = this.voices().find(
+        (v) => v.lang === settings.voice.lang && v.id !== settings.voice.id,
       );
-      const loaded = await this.load(
-        [text.text, ...spoken],
+      if (!opposite)
+        throw new Error("Voce per la punteggiatura non disponibile.");
+      const speech = await this.load(
+        [
+          text.text,
+          ...parts.filter((p) => p.kind === "speech").map((p) => p.text),
+        ],
         settings.voice,
         signal,
       );
-      const marks = this.catalog.marks(text.text, settings.voice);
-      if (!marks || marks.length !== text.units.length)
-        throw new Error("Riferimenti audio non disponibili.");
-      const worker = new TempoWorker(signal);
-      try {
-        return await prepareTextAudio(
-          text,
-          groups,
-          {
-            full: loaded.get(wordKey(text.text))!,
-            marks,
-            groups: new Map(spoken.map((g) => [g, loaded.get(wordKey(g))!])),
-          },
-          settings,
-          signal,
-          (pcm, rate) => worker.stretch(pcm, rate),
-        );
-      } finally {
-        worker.dispose();
-      }
-    }
-    const pauses =
-      (settings.repeatPause * (settings.repetitions - 1) +
-        settings.writePause) *
-      segments.length;
-    if (pauses > 1200 || segments.length > 1000)
-      throw new Error(
-        "Il dettato è troppo lungo. Riduci le parole o le pause.",
+      const punctuation = await this.load(
+        parts.filter((p) => p.kind === "punctuation").map((p) => p.text),
+        opposite,
+        signal,
       );
-    const material = await this.load(segments, settings.voice, signal);
-    return prepareAudio(
-      async (text) => material.get(wordKey(text))!,
-      segments,
-      settings,
-      signal,
-      progress,
-      settings.rate,
-    );
+      const fullMarks = this.catalog.marks(text.text, settings.voice);
+      const marks =
+        fullMarks &&
+        groupBoundaries(text, groups)
+          .slice(0, -1)
+          .map((i) => fullMarks[i]);
+      return composePhases(
+        groups,
+        { speech, punctuation, full: speech.get(wordKey(text.text)), marks },
+        text.language,
+        signal,
+      );
+    }
+    if (segments.length * 8 > 1200)
+      throw new Error("Il dettato supera 20 minuti. Seleziona meno parole.");
+    const speech = await this.load(segments, settings.voice, signal);
+    progress(segments.length);
+    return composePhases(segments, { speech }, settings.voice.lang, signal);
   }
   async preloadPreview(voice: Voice, signal: AbortSignal) {
     await this.load([previewText[voice.lang.split("-")[0]]], voice, signal);
@@ -162,7 +164,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
         encodeWav([pcm.samples], pcm.sampleRate),
       );
       preview.audio.src = preview.url;
-      preview.audio.playbackRate = request.rate;
+      preview.audio.playbackRate = 1;
       preview.audio.preservesPitch = true;
       preview.audio.onended = () => {
         if (this.preview === preview) {

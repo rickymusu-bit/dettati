@@ -40,6 +40,6 @@ const index = await readManifest(directory);
     );
   }
   console.log(
-    `Catalogo audio verificato: ${entries.length} registrazioni, otto voci.`,
+    `Catalogo audio verificato: ${entries.length} registrazioni, ${tools.voices.length} voci.`,
   );
 }
