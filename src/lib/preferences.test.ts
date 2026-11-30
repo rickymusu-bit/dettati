@@ -16,12 +16,12 @@ describe("preferences", () => {
       ...defaults,
       lang: "en-GB",
       voiceId: "local-uk",
-      rate: 1.2,
+      rate: 1,
     });
     expect(loadPreferences()).toMatchObject({
       lang: "en-GB",
       voiceId: "local-uk",
-      rate: 1.2,
+      rate: 1,
     });
     expect(
       Object.keys(JSON.parse(localStorage.getItem(preferencesKey)!)),
@@ -74,13 +74,13 @@ describe("preferences", () => {
       collectionId: "home",
       collectionLanguage: "fr",
       vocabularyLevel: "hard",
-      wordCount: 7,
+      wordCount: 0,
     });
     expect(loadPreferences()).toMatchObject({
       collectionId: "home",
       collectionLanguage: "fr",
       vocabularyLevel: "hard",
-      wordCount: 7,
+      wordCount: 0,
     });
   });
   it("migrates old custom preferences without restoring custom input", () => {
@@ -110,7 +110,7 @@ it.each([false, true])(
   },
 );
 
-it("migrates old precise settings as overrides while adding the beginner preset and text defaults", () => {
+it("discards obsolete pacing overrides and keeps the natural fixed rhythm", () => {
   localStorage.setItem(
     preferencesKey,
     JSON.stringify({
@@ -126,11 +126,11 @@ it("migrates old precise settings as overrides while adding the beginner preset 
   expect(loadPreferences()).toMatchObject({
     difficulty: "beginner",
     grouping: "beginner",
-    rate: 1.2,
+    rate: 1,
     repetitions: 1,
-    repeatPause: 9,
-    writePause: 17,
-    wordCount: 7,
+    repeatPause: 0,
+    writePause: 8,
+    wordCount: 0,
     lang: "de-DE",
     voiceId: "old",
     initialReading: true,

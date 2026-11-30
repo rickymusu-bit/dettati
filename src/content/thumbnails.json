@@ -1,0 +1,425 @@
+{
+  "en-GB": {
+    "artId": "hay",
+    "crop": {
+      "x": 0.0,
+      "y": 0.04710144927536236,
+      "width": 1,
+      "height": 0.9057971014492753
+    }
+  },
+  "fr": {
+    "artId": "city",
+    "crop": {
+      "x": 0.0,
+      "y": 0.08750000000000002,
+      "width": 1,
+      "height": 0.825
+    }
+  },
+  "de-DE": {
+    "artId": "horses",
+    "crop": {
+      "x": 0.04099999999999998,
+      "y": 0.0,
+      "width": 0.918,
+      "height": 1
+    }
+  },
+  "words": {
+    "artId": "school",
+    "crop": {
+      "x": 0.022999999999999965,
+      "y": 0.0,
+      "width": 0.9540000000000001,
+      "height": 1
+    }
+  },
+  "text": {
+    "artId": "letter",
+    "crop": {
+      "x": 0.0,
+      "y": 0.26093750000000004,
+      "width": 1,
+      "height": 0.47812499999999997
+    }
+  },
+  "mix": {
+    "artId": "fruit",
+    "crop": {
+      "x": 0.014000000000000012,
+      "y": 0.0,
+      "width": 0.972,
+      "height": 1
+    }
+  },
+  "calendar": {
+    "artId": "magpie",
+    "crop": {
+      "x": 0.0,
+      "y": 0.03959484346224679,
+      "width": 1,
+      "height": 0.9208103130755064
+    }
+  },
+  "weather": {
+    "artId": "magpie",
+    "crop": {
+      "x": 0.0,
+      "y": 0.03959484346224679,
+      "width": 1,
+      "height": 0.9208103130755064
+    }
+  },
+  "colors": {
+    "artId": "horses",
+    "crop": {
+      "x": 0.04099999999999998,
+      "y": 0.0,
+      "width": 0.918,
+      "height": 1
+    }
+  },
+  "home": {
+    "artId": "bedroom",
+    "crop": {
+      "x": 0.0,
+      "y": 0.09947916666666667,
+      "width": 1,
+      "height": 0.8010416666666667
+    }
+  },
+  "numbers": {
+    "artId": "astronomer",
+    "crop": {
+      "x": 0.0,
+      "y": 0.22500000000000003,
+      "width": 1,
+      "height": 0.5499999999999999
+    }
+  },
+  "family": {
+    "artId": "bath",
+    "crop": {
+      "x": 0.0,
+      "y": 0.2953125,
+      "width": 1,
+      "height": 0.409375
+    }
+  },
+  "body": {
+    "artId": "bath",
+    "crop": {
+      "x": 0.0,
+      "y": 0.2953125,
+      "width": 1,
+      "height": 0.409375
+    }
+  },
+  "clothes": {
+    "artId": "city",
+    "crop": {
+      "x": 0.0,
+      "y": 0.08750000000000002,
+      "width": 1,
+      "height": 0.825
+    }
+  },
+  "food": {
+    "artId": "fruit",
+    "crop": {
+      "x": 0.014000000000000012,
+      "y": 0.0,
+      "width": 0.972,
+      "height": 1
+    }
+  },
+  "animals": {
+    "artId": "horses",
+    "crop": {
+      "x": 0.04099999999999998,
+      "y": 0.0,
+      "width": 0.918,
+      "height": 1
+    }
+  },
+  "school": {
+    "artId": "school",
+    "crop": {
+      "x": 0.022999999999999965,
+      "y": 0.0,
+      "width": 0.9540000000000001,
+      "height": 1
+    }
+  },
+  "professions": {
+    "artId": "gleaners",
+    "crop": {
+      "x": 0.0,
+      "y": 0.08193979933110368,
+      "width": 1,
+      "height": 0.8361204013377926
+    }
+  },
+  "city": {
+    "artId": "city",
+    "crop": {
+      "x": 0.0,
+      "y": 0.08750000000000002,
+      "width": 1,
+      "height": 0.825
+    }
+  },
+  "transport": {
+    "artId": "station",
+    "crop": {
+      "x": 0.0,
+      "y": 0.07983193277310924,
+      "width": 1,
+      "height": 0.8403361344537815
+    }
+  },
+  "geography": {
+    "artId": "hay",
+    "crop": {
+      "x": 0.0,
+      "y": 0.04710144927536236,
+      "width": 1,
+      "height": 0.9057971014492753
+    }
+  },
+  "nature": {
+    "artId": "flowers",
+    "crop": {
+      "x": 0.0,
+      "y": 0.2505208333333333,
+      "width": 1,
+      "height": 0.49895833333333334
+    }
+  },
+  "sports": {
+    "artId": "sports",
+    "crop": {
+      "x": 0.0,
+      "y": 0.25625,
+      "width": 1,
+      "height": 0.4875
+    }
+  },
+  "leisure": {
+    "artId": "swing",
+    "crop": {
+      "x": 0.0,
+      "y": 0.26093750000000004,
+      "width": 1,
+      "height": 0.47812499999999997
+    }
+  },
+  "technology": {
+    "artId": "station",
+    "crop": {
+      "x": 0.0,
+      "y": 0.07983193277310924,
+      "width": 1,
+      "height": 0.8403361344537815
+    }
+  },
+  "health": {
+    "artId": "bath",
+    "crop": {
+      "x": 0.0,
+      "y": 0.2953125,
+      "width": 1,
+      "height": 0.409375
+    }
+  },
+  "emotions": {
+    "artId": "scream",
+    "crop": {
+      "x": 0.0,
+      "y": 0.24739583333333337,
+      "width": 1,
+      "height": 0.5052083333333333
+    }
+  },
+  "actions": {
+    "artId": "gleaners",
+    "crop": {
+      "x": 0.0,
+      "y": 0.08193979933110368,
+      "width": 1,
+      "height": 0.8361204013377926
+    }
+  },
+  "descriptions": {
+    "artId": "swing",
+    "crop": {
+      "x": 0.0,
+      "y": 0.26093750000000004,
+      "width": 1,
+      "height": 0.47812499999999997
+    }
+  },
+  "position": {
+    "artId": "city",
+    "crop": {
+      "x": 0.0,
+      "y": 0.08750000000000002,
+      "width": 1,
+      "height": 0.825
+    }
+  },
+  "communication": {
+    "artId": "letter",
+    "crop": {
+      "x": 0.0,
+      "y": 0.26093750000000004,
+      "width": 1,
+      "height": 0.47812499999999997
+    }
+  },
+  "orthography": {
+    "artId": "school",
+    "crop": {
+      "x": 0.022999999999999965,
+      "y": 0.0,
+      "width": 0.9540000000000001,
+      "height": 1
+    }
+  },
+  "text:en-rabbit-home": {
+    "artId": "rabbit",
+    "crop": {
+      "x": 0.0,
+      "y": 0.15054460580912865,
+      "width": 1,
+      "height": 0.6989107883817427
+    }
+  },
+  "text:en-alice-bank": {
+    "artId": "alice",
+    "crop": {
+      "x": 0.0,
+      "y": 0.29583333333333334,
+      "width": 1,
+      "height": 0.4083333333333333
+    }
+  },
+  "text:en-happy-thought": {
+    "artId": "hay",
+    "crop": {
+      "x": 0.0,
+      "y": 0.04710144927536236,
+      "width": 1,
+      "height": 0.9057971014492753
+    }
+  },
+  "text:en-austen-neighbour": {
+    "artId": "letter",
+    "crop": {
+      "x": 0.0,
+      "y": 0.26093750000000004,
+      "width": 1,
+      "height": 0.47812499999999997
+    }
+  },
+  "text:en-hedgehog-spines": {
+    "artId": "horses",
+    "crop": {
+      "x": 0.04099999999999998,
+      "y": 0.0,
+      "width": 0.918,
+      "height": 1
+    }
+  },
+  "text:fr-chaperon": {
+    "artId": "red",
+    "crop": {
+      "x": 0.0,
+      "y": 0.25,
+      "width": 1,
+      "height": 0.5
+    }
+  },
+  "text:fr-cigale": {
+    "artId": "magpie",
+    "crop": {
+      "x": 0.0,
+      "y": 0.03959484346224679,
+      "width": 1,
+      "height": 0.9208103130755064
+    }
+  },
+  "text:fr-corbeau": {
+    "artId": "fruit",
+    "crop": {
+      "x": 0.014000000000000012,
+      "y": 0.0,
+      "width": 0.972,
+      "height": 1
+    }
+  },
+  "text:fr-fogg": {
+    "artId": "city",
+    "crop": {
+      "x": 0.0,
+      "y": 0.08750000000000002,
+      "width": 1,
+      "height": 0.825
+    }
+  },
+  "text:fr-arc-en-ciel": {
+    "artId": "magpie",
+    "crop": {
+      "x": 0.0,
+      "y": 0.03959484346224679,
+      "width": 1,
+      "height": 0.9208103130755064
+    }
+  },
+  "text:de-brei": {
+    "artId": "fruit",
+    "crop": {
+      "x": 0.014000000000000012,
+      "y": 0.0,
+      "width": 0.972,
+      "height": 1
+    }
+  },
+  "text:de-bremen": {
+    "artId": "horses",
+    "crop": {
+      "x": 0.04099999999999998,
+      "y": 0.0,
+      "width": 0.918,
+      "height": 1
+    }
+  },
+  "text:de-gefunden": {
+    "artId": "flowers",
+    "crop": {
+      "x": 0.0,
+      "y": 0.2505208333333333,
+      "width": 1,
+      "height": 0.49895833333333334
+    }
+  },
+  "text:de-verwandlung": {
+    "artId": "bedroom",
+    "crop": {
+      "x": 0.0,
+      "y": 0.09947916666666667,
+      "width": 1,
+      "height": 0.8010416666666667
+    }
+  },
+  "text:de-eichhoernchen": {
+    "artId": "hay",
+    "crop": {
+      "x": 0.0,
+      "y": 0.04710144927536236,
+      "width": 1,
+      "height": 0.9057971014492753
+    }
+  }
+}

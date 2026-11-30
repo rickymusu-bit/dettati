@@ -11,12 +11,14 @@
     "test:watch": "vitest",
     "audio:plan": "node scripts/generate-audio.mjs --dry-run",
     "audio:generate": "node scripts/generate-audio.mjs",
-    "audio:check": "node scripts/check-audio.mjs"
+    "audio:check": "node scripts/check-audio.mjs",
+    "media:editor": "node scripts/media-editor.mjs",
+    "media:import": "node scripts/import-thumbnails.mjs",
+    "audio:prune": "node scripts/prune-audio.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "soundtouchjs": "0.3.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.0",

@@ -1,3 +1,4 @@
+import { dictationParts } from "./punctuation";
 import data from "../content/library.json";
 import type { Difficulty } from "./difficulty";
 export const library = data;
@@ -39,6 +40,20 @@ export function textGroups(
   difficulty: Difficulty,
 ): string[] {
   return text.groups[difficulty];
+}
+export function groupBoundaries(text: LibraryText, groups: readonly string[]) {
+  const boundaries = [0];
+  let unit = 0;
+  for (const group of groups) {
+    let consumed = "";
+    while (unit < text.units.length && consumed.length < group.length)
+      consumed += (consumed ? " " : "") + text.units[unit++];
+    if (consumed !== group)
+      throw new Error("Gruppi non allineati al testo originale.");
+    boundaries.push(unit);
+  }
+  if (unit !== text.units.length) throw new Error("Testo incompleto.");
+  return boundaries;
 }
 export const facetNames = {
   audience: "Destinatari",
@@ -85,78 +100,13 @@ export function filterLibrary(
       ),
   );
 }
-const punctuation: Record<string, Record<string, string>> = {
-  en: {
-    ".": "full stop",
-    ",": "comma",
-    ";": "semicolon",
-    ":": "colon",
-    "?": "question mark",
-    "!": "exclamation mark",
-    "—": "dash",
-    '"': "quotation marks",
-    "(": "open bracket",
-    ")": "close bracket",
-  },
-  fr: {
-    ".": "point",
-    ",": "virgule",
-    ";": "point-virgule",
-    ":": "deux-points",
-    "?": "point d’interrogation",
-    "!": "point d’exclamation",
-    "—": "tiret",
-    "«": "ouvrez les guillemets",
-    "»": "fermez les guillemets",
-    '"': "guillemets",
-    "(": "ouvrez la parenthèse",
-    ")": "fermez la parenthèse",
-  },
-  es: {
-    ".": "punto",
-    ",": "coma",
-    ";": "punto y coma",
-    ":": "dos puntos",
-    "?": "cierre de interrogación",
-    "¿": "apertura de interrogación",
-    "!": "cierre de exclamación",
-    "¡": "apertura de exclamación",
-    "—": "raya",
-    '"': "comillas",
-    "(": "abrir paréntesis",
-    ")": "cerrar paréntesis",
-  },
-  de: {
-    ".": "Punkt",
-    ",": "Komma",
-    ";": "Semikolon",
-    ":": "Doppelpunkt",
-    "?": "Fragezeichen",
-    "!": "Ausrufezeichen",
-    "—": "Gedankenstrich",
-    "»": "Anführungszeichen",
-    "«": "Anführungszeichen",
-    "„": "Anführungszeichen",
-    "“": "Anführungszeichen",
-    '"': "Anführungszeichen",
-    "(": "Klammer auf",
-    ")": "Klammer zu",
-  },
-};
-export function punctuated(text: string, locale: string) {
-  const names = punctuation[locale.split("-")[0]];
-  return text
-    .replace(/[.,;:?!¿¡—"«»„“()]/gu, (c) => ` ${names[c] ?? c} `)
-    .replace(/\s+/gu, " ")
-    .trim();
-}
 export function catalogTextSegments(locale: string): string[] {
   return library
     .filter((t) => t.language === locale)
     .flatMap((t) => [
       t.text,
-      ...Object.values(t.groups)
-        .flat()
-        .flatMap((g) => [g, punctuated(g, locale)]),
+      ...t.groups.beginner.flatMap((g) =>
+        dictationParts(g, locale).map((p) => p.text),
+      ),
     ]);
 }

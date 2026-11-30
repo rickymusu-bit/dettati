@@ -1,0 +1,824 @@
+{
+  "en-GB": {
+    "calendar.days": [
+      "A1",
+      "A1"
+    ],
+    "calendar.months": [
+      "A1",
+      "A1"
+    ],
+    "calendar.relative": [
+      "A1",
+      "A1"
+    ],
+    "calendar.time": [
+      "A1",
+      "B1"
+    ],
+    "calendar.seasons": [
+      "A1",
+      "A1"
+    ],
+    "calendar.hours": [
+      "A1",
+      "A2"
+    ],
+    "weather.sky": [
+      "A1",
+      "B1"
+    ],
+    "weather.phenomena": [
+      "A2",
+      "C1"
+    ],
+    "home.furniture": [
+      "A1",
+      "B2"
+    ],
+    "home.rooms": [
+      "A1",
+      "A1"
+    ],
+    "home.appliances": [
+      "A1",
+      "A2"
+    ],
+    "home.objects": [
+      "A1",
+      "B2"
+    ],
+    "colors.colors": [
+      "A1",
+      "A1"
+    ],
+    "colors.shades": [
+      "A2",
+      "C1"
+    ],
+    "colors.shapes": [
+      "A1",
+      "B1"
+    ],
+    "numbers.cardinals": [
+      "A1",
+      "A1"
+    ],
+    "numbers.ordinals": [
+      "A1",
+      "B1"
+    ],
+    "numbers.decimals": [
+      "A1",
+      "B1"
+    ],
+    "family.relatives": [
+      "A1",
+      "B1"
+    ],
+    "family.relationships": [
+      "A1",
+      "B1"
+    ],
+    "body.parts": [
+      "A1",
+      "B1"
+    ],
+    "body.organs": [
+      "A1",
+      "B1"
+    ],
+    "body.appearance": [
+      "A1",
+      "B1"
+    ],
+    "clothes.clothes": [
+      "A1",
+      "B1"
+    ],
+    "clothes.shoes": [
+      "A1",
+      "B1"
+    ],
+    "food.fruit": [
+      "A1",
+      "B1"
+    ],
+    "food.drinks": [
+      "A1",
+      "B1"
+    ],
+    "food.meals": [
+      "A1",
+      "B1"
+    ],
+    "animals.pets": [
+      "A1",
+      "B1"
+    ],
+    "animals.wild": [
+      "A1",
+      "B1"
+    ],
+    "animals.sea": [
+      "A1",
+      "B1"
+    ],
+    "school.subjects": [
+      "A1",
+      "B1"
+    ],
+    "school.materials": [
+      "A1",
+      "B1"
+    ],
+    "professions.jobs": [
+      "A1",
+      "B2"
+    ],
+    "professions.workplaces": [
+      "A1",
+      "B2"
+    ],
+    "city.buildings": [
+      "A1",
+      "B1"
+    ],
+    "city.shops": [
+      "A1",
+      "B1"
+    ],
+    "transport.vehicles": [
+      "A1",
+      "B1"
+    ],
+    "transport.travel": [
+      "A1",
+      "B1"
+    ],
+    "geography.countries": [
+      "A1",
+      "B1"
+    ],
+    "geography.landscapes": [
+      "A1",
+      "B1"
+    ],
+    "nature.plants": [
+      "A1",
+      "B1"
+    ],
+    "nature.environment": [
+      "A1",
+      "B1"
+    ],
+    "sports.disciplines": [
+      "A1",
+      "B1"
+    ],
+    "sports.equipment": [
+      "A1",
+      "B1"
+    ],
+    "leisure.hobbies": [
+      "A1",
+      "B1"
+    ],
+    "leisure.arts": [
+      "A1",
+      "B1"
+    ],
+    "technology.devices": [
+      "A1",
+      "B2"
+    ],
+    "technology.internet": [
+      "A1",
+      "B2"
+    ],
+    "health.symptoms": [
+      "A1",
+      "B2"
+    ],
+    "health.hygiene": [
+      "A1",
+      "B2"
+    ],
+    "emotions.feelings": [
+      "A1",
+      "B1"
+    ],
+    "emotions.moods": [
+      "A1",
+      "B1"
+    ],
+    "actions.daily": [
+      "A1",
+      "B1"
+    ],
+    "actions.movement": [
+      "A1",
+      "B1"
+    ],
+    "descriptions.physical": [
+      "A1",
+      "B1"
+    ],
+    "descriptions.character": [
+      "A1",
+      "B1"
+    ],
+    "position.prepositions": [
+      "A1",
+      "B1"
+    ],
+    "position.directions": [
+      "A1",
+      "B1"
+    ],
+    "communication.greetings": [
+      "A1",
+      "B1"
+    ],
+    "communication.politeness": [
+      "A1",
+      "B1"
+    ],
+    "orthography.silent": [
+      "A2",
+      "B2"
+    ],
+    "orthography.homophones": [
+      "A2",
+      "B2"
+    ],
+    "orthography.doubles": [
+      "A2",
+      "B2"
+    ],
+    "orthography.verbs": [
+      "A2",
+      "B2"
+    ],
+    "orthography.plurals": [
+      "A2",
+      "B2"
+    ],
+    "orthography.ough": [
+      "A2",
+      "B2"
+    ],
+    "orthography.british": [
+      "A2",
+      "B2"
+    ]
+  },
+  "fr": {
+    "calendar.days": [
+      "A1",
+      "A1"
+    ],
+    "calendar.months": [
+      "A1",
+      "A1"
+    ],
+    "calendar.relative": [
+      "A1",
+      "A1"
+    ],
+    "calendar.time": [
+      "A1",
+      "B1"
+    ],
+    "calendar.seasons": [
+      "A1",
+      "A1"
+    ],
+    "calendar.hours": [
+      "A1",
+      "A2"
+    ],
+    "weather.sky": [
+      "A1",
+      "B1"
+    ],
+    "weather.phenomena": [
+      "A2",
+      "C1"
+    ],
+    "home.furniture": [
+      "A1",
+      "B2"
+    ],
+    "home.rooms": [
+      "A1",
+      "A1"
+    ],
+    "home.appliances": [
+      "A1",
+      "A2"
+    ],
+    "home.objects": [
+      "A1",
+      "B2"
+    ],
+    "colors.colors": [
+      "A1",
+      "A1"
+    ],
+    "colors.shades": [
+      "A2",
+      "C1"
+    ],
+    "colors.shapes": [
+      "A1",
+      "B1"
+    ],
+    "numbers.cardinals": [
+      "A1",
+      "A1"
+    ],
+    "numbers.ordinals": [
+      "A1",
+      "B1"
+    ],
+    "numbers.decimals": [
+      "A1",
+      "B1"
+    ],
+    "family.relatives": [
+      "A1",
+      "B1"
+    ],
+    "family.relationships": [
+      "A1",
+      "B1"
+    ],
+    "body.parts": [
+      "A1",
+      "B1"
+    ],
+    "body.organs": [
+      "A1",
+      "B1"
+    ],
+    "body.appearance": [
+      "A1",
+      "B1"
+    ],
+    "clothes.clothes": [
+      "A1",
+      "B1"
+    ],
+    "clothes.shoes": [
+      "A1",
+      "B1"
+    ],
+    "food.fruit": [
+      "A1",
+      "B1"
+    ],
+    "food.drinks": [
+      "A1",
+      "B1"
+    ],
+    "food.meals": [
+      "A1",
+      "B1"
+    ],
+    "animals.pets": [
+      "A1",
+      "B1"
+    ],
+    "animals.wild": [
+      "A1",
+      "B1"
+    ],
+    "animals.sea": [
+      "A1",
+      "B1"
+    ],
+    "school.subjects": [
+      "A1",
+      "B1"
+    ],
+    "school.materials": [
+      "A1",
+      "B1"
+    ],
+    "professions.jobs": [
+      "A1",
+      "B2"
+    ],
+    "professions.workplaces": [
+      "A1",
+      "B2"
+    ],
+    "city.buildings": [
+      "A1",
+      "B1"
+    ],
+    "city.shops": [
+      "A1",
+      "B1"
+    ],
+    "transport.vehicles": [
+      "A1",
+      "B1"
+    ],
+    "transport.travel": [
+      "A1",
+      "B1"
+    ],
+    "geography.countries": [
+      "A1",
+      "B1"
+    ],
+    "geography.landscapes": [
+      "A1",
+      "B1"
+    ],
+    "nature.plants": [
+      "A1",
+      "B1"
+    ],
+    "nature.environment": [
+      "A1",
+      "B1"
+    ],
+    "sports.disciplines": [
+      "A1",
+      "B1"
+    ],
+    "sports.equipment": [
+      "A1",
+      "B1"
+    ],
+    "leisure.hobbies": [
+      "A1",
+      "B1"
+    ],
+    "leisure.arts": [
+      "A1",
+      "B1"
+    ],
+    "technology.devices": [
+      "A1",
+      "B2"
+    ],
+    "technology.internet": [
+      "A1",
+      "B2"
+    ],
+    "health.symptoms": [
+      "A1",
+      "B2"
+    ],
+    "health.hygiene": [
+      "A1",
+      "B2"
+    ],
+    "emotions.feelings": [
+      "A1",
+      "B1"
+    ],
+    "emotions.moods": [
+      "A1",
+      "B1"
+    ],
+    "actions.daily": [
+      "A1",
+      "B1"
+    ],
+    "actions.movement": [
+      "A1",
+      "B1"
+    ],
+    "descriptions.physical": [
+      "A1",
+      "B1"
+    ],
+    "descriptions.character": [
+      "A1",
+      "B1"
+    ],
+    "position.prepositions": [
+      "A1",
+      "B1"
+    ],
+    "position.directions": [
+      "A1",
+      "B1"
+    ],
+    "communication.greetings": [
+      "A1",
+      "B1"
+    ],
+    "communication.politeness": [
+      "A1",
+      "B1"
+    ],
+    "orthography.accents": [
+      "A2",
+      "B2"
+    ],
+    "orthography.diaeresis": [
+      "A2",
+      "B2"
+    ],
+    "orthography.silent": [
+      "A2",
+      "B2"
+    ],
+    "orthography.homophones": [
+      "A2",
+      "B2"
+    ],
+    "orthography.nasals": [
+      "A2",
+      "B2"
+    ],
+    "orthography.doubles": [
+      "A2",
+      "B2"
+    ],
+    "orthography.plurals": [
+      "A2",
+      "B2"
+    ]
+  },
+  "de-DE": {
+    "calendar.days": [
+      "A1",
+      "A1"
+    ],
+    "calendar.months": [
+      "A1",
+      "A1"
+    ],
+    "calendar.relative": [
+      "A1",
+      "A1"
+    ],
+    "calendar.time": [
+      "A1",
+      "B1"
+    ],
+    "calendar.seasons": [
+      "A1",
+      "A1"
+    ],
+    "calendar.hours": [
+      "A1",
+      "A2"
+    ],
+    "weather.sky": [
+      "A1",
+      "B1"
+    ],
+    "weather.phenomena": [
+      "A2",
+      "C1"
+    ],
+    "home.furniture": [
+      "A1",
+      "B2"
+    ],
+    "home.rooms": [
+      "A1",
+      "A1"
+    ],
+    "home.appliances": [
+      "A1",
+      "A2"
+    ],
+    "home.objects": [
+      "A1",
+      "B2"
+    ],
+    "colors.colors": [
+      "A1",
+      "A1"
+    ],
+    "colors.shades": [
+      "A2",
+      "C1"
+    ],
+    "colors.shapes": [
+      "A1",
+      "B1"
+    ],
+    "numbers.cardinals": [
+      "A1",
+      "A1"
+    ],
+    "numbers.ordinals": [
+      "A1",
+      "B1"
+    ],
+    "numbers.decimals": [
+      "A1",
+      "B1"
+    ],
+    "family.relatives": [
+      "A1",
+      "B1"
+    ],
+    "family.relationships": [
+      "A1",
+      "B1"
+    ],
+    "body.parts": [
+      "A1",
+      "B1"
+    ],
+    "body.organs": [
+      "A1",
+      "B1"
+    ],
+    "body.appearance": [
+      "A1",
+      "B1"
+    ],
+    "clothes.clothes": [
+      "A1",
+      "B1"
+    ],
+    "clothes.shoes": [
+      "A1",
+      "B1"
+    ],
+    "food.fruit": [
+      "A1",
+      "B1"
+    ],
+    "food.drinks": [
+      "A1",
+      "B1"
+    ],
+    "food.meals": [
+      "A1",
+      "B1"
+    ],
+    "animals.pets": [
+      "A1",
+      "B1"
+    ],
+    "animals.wild": [
+      "A1",
+      "B1"
+    ],
+    "animals.sea": [
+      "A1",
+      "B1"
+    ],
+    "school.subjects": [
+      "A1",
+      "B1"
+    ],
+    "school.materials": [
+      "A1",
+      "B1"
+    ],
+    "professions.jobs": [
+      "A1",
+      "B2"
+    ],
+    "professions.workplaces": [
+      "A1",
+      "B2"
+    ],
+    "city.buildings": [
+      "A1",
+      "B1"
+    ],
+    "city.shops": [
+      "A1",
+      "B1"
+    ],
+    "transport.vehicles": [
+      "A1",
+      "B1"
+    ],
+    "transport.travel": [
+      "A1",
+      "B1"
+    ],
+    "geography.countries": [
+      "A1",
+      "B1"
+    ],
+    "geography.landscapes": [
+      "A1",
+      "B1"
+    ],
+    "nature.plants": [
+      "A1",
+      "B1"
+    ],
+    "nature.environment": [
+      "A1",
+      "B1"
+    ],
+    "sports.disciplines": [
+      "A1",
+      "B1"
+    ],
+    "sports.equipment": [
+      "A1",
+      "B1"
+    ],
+    "leisure.hobbies": [
+      "A1",
+      "B1"
+    ],
+    "leisure.arts": [
+      "A1",
+      "B1"
+    ],
+    "technology.devices": [
+      "A1",
+      "B2"
+    ],
+    "technology.internet": [
+      "A1",
+      "B2"
+    ],
+    "health.symptoms": [
+      "A1",
+      "B2"
+    ],
+    "health.hygiene": [
+      "A1",
+      "B2"
+    ],
+    "emotions.feelings": [
+      "A1",
+      "B1"
+    ],
+    "emotions.moods": [
+      "A1",
+      "B1"
+    ],
+    "actions.daily": [
+      "A1",
+      "B1"
+    ],
+    "actions.movement": [
+      "A1",
+      "B1"
+    ],
+    "descriptions.physical": [
+      "A1",
+      "B1"
+    ],
+    "descriptions.character": [
+      "A1",
+      "B1"
+    ],
+    "position.prepositions": [
+      "A1",
+      "B1"
+    ],
+    "position.directions": [
+      "A1",
+      "B1"
+    ],
+    "communication.greetings": [
+      "A1",
+      "B1"
+    ],
+    "communication.politeness": [
+      "A1",
+      "B1"
+    ],
+    "orthography.nouns": [
+      "A2",
+      "B2"
+    ],
+    "orthography.umlaut": [
+      "A2",
+      "B2"
+    ],
+    "orthography.s": [
+      "A2",
+      "B2"
+    ],
+    "orthography.ieei": [
+      "A2",
+      "B2"
+    ],
+    "orthography.chsch": [
+      "A2",
+      "B2"
+    ],
+    "orthography.compounds": [
+      "A2",
+      "B2"
+    ],
+    "orthography.doubles": [
+      "A2",
+      "B2"
+    ]
+  }
+}

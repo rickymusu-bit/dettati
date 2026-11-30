@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Miniature — Dettati</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        17px Helvetica,
+        Arial,
+        sans-serif;
+      color: #40232b;
+      background: #faf8f5;
+      margin: 0;
+      padding: 1.5rem;
+    }
+    main {
+      max-width: 1100px;
+      margin: auto;
+    }
+    h1 {
+      font-size: 1.8rem;
+    }
+    label {
+      display: block;
+      margin: 0.7rem 0;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      padding: 0.6rem;
+      border: 1px solid #bbaeb1;
+      border-radius: 0.4rem;
+      max-width: 100%;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      background: #fff;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #741c37;
+      color: #fff;
+    }
+    fieldset {
+      border: 1px solid #d0c4c7;
+      border-radius: 0.5rem;
+      margin: 1rem 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/10;
+      touch-action: none;
+      background: #eee;
+      cursor: move;
+    }
+    canvas:focus {
+      outline: 3px solid #741c37;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+    }
+    .preview {
+      width: 100%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+    }
+    .mobile {
+      max-width: 280px;
+    }
+    .metadata {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .metadata input {
+      width: 100%;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    #status {
+      min-height: 1.5em;
+    }
+    details {
+      margin: 1rem 0;
+    }
+    @media (max-width: 700px) {
+      .grid,
+      .metadata {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <main>
+    <h1>Miniature</h1>
+    <p>
+      Scegli la card e l’opera. Trascina il ritaglio o usa le frecce; regola lo
+      zoom. Esporta e importa il pacchetto nel repository per pubblicare.
+    </p>
+    <div class="grid">
+      <section>
+        <label>Card<select id="card"></select></label
+        ><label>Opera<select id="art"></select></label
+        ><label
+          >Zoom
+          <input
+            id="zoom"
+            type="range"
+            min="1"
+            max="6"
+            step=".01"
+            value="1" /></label
+        ><button id="reset">Ripristina ritaglio</button>
+        <details>
+          <summary>Aggiungi un’immagine</summary>
+          <p>
+            Usa un file autorizzato. Per statue e architettura verifica anche i
+            diritti della fotografia.
+          </p>
+          <label
+            >File<input
+              id="upload"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+          /></label>
+          <div class="metadata">
+            <label>Identificativo<input id="id" pattern="[a-z0-9-]+" /></label
+            ><label
+              >Tipo<select id="type">
+                <option>Dipinto</option>
+                <option>Statua</option>
+                <option>Monumento</option>
+                <option>Architettura</option>
+                <option>Illustrazione</option>
+              </select></label
+            >
+            <label>Titolo<input id="title" /></label
+            ><label>Autore dell’opera<input id="artist" /></label
+            ><label>Anno<input id="year" /></label
+            ><label>Collezione / luogo<input id="collection" /></label
+            ><label
+              >Fotografo / autore dell’immagine<input
+                id="photographer" /></label
+            ><label>Diritti dell’opera<input id="workRights" /></label
+            ><label>Licenza dell’immagine<input id="license" /></label
+            ><label>URL licenza<input id="licenseUrl" type="url" /></label
+            ><label>URL fonte<input id="source" type="url" /></label
+            ><label
+              >URL immagine completa<input id="original" type="url"
+            /></label>
+          </div>
+          <button id="add">Aggiungi opera</button>
+        </details>
+        <div class="actions">
+          <button id="export" class="primary">Esporta modifiche</button
+          ><button id="discard">Scarta bozza locale</button>
+        </div>
+        <p id="status" role="status"></p>
+      </section>
+      <section>
+        <canvas
+          id="crop"
+          width="960"
+          height="600"
+          tabindex="0"
+          role="img"
+          aria-label="Ritaglio della miniatura. Usa le frecce per spostare, più e meno per lo zoom."
+        ></canvas>
+        <h2>Anteprima desktop</h2>
+        <img class="preview" id="desktop" alt="Anteprima desktop" />
+        <h2>Anteprima mobile</h2>
+        <img class="preview mobile" id="mobile" alt="Anteprima mobile" />
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id),
+      data = await (await fetch("/data")).json();
+    const storageKey = "dettati.thumbnail-editor.v1";
+    let config = structuredClone(data.thumbnails),
+      art = structuredClone(data.art),
+      uploads = {},
+      modified = new Set(),
+      image,
+      selected,
+      drag;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved) {
+        config = saved.config;
+        art = saved.art;
+        uploads = saved.uploads;
+        modified = new Set(saved.modified);
+      }
+    } catch {}
+    const status = (text) => ($("status").textContent = text);
+    const save = () => {
+      try {
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({ config, art, uploads, modified: [...modified] }),
+        );
+      } catch {
+        status(
+          "Bozza troppo grande per il salvataggio locale: esporta per conservarla.",
+        );
+      }
+    };
+    const loadImage = (src) =>
+      new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = src;
+      });
+    const center = (a, zoom = 1) => {
+      let w = Math.min(1, (1.6 * a.height) / a.width) / zoom,
+        h = Math.min(1, a.width / a.height / 1.6) / zoom;
+      return { x: (1 - w) / 2, y: (1 - h) / 2, width: w, height: h };
+    };
+    const hash = async (blob) =>
+      [
+        ...new Uint8Array(
+          await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()),
+        ),
+      ]
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    const blobData = (blob) =>
+      new Promise((resolve) => {
+        let f = new FileReader();
+        f.onload = () => resolve(f.result);
+        f.readAsDataURL(blob);
+      });
+    const toBlob = (canvas) =>
+      new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.9));
+    function options() {
+      const current = $("art").value;
+      $("art").replaceChildren(
+        ...art.map((a) => new Option(`${a.artist} — ${a.title}`, a.id)),
+      );
+      if (current) $("art").value = current;
+    }
+    $("card").replaceChildren(
+      ...Object.keys(config).map((k) => new Option(data.labels[k] ?? k, k)),
+    );
+    options();
+    async function select() {
+      selected = $("card").value;
+      const entry = config[selected],
+        a = art.find((a) => a.id === entry.artId);
+      $("art").value = a.id;
+      image = await loadImage(uploads[a.id] ?? "/" + a.file);
+      const base = center(a);
+      $("zoom").value = base.width / entry.crop.width;
+      draw();
+    }
+    function draw() {
+      if (!image) return;
+      const c = config[selected].crop,
+        canvas = $("crop"),
+        ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 960, 600);
+      ctx.drawImage(
+        image,
+        c.x * image.width,
+        c.y * image.height,
+        c.width * image.width,
+        c.height * image.height,
+        0,
+        0,
+        960,
+        600,
+      );
+      const src = canvas.toDataURL("image/webp");
+      $("desktop").src = src;
+      $("mobile").src = src;
+    }
+    function change(c) {
+      c.x = Math.max(0, Math.min(1 - c.width, c.x));
+      c.y = Math.max(0, Math.min(1 - c.height, c.y));
+      config[selected].crop = c;
+      delete config[selected].file;
+      modified.add(selected);
+      save();
+      draw();
+    }
+    function zoom(value) {
+      const a = art.find((a) => a.id === config[selected].artId),
+        old = config[selected].crop,
+        c = center(a, value);
+      c.x = old.x + (old.width - c.width) / 2;
+      c.y = old.y + (old.height - c.height) / 2;
+      $("zoom").value = value;
+      change(c);
+    }
+    $("card").onchange = () =>
+      select().catch(() => status("Immagine non disponibile."));
+    $("art").onchange = async () => {
+      const a = art.find((a) => a.id === $("art").value);
+      config[selected] = { artId: a.id, crop: center(a) };
+      modified.add(selected);
+      save();
+      await select();
+    };
+    $("zoom").oninput = () => zoom(Number($("zoom").value));
+    $("reset").onclick = () => {
+      const a = art.find((a) => a.id === config[selected].artId);
+      $("zoom").value = 1;
+      change(center(a));
+    };
+    $("crop").onpointerdown = (e) => {
+      e.currentTarget.focus();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, y: e.clientY, crop: { ...config[selected].crop } };
+    };
+    $("crop").onpointermove = (e) => {
+      if (!drag) return;
+      const box = e.currentTarget.getBoundingClientRect(),
+        c = { ...drag.crop };
+      c.x -= ((e.clientX - drag.x) / box.width) * c.width;
+      c.y -= ((e.clientY - drag.y) / box.height) * c.height;
+      change(c);
+    };
+    $("crop").onpointerup = $("crop").onpointercancel = () => (drag = null);
+    $("crop").onkeydown = (e) => {
+      const c = { ...config[selected].crop },
+        step = e.shiftKey ? 0.05 : 0.01;
+      if (e.key === "ArrowLeft") c.x -= step;
+      else if (e.key === "ArrowRight") c.x += step;
+      else if (e.key === "ArrowUp") c.y -= step;
+      else if (e.key === "ArrowDown") c.y += step;
+      else if (["+", "=", "-"].includes(e.key)) {
+        e.preventDefault();
+        zoom(
+          Math.max(
+            1,
+            Math.min(6, Number($("zoom").value) + (e.key === "-" ? -0.1 : 0.1)),
+          ),
+        );
+        return;
+      } else return;
+      e.preventDefault();
+      change(c);
+    };
+    $("add").onclick = async () => {
+      try {
+        const file = $("upload").files[0],
+          fields = [
+            "id",
+            "type",
+            "title",
+            "artist",
+            "year",
+            "collection",
+            "photographer",
+            "workRights",
+            "license",
+            "licenseUrl",
+            "source",
+            "original",
+          ];
+        const a = Object.fromEntries(fields.map((k) => [k, $(k).value.trim()]));
+        if (!file || fields.some((k) => !a[k]))
+          throw Error("Compila tutti i dati e scegli un file.");
+        if (!/^[a-z0-9-]+$/.test(a.id) || art.some((x) => x.id === a.id))
+          throw Error(
+            "Usa un identificativo nuovo: lettere minuscole, numeri e trattini.",
+          );
+        for (const k of ["source", "original", "licenseUrl"])
+          if (new URL(a[k]).protocol !== "https:")
+            throw Error("Gli URL devono essere HTTPS.");
+        if (file.size > 10000000) throw Error("Il file supera 10 MB.");
+        const im = await loadImage(URL.createObjectURL(file));
+        const canvas = document.createElement("canvas"),
+          factor = Math.min(1, 4000 / im.width, 4000 / im.height);
+        canvas.width = Math.round(im.width * factor);
+        canvas.height = Math.round(im.height * factor);
+        canvas
+          .getContext("2d")
+          .drawImage(im, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(im.src);
+        const blob = await toBlob(canvas);
+        Object.assign(a, {
+          width: canvas.width,
+          height: canvas.height,
+          file: `art/${a.id}.webp`,
+          sha256: await hash(blob),
+          sourceSha256: await hash(file),
+          changes: "Conversione WebP; miniature ritagliate.",
+          reviewedOn: new Date().toISOString().slice(0, 10),
+        });
+        uploads[a.id] = await blobData(blob);
+        art.push(a);
+        options();
+        $("art").value = a.id;
+        await $("art").onchange();
+        status("Opera aggiunta alla bozza.");
+      } catch (e) {
+        status(e.message);
+      }
+    };
+    $("export").onclick = async () => {
+      try {
+        status("Esportazione…");
+        const assets = {};
+        for (const a of art)
+          if (uploads[a.id]) assets[a.file] = uploads[a.id].split(",")[1];
+        for (const kind of modified) {
+          const entry = config[kind],
+            a = art.find((a) => a.id === entry.artId),
+            im = await loadImage(uploads[a.id] ?? "/" + a.file),
+            c = entry.crop,
+            canvas = document.createElement("canvas");
+          canvas.width = 960;
+          canvas.height = 600;
+          canvas
+            .getContext("2d")
+            .drawImage(
+              im,
+              c.x * im.width,
+              c.y * im.height,
+              c.width * im.width,
+              c.height * im.height,
+              0,
+              0,
+              960,
+              600,
+            );
+          const blob = await toBlob(canvas),
+            digest = await hash(blob);
+          entry.file = `art/thumbs/${digest}.webp`;
+          assets[entry.file] = (await blobData(blob)).split(",")[1];
+        }
+        const blob = new Blob(
+            [
+              JSON.stringify(
+                { version: 1, art, thumbnails: config, assets },
+                null,
+                2,
+              ),
+            ],
+            { type: "application/json" },
+          ),
+          link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "dettati-miniature.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        save();
+        status(
+          "Pacchetto esportato. Importa con npm run media:import -- /percorso/dettati-miniature.json",
+        );
+      } catch (e) {
+        status("Esportazione non riuscita: " + e.message);
+      }
+    };
+    $("discard").onclick = () => {
+      localStorage.removeItem(storageKey);
+      location.reload();
+    };
+    await select();
+  </script>
+</html>

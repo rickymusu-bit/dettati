@@ -5,7 +5,9 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import ChoiceArt, { ArtCredit } from "./ChoiceArt";
+import SchoolCefr from "./SchoolCefr";
+import { cefrRange } from "./lib/cefr";
+import ChoiceArt from "./ChoiceArt";
 import { transcriptionHint } from "./lib/orthography";
 import { themes, type Theme } from "./lib/collections";
 import {
@@ -113,6 +115,7 @@ export default function WordWizard({
         <h1 ref={heading} id="wizard-title" tabIndex={-1}>
           {names[state.step - 1]}
         </h1>
+        {state.step < 3 && <SchoolCefr />}
         {state.step === 1 && (
           <>
             <div className="choice-grid collections-grid">
@@ -120,13 +123,19 @@ export default function WordWizard({
                 <div className="art-card" key={theme.id}>
                   <button
                     className="choice-card collection-choice"
+                    aria-label={wizardThemeName(theme.id)}
                     key={theme.id}
                     onClick={() => review("theme", [theme.id])}
                   >
                     <ChoiceArt kind={theme.id} />
                     <strong>{wizardThemeName(theme.id)}</strong>
+                    <span className="card-meta">
+                      {cefrRange(
+                        state.language,
+                        wizardTopics(state.language, [theme.id]),
+                      )}
+                    </span>
                   </button>
-                  <ArtCredit kind={theme.id} />
                 </div>
               ))}
             </div>
@@ -134,18 +143,26 @@ export default function WordWizard({
               <div className="art-card">
                 <button
                   className="choice-card"
+                  aria-label="Mischia le liste"
                   onClick={() => review("mix", [])}
                 >
                   <ChoiceArt kind="mix" />
                   <strong>Mischia le liste</strong>
+                  <span className="card-meta">Da definire</span>
                 </button>
-                <ArtCredit kind="mix" />
               </div>
             </div>
           </>
         )}
         {state.step === 2 && (
           <>
+            <p className="cefr-range">
+              CEFR{" "}
+              {cefrRange(
+                state.language,
+                topics.filter((t) => draft.topicIds.includes(t.id)),
+              )}
+            </p>
             {state.kind === "mix" && (
               <fieldset className="mix-collections">
                 <legend>Raccolte</legend>

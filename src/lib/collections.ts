@@ -7,7 +7,6 @@ export const collectionLanguages = [
   "en",
   "fr",
   "de",
-  "es",
   "pt",
 ] as const;
 export type CollectionLanguage = (typeof collectionLanguages)[number];
@@ -141,28 +140,6 @@ const catalog: Record<
       "Kommode,Anrichte,Bücherregal,Lampenschirm,Wäscheständer,Küchensieb,Reibe,Schöpfkelle,Korkenzieher,Heizkörperverkleidung",
     ],
   },
-  es: {
-    calendar: [
-      "lunes,martes,miércoles,jueves,viernes,sábado,domingo,ayer,hoy,mañana",
-      "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre",
-      "por la mañana,mediodía,tarde,atardecer,noche,amanecer,puesta de sol,medianoche",
-    ],
-    weather: [
-      "sol,luna,cielo,viento,nieve,lluvia,calor,frío,nube,mar",
-      "tormenta,trueno,relámpago,niebla,otoño,primavera,invierno,verano,granizo,arcoíris",
-      "precipitación,aguacero,llovizna,escarcha,helada,sequía,humedad,crepúsculo,bochorno,vendaval",
-    ],
-    colors: [
-      "rojo,azul,amarillo,verde,negro,blanco,rosa,violeta,gris,marrón",
-      "naranja,turquesa,púrpura,dorado,plateado,beis,fucsia,celeste,lavanda,escarlata",
-      "carmesí,bermellón,ocre,índigo,amaranto,antracita,cerúleo,malva,granate,aguamarina",
-    ],
-    home: [
-      "cama,mesa,silla,puerta,jarrón,plato,taza,sofá,llave,libro",
-      "armario,ventana,cojín,manta,vaso,tenedor,cuchara,espejo,alfombra,lámpara",
-      "cómoda,aparador,estantería,pantalla,tendedero,colador,rallador,cucharón,sacacorchos,edredón",
-    ],
-  },
   pt: {
     calendar: [
       "segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado,domingo,ontem,hoje,amanhã",
@@ -194,7 +171,7 @@ export function collectionWords(
 ): string[] {
   const tiers = level === "easy" ? 1 : level === "medium" ? 2 : 3;
   if (!["weather", "colors", "home", "calendar"].includes(theme)) {
-    const key = language as "en" | "fr" | "es" | "de";
+    const key = language as "en" | "fr" | "de";
     return additionalTopics
       .filter((t) => t.theme === theme)
       .flatMap((t) => t.words[key] ?? [])

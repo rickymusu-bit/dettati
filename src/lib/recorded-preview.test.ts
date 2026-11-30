@@ -51,7 +51,7 @@ it("preloads a static preview and plays synchronously on the next gesture withou
   engine.speak({ text: previewText.en, voice, rate: 0.75, onEnd, onError });
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
   expect(fetcher).toHaveBeenCalledOnce();
-  expect(elements[0].playbackRate).toBe(0.75);
+  expect(elements[0].playbackRate).toBe(1);
   expect(elements[0].preservesPitch).toBe(true);
   elements[0].dispatchEvent(new Event("ended"));
   expect(onEnd).toHaveBeenCalledOnce();

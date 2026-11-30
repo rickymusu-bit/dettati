@@ -85,12 +85,15 @@ const newAudioSize = (
   await Promise.all(mp3s.map((f) => sizeOf(resolve(directory, "audio", f))))
 ).reduce((a, b) => a + b, 0);
 assert(
-  newAudioSize +
-    (await sizeOf(resolve(directory, "art"))) +
-    (await sizeOf(resolve(directory, "vendor"))) <
-    150 * 1024 * 1024,
+  newAudioSize + (await sizeOf(resolve(directory, "art"))) < 150 * 1024 * 1024,
   "I nuovi asset del campione superano 150 MiB.",
 );
 console.log(
   `Nuovi asset del campione: ${((newAudioSize + (await sizeOf(resolve(directory, "art")))) / 1048576).toFixed(1)} MiB.`,
 );
+
+for (const path of ["tools", "scripts", "vendor"])
+  assert(
+    !(await readdir(directory)).includes(path),
+    `Strumento di manutenzione pubblicato: ${path}`,
+  );

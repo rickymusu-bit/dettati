@@ -2,6 +2,7 @@ import type { SessionSettings } from "./session";
 import type { RenderSpeech } from "./audio-speech";
 
 export interface AudioCue {
+  kind?: "speech" | "punctuation" | "signal" | "silence";
   phase: "speaking" | "waiting";
   start: number;
   end: number;
@@ -12,6 +13,7 @@ export interface AudioCue {
   step?: number;
 }
 export interface PreparedAudio {
+  stages?: { role: "intro" | "group" | "review"; start: number; end: number }[];
   blob: Blob;
   cues: AudioCue[];
   duration: number;
@@ -23,7 +25,6 @@ export interface PreparedAudio {
     index: number;
   }[];
 }
-const maximumSeconds = 20 * 60;
 
 export function encodeWav(
   parts: readonly Int16Array<ArrayBuffer>[],
@@ -52,89 +53,23 @@ export function encodeWav(
   return new Blob([header, ...parts], { type: "audio/wav" });
 }
 
-/** All repetitions and writing pauses are media samples, independent of JS timers. */
+/** Fallback for an injected engine: still compose the same fixed three phases. */
 export async function prepareAudio(
   render: RenderSpeech,
   segments: readonly string[],
   settings: SessionSettings,
   signal: AbortSignal,
   onProgress: (done: number) => void,
-  playbackRate = 1,
+  _playbackRate = 1,
 ): Promise<PreparedAudio> {
-  if (
-    !Number.isFinite(playbackRate) ||
-    playbackRate < 0.5 ||
-    playbackRate > 1.5
-  )
-    throw new Error("Velocità non valida.");
-  const parts: Int16Array<ArrayBuffer>[] = [];
-  const cues: AudioCue[] = [];
-  let sampleRate = 0;
-  let count = 0;
-  const silence = new Map<number, Int16Array<ArrayBuffer>>();
-  const cache = new Map<string, Awaited<ReturnType<RenderSpeech>>>();
-  const append = (
-    samples: Int16Array<ArrayBuffer>,
-    cue: Omit<AudioCue, "start" | "end">,
-  ) => {
-    if (!samples.length) return;
-    if ((count + samples.length) / sampleRate > maximumSeconds * playbackRate)
-      throw new Error(
-        "Il dettato supera 20 minuti. Riduci le parole o le pause.",
-      );
-    const start = count / sampleRate;
-    parts.push(samples);
-    count += samples.length;
-    cues.push({ ...cue, start, end: count / sampleRate });
-  };
-  for (const [index, text] of segments.entries()) {
-    // Let loading feedback paint even when all clips are cached.
-    if (index % 10 === 0)
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const { composePhases } = await import("./three-phase");
+  const { wordKey } = await import("../../shared/word-key");
+  const speech = new Map();
+  for (const [i, text] of segments.entries()) {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    const pcm =
-      cache.get(text) ??
-      (await render(text, settings.voice, settings.rate, signal));
-    if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    cache.set(text, pcm);
-    sampleRate ||= pcm.sampleRate;
-    if (
-      !pcm.samples.length ||
-      pcm.sampleRate !== sampleRate ||
-      sampleRate < 8000 ||
-      sampleRate > 96000
-    )
-      throw new Error("Audio non disponibile. Riprova.");
-    for (let reading = 1; reading <= settings.repetitions; reading++) {
-      const waitKind = reading < settings.repetitions ? "repeat" : "write";
-      append(pcm.samples, { phase: "speaking", index, reading, waitKind });
-      const length = Math.round(
-        (waitKind === "repeat" ? settings.repeatPause : settings.writePause) *
-          sampleRate *
-          playbackRate,
-      );
-      if (
-        length / sampleRate + count / sampleRate >
-        maximumSeconds * playbackRate
-      )
-        throw new Error(
-          "Il dettato supera 20 minuti. Riduci le parole o le pause.",
-        );
-      if (!silence.has(length)) silence.set(length, new Int16Array(length));
-      append(silence.get(length)!, {
-        phase: "waiting",
-        index,
-        reading,
-        waitKind,
-      });
-    }
-    onProgress(index + 1);
+    if (!speech.has(wordKey(text)))
+      speech.set(wordKey(text), await render(text, settings.voice, 1, signal));
+    onProgress(i + 1);
   }
-  return {
-    blob: encodeWav(parts, sampleRate || 22050),
-    cues,
-    duration: count / (sampleRate || 22050),
-    total: segments.length,
-    playbackRate,
-  };
+  return composePhases(segments, { speech }, settings.voice.lang, signal);
 }

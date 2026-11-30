@@ -58,14 +58,23 @@
       ]
     },
     "description": "L’inizio di un classico illustrato per l’infanzia.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 2,
     "cefr": "A2",
     "genre": "Racconto",
-    "tags": ["Animali", "Vita quotidiana"],
+    "tags": [
+      "Animali",
+      "Vita quotidiana"
+    ],
     "epoch": "Novecento",
     "origin": "Regno Unito",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "rabbit",
     "source": "https://en.wikisource.org/wiki/The_Tale_of_Peter_Rabbit_%281910%29?oldid=15965588",
@@ -161,14 +170,23 @@
       ]
     },
     "description": "Una domanda apre la strada a un viaggio fantastico.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 3,
     "cefr": "B1",
     "genre": "Romanzo",
-    "tags": ["Fantasia", "Avventura"],
+    "tags": [
+      "Fantasia",
+      "Avventura"
+    ],
     "epoch": "Ottocento",
     "origin": "Regno Unito",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "alice",
     "source": "https://en.wikisource.org/wiki/Alice%27s_Adventures_in_Wonderland_%281866%29/Chapter_1?oldid=6036302",
@@ -227,14 +245,23 @@
       ]
     },
     "description": "Due versi sulla meraviglia delle cose.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 1,
     "cefr": "A2",
     "genre": "Poesia",
-    "tags": ["Natura", "Emozioni"],
+    "tags": [
+      "Natura",
+      "Emozioni"
+    ],
     "epoch": "Ottocento",
     "origin": "Regno Unito",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Opera integrale",
     "art": "hay",
     "source": "https://en.wikisource.org/wiki/A_Child%27s_Garden_of_Verses/Happy_Thought?oldid=5623115",
@@ -444,14 +471,23 @@
       ]
     },
     "description": "L’ironia e il dialogo nell’apertura di un romanzo.",
-    "audience": ["Superiori", "Adulti"],
+    "audience": [
+      "Superiori",
+      "Adulti"
+    ],
     "difficulty": 4,
     "cefr": "C1",
     "genre": "Romanzo",
-    "tags": ["Vita quotidiana", "Società"],
+    "tags": [
+      "Vita quotidiana",
+      "Società"
+    ],
     "epoch": "Ottocento",
     "origin": "Regno Unito",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "letter",
     "source": "https://en.wikisource.org/wiki/Pride_and_Prejudice/Chapter_1?oldid=15399108",
@@ -532,14 +568,23 @@
       ]
     },
     "description": "Un breve testo divulgativo sugli animali.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 3,
     "cefr": "B1",
     "genre": "Saggio",
-    "tags": ["Animali", "Scienza"],
+    "tags": [
+      "Animali",
+      "Scienza"
+    ],
     "epoch": "Contemporanea",
     "origin": "Area anglofona",
-    "goals": ["Lessico", "Punteggiatura"],
+    "goals": [
+      "Lessico",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "horses",
     "source": "https://en.wikipedia.org/wiki/Hedgehog?oldid=1379774013",
@@ -631,14 +676,23 @@
       ]
     },
     "description": "L’apertura di una fiaba della tradizione francese.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 3,
     "cefr": "B1",
     "genre": "Fiaba",
-    "tags": ["Fantasia", "Famiglia"],
+    "tags": [
+      "Fantasia",
+      "Famiglia"
+    ],
     "epoch": "Novecento",
     "origin": "Francia",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "red",
     "source": "https://fr.wikisource.org/wiki/Contes_de_Perrault_(%C3%A9d._1902)/Le_petit_Chaperon_rouge?oldid=16249393",
@@ -707,14 +761,23 @@
       ]
     },
     "description": "L’inizio in versi di una celebre favola.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 3,
     "cefr": "B1",
     "genre": "Favola",
-    "tags": ["Animali", "Natura"],
+    "tags": [
+      "Animali",
+      "Natura"
+    ],
     "epoch": "Ottocento",
     "origin": "Francia",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "magpie",
     "source": "https://fr.wikisource.org/wiki/Fables_de_La_Fontaine_%28%C3%A9d._1874%29/La_Cigale_et_la_Fourmi?oldid=13176453",
@@ -781,14 +844,23 @@
       ]
     },
     "description": "Quattro versi per esercitare suoni e accenti.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 3,
     "cefr": "B1",
     "genre": "Favola",
-    "tags": ["Animali", "Comunicazione"],
+    "tags": [
+      "Animali",
+      "Comunicazione"
+    ],
     "epoch": "Ottocento",
     "origin": "Francia",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "fruit",
     "source": "https://fr.wikisource.org/wiki/Fables_de_La_Fontaine_%28%C3%A9d._1874%29/Le_Corbeau_et_le_Renard?oldid=13462981",
@@ -885,14 +957,24 @@
       ]
     },
     "description": "La presentazione di un personaggio enigmatico.",
-    "audience": ["Medie", "Superiori", "Adulti"],
+    "audience": [
+      "Medie",
+      "Superiori",
+      "Adulti"
+    ],
     "difficulty": 5,
     "cefr": "C1",
     "genre": "Romanzo",
-    "tags": ["Avventura", "Viaggi"],
+    "tags": [
+      "Avventura",
+      "Viaggi"
+    ],
     "epoch": "Ottocento",
     "origin": "Francia",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "city",
     "source": "https://fr.wikisource.org/wiki/Le_Tour_du_monde_en_quatre-vingts_jours/Chapitre_1?oldid=12868439",
@@ -971,14 +1053,23 @@
       ]
     },
     "description": "Un fenomeno naturale descritto con parole scientifiche.",
-    "audience": ["Medie", "Superiori"],
+    "audience": [
+      "Medie",
+      "Superiori"
+    ],
     "difficulty": 3,
     "cefr": "B1",
     "genre": "Saggio",
-    "tags": ["Scienza", "Natura"],
+    "tags": [
+      "Scienza",
+      "Natura"
+    ],
     "epoch": "Contemporanea",
     "origin": "Area francofona",
-    "goals": ["Lessico", "Punteggiatura"],
+    "goals": [
+      "Lessico",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "magpie",
     "source": "https://fr.wikipedia.org/wiki/Arc-en-ciel?oldid=240794648",
@@ -991,429 +1082,6 @@
     "sourceSha256": "099c554bb3658739e27f06ec9ca43f015afdc24b4619ee71577ea6f06ee951dd",
     "reviewedOn": "2026-11-30",
     "wordCount": 36,
-    "yearNote": "Data di prima pubblicazione non determinata; edizione digitale consultata il 30 novembre 2026."
-  },
-  {
-    "id": "es-burro",
-    "language": "es-ES",
-    "title": "El Burro Flautista",
-    "work": "Fábulas literarias",
-    "author": "Tomás de Iriarte",
-    "year": 1782,
-    "edition": "Imprenta Real de Madrid, 1782",
-    "location": "Favola VIII, primi dodici versi",
-    "text": "Esta fabulilla, Salga bien, ó mal, Me ha ocurrido ahora Por casualidad. Cerca de unos prados Que hai en mi Lugar Pasaba un Borrico Por casualidad. Una flauta en ellos Halló, que un Zagal Se dexó olvidada Por casualidad.",
-    "units": [
-      "Esta fabulilla,",
-      "Salga bien,",
-      "ó mal,",
-      "Me ha ocurrido",
-      "ahora",
-      "Por casualidad.",
-      "Cerca",
-      "de unos prados",
-      "Que hai",
-      "en mi Lugar",
-      "Pasaba un Borrico",
-      "Por casualidad.",
-      "Una flauta",
-      "en ellos",
-      "Halló,",
-      "que un Zagal",
-      "Se dexó olvidada",
-      "Por casualidad."
-    ],
-    "groups": {
-      "beginner": [
-        "Esta fabulilla, Salga bien,",
-        "ó mal, Me ha ocurrido",
-        "ahora Por casualidad.",
-        "Cerca de unos prados",
-        "Que hai en mi Lugar",
-        "Pasaba un Borrico",
-        "Por casualidad.",
-        "Una flauta en ellos",
-        "Halló, que un Zagal",
-        "Se dexó olvidada",
-        "Por casualidad."
-      ],
-      "intermediate": [
-        "Esta fabulilla, Salga bien,",
-        "ó mal, Me ha ocurrido",
-        "ahora Por casualidad.",
-        "Cerca de unos prados",
-        "Que hai en mi Lugar",
-        "Pasaba un Borrico Por casualidad.",
-        "Una flauta en ellos",
-        "Halló, que un Zagal",
-        "Se dexó olvidada Por casualidad."
-      ],
-      "advanced": [
-        "Esta fabulilla, Salga bien, ó mal,",
-        "Me ha ocurrido ahora Por casualidad.",
-        "Cerca de unos prados Que hai",
-        "en mi Lugar Pasaba un Borrico",
-        "Por casualidad.",
-        "Una flauta en ellos Halló, que un Zagal",
-        "Se dexó olvidada Por casualidad."
-      ],
-      "expert": [
-        "Esta fabulilla, Salga bien, ó mal, Me ha ocurrido",
-        "ahora Por casualidad.",
-        "Cerca de unos prados Que hai en mi Lugar",
-        "Pasaba un Borrico Por casualidad.",
-        "Una flauta en ellos Halló, que un Zagal Se dexó olvidada",
-        "Por casualidad."
-      ]
-    },
-    "description": "Una favola in versi, con la grafia dell’edizione originale.",
-    "audience": ["Primaria", "Medie"],
-    "difficulty": 4,
-    "cefr": "B2",
-    "genre": "Favola",
-    "tags": ["Animali", "Musica"],
-    "epoch": "Prima dell’Ottocento",
-    "origin": "Spagna",
-    "goals": ["Ortografia", "Punteggiatura"],
-    "form": "Estratto",
-    "art": "horses",
-    "source": "https://es.wikisource.org/wiki/El_burro_flautista?oldid=1005074",
-    "history": "https://es.wikisource.org/w/index.php?title=El_burro_flautista&action=history",
-    "license": "Pubblico dominio; trascrizione Wikisource CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "attribution": "Tomás de Iriarte; contributori Wikisource, Fábulas literarias. Fonte e cronologia collegate.",
-    "rights": "Opera ed edizione anteriori al 1931; autore morto da oltre 80 anni. Pubblico dominio negli USA, UE e Spagna. Trascrizione attribuita ai contributori Wikisource; riuso CC BY-SA 4.0 per gli eventuali apporti tutelabili. Registrazioni derivate distribuite CC BY-SA 4.0.",
-    "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
-    "sourceSha256": "da4fc3e95ff480c479635d11ff13150498424ea4a809f056da09e09e16461e33",
-    "reviewedOn": "2026-11-30",
-    "wordCount": 39
-  },
-  {
-    "id": "es-conejos",
-    "language": "es-ES",
-    "title": "Los dos Conejos",
-    "work": "Fábulas literarias",
-    "author": "Tomás de Iriarte",
-    "year": 1782,
-    "edition": "Imprenta Real de Madrid, 1782",
-    "location": "Favola XI, primi otto versi",
-    "text": "Por entre unas matas, Seguido de Perros, (No diré corría) Volaba un Conejo. De su madriguera Salió un compañero, Y le dixo: tente, Amigo, ¿qué es esto?",
-    "units": [
-      "Por entre unas matas,",
-      "Seguido de Perros,",
-      "(No diré corría)",
-      "Volaba un Conejo.",
-      "De su madriguera",
-      "Salió un compañero,",
-      "Y le dixo:",
-      "tente,",
-      "Amigo,",
-      "¿qué es esto?"
-    ],
-    "groups": {
-      "beginner": [
-        "Por entre unas matas,",
-        "Seguido de Perros,",
-        "(No diré corría)",
-        "Volaba un Conejo.",
-        "De su madriguera",
-        "Salió un compañero,",
-        "Y le dixo:",
-        "tente, Amigo, ¿qué es esto?"
-      ],
-      "intermediate": [
-        "Por entre unas matas,",
-        "Seguido de Perros, (No diré corría)",
-        "Volaba un Conejo.",
-        "De su madriguera Salió un compañero,",
-        "Y le dixo:",
-        "tente, Amigo, ¿qué es esto?"
-      ],
-      "advanced": [
-        "Por entre unas matas, Seguido de Perros,",
-        "(No diré corría) Volaba un Conejo.",
-        "De su madriguera Salió un compañero,",
-        "Y le dixo:",
-        "tente, Amigo, ¿qué es esto?"
-      ],
-      "expert": [
-        "Por entre unas matas, Seguido de Perros, (No diré corría)",
-        "Volaba un Conejo.",
-        "De su madriguera Salió un compañero, Y le dixo:",
-        "tente, Amigo, ¿qué es esto?"
-      ]
-    },
-    "description": "Una scena di movimento nella favola settecentesca.",
-    "audience": ["Primaria", "Medie"],
-    "difficulty": 3,
-    "cefr": "B1",
-    "genre": "Favola",
-    "tags": ["Animali", "Avventura"],
-    "epoch": "Prima dell’Ottocento",
-    "origin": "Spagna",
-    "goals": ["Ortografia", "Punteggiatura"],
-    "form": "Estratto",
-    "art": "rabbit",
-    "source": "https://es.wikisource.org/wiki/Los_dos_conejos?oldid=1005215",
-    "history": "https://es.wikisource.org/w/index.php?title=Los_dos_conejos&action=history",
-    "license": "Pubblico dominio; trascrizione Wikisource CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "attribution": "Tomás de Iriarte; contributori Wikisource, Fábulas literarias. Fonte e cronologia collegate.",
-    "rights": "Opera ed edizione anteriori al 1931; autore morto da oltre 80 anni. Pubblico dominio negli USA, UE e Spagna. Trascrizione attribuita ai contributori Wikisource; riuso CC BY-SA 4.0 per gli eventuali apporti tutelabili. Registrazioni derivate distribuite CC BY-SA 4.0.",
-    "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
-    "sourceSha256": "99ff64f7883fa157f2153c7ceedfd5171f1aded412b8a99b6494b2c8a48bc546",
-    "reviewedOn": "2026-11-30",
-    "wordCount": 27
-  },
-  {
-    "id": "es-pato",
-    "language": "es-ES",
-    "title": "El Pato y la Serpiente",
-    "work": "Fábulas literarias",
-    "author": "Tomás de Iriarte",
-    "year": 1782,
-    "edition": "Imprenta Real de Madrid, 1782",
-    "location": "Favola XIII, primi otto versi",
-    "text": "A orillas de un estanque Diciendo estaba un Pato: ¿A qué animal dió el cielo Los dones que me ha dado? Soi de agua, tierra y aire: Quando de andar me canso, Si se me antoja, vuelo, Si se me antoja, nado.",
-    "units": [
-      "A orillas",
-      "de un estanque",
-      "Diciendo estaba",
-      "un Pato:",
-      "¿A qué animal",
-      "dió el cielo",
-      "Los dones",
-      "que me ha dado?",
-      "Soi de agua,",
-      "tierra y aire:",
-      "Quando de andar",
-      "me canso,",
-      "Si se me antoja,",
-      "vuelo,",
-      "Si se me antoja,",
-      "nado."
-    ],
-    "groups": {
-      "beginner": [
-        "A orillas de un estanque",
-        "Diciendo estaba un Pato:",
-        "¿A qué animal",
-        "dió el cielo",
-        "Los dones que me ha dado?",
-        "Soi de agua,",
-        "tierra y aire:",
-        "Quando de andar",
-        "me canso, Si se me antoja,",
-        "vuelo, Si se me antoja,",
-        "nado."
-      ],
-      "intermediate": [
-        "A orillas de un estanque",
-        "Diciendo estaba un Pato:",
-        "¿A qué animal dió el cielo",
-        "Los dones que me ha dado?",
-        "Soi de agua, tierra y aire:",
-        "Quando de andar me canso,",
-        "Si se me antoja,",
-        "vuelo, Si se me antoja,",
-        "nado."
-      ],
-      "advanced": [
-        "A orillas de un estanque Diciendo estaba",
-        "un Pato:",
-        "¿A qué animal dió el cielo",
-        "Los dones que me ha dado?",
-        "Soi de agua, tierra y aire:",
-        "Quando de andar me canso, Si se me antoja,",
-        "vuelo, Si se me antoja, nado."
-      ],
-      "expert": [
-        "A orillas de un estanque Diciendo estaba un Pato:",
-        "¿A qué animal dió el cielo Los dones que me ha dado?",
-        "Soi de agua, tierra y aire:",
-        "Quando de andar me canso, Si se me antoja,",
-        "vuelo, Si se me antoja, nado."
-      ]
-    },
-    "description": "La voce di un animale nella grafia originale della favola.",
-    "audience": ["Primaria", "Medie"],
-    "difficulty": 4,
-    "cefr": "B2",
-    "genre": "Favola",
-    "tags": ["Animali", "Natura"],
-    "epoch": "Prima dell’Ottocento",
-    "origin": "Spagna",
-    "goals": ["Ortografia", "Punteggiatura"],
-    "form": "Estratto",
-    "art": "hay",
-    "source": "https://es.wikisource.org/wiki/El_pato_y_la_serpiente?oldid=1005576",
-    "history": "https://es.wikisource.org/w/index.php?title=El_pato_y_la_serpiente&action=history",
-    "license": "Pubblico dominio; trascrizione Wikisource CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "attribution": "Tomás de Iriarte; contributori Wikisource, Fábulas literarias. Fonte e cronologia collegate.",
-    "rights": "Opera ed edizione anteriori al 1931; autore morto da oltre 80 anni. Pubblico dominio negli USA, UE e Spagna. Trascrizione attribuita ai contributori Wikisource; riuso CC BY-SA 4.0 per gli eventuali apporti tutelabili. Registrazioni derivate distribuite CC BY-SA 4.0.",
-    "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
-    "sourceSha256": "f4e08c7f36606ef28a4bb3da61fb66dfbca0370b4bf8ad4d477bab806ae5f111",
-    "reviewedOn": "2026-11-30",
-    "wordCount": 42
-  },
-  {
-    "id": "es-rima-21",
-    "language": "es-ES",
-    "title": "Rima XXI",
-    "work": "Rimas",
-    "author": "Gustavo Adolfo Bécquer",
-    "year": 1925,
-    "edition": "Edizione Buenos Aires, 1925",
-    "location": "Rima 21",
-    "text": "¡Qué es poesía? dices mientras clavas En mi pupila tu pupila azul; ¿Qué es poesía? Y tú me lo preguntas? ¡Poesía... eres tú!",
-    "units": [
-      "¡Qué es poesía?",
-      "dices",
-      "mientras clavas",
-      "En mi pupila",
-      "tu pupila azul;",
-      "¿Qué es poesía?",
-      "Y tú",
-      "me lo preguntas?",
-      "¡Poesía...",
-      "eres tú!"
-    ],
-    "groups": {
-      "beginner": [
-        "¡Qué es poesía?",
-        "dices mientras clavas",
-        "En mi pupila",
-        "tu pupila azul;",
-        "¿Qué es poesía?",
-        "Y tú me lo preguntas?",
-        "¡Poesía...",
-        "eres tú!"
-      ],
-      "intermediate": [
-        "¡Qué es poesía?",
-        "dices mientras clavas En mi pupila",
-        "tu pupila azul;",
-        "¿Qué es poesía?",
-        "Y tú me lo preguntas?",
-        "¡Poesía...",
-        "eres tú!"
-      ],
-      "advanced": [
-        "¡Qué es poesía?",
-        "dices mientras clavas En mi pupila",
-        "tu pupila azul;",
-        "¿Qué es poesía?",
-        "Y tú me lo preguntas?",
-        "¡Poesía...",
-        "eres tú!"
-      ],
-      "expert": [
-        "¡Qué es poesía?",
-        "dices mientras clavas En mi pupila tu pupila azul;",
-        "¿Qué es poesía?",
-        "Y tú me lo preguntas?",
-        "¡Poesía...",
-        "eres tú!"
-      ]
-    },
-    "description": "Un breve dialogo poetico, con la punteggiatura della fonte.",
-    "audience": ["Medie", "Superiori", "Adulti"],
-    "difficulty": 3,
-    "cefr": "B1",
-    "genre": "Poesia",
-    "tags": ["Emozioni", "Comunicazione"],
-    "epoch": "Novecento",
-    "origin": "Spagna",
-    "goals": ["Ortografia", "Punteggiatura"],
-    "form": "Opera integrale",
-    "art": "letter",
-    "source": "https://es.wikisource.org/wiki/Rimas_%28B%C3%A9cquer%2C_1925%29/Rima_21?oldid=1612313",
-    "history": "https://es.wikisource.org/w/index.php?title=Rimas_%28B%C3%A9cquer%2C_1925%29/Rima_21&action=history",
-    "license": "Pubblico dominio; trascrizione Wikisource CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "attribution": "Gustavo Adolfo Bécquer; contributori Wikisource, Rimas. Fonte e cronologia collegate.",
-    "rights": "Opera ed edizione anteriori al 1931; autore morto da oltre 80 anni. Pubblico dominio negli USA, UE e Spagna. Trascrizione attribuita ai contributori Wikisource; riuso CC BY-SA 4.0 per gli eventuali apporti tutelabili. Registrazioni derivate distribuite CC BY-SA 4.0.",
-    "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
-    "sourceSha256": "06169c39d2385d944197ec4567fd28e49bc1c16c98ca630a36b8efa59329d8db",
-    "reviewedOn": "2026-11-30",
-    "wordCount": 23
-  },
-  {
-    "id": "es-girasol",
-    "language": "es-ES",
-    "title": "Los girasoles",
-    "work": "Helianthus annuus",
-    "author": "Contributori di Wikipedia in spagnolo",
-    "year": null,
-    "edition": "Wikipedia, revisione collegata",
-    "location": "Descripción",
-    "text": "Los girasoles son plantas anuales (como lo indica su nombre específico latín: annuus) que pueden medir tres metros de alto. Los tallos son generalmente erectos e hispidos.",
-    "units": [
-      "Los girasoles",
-      "son plantas anuales",
-      "(como lo indica",
-      "su nombre específico latín:",
-      "annuus)",
-      "que pueden medir",
-      "tres metros",
-      "de alto.",
-      "Los tallos",
-      "son generalmente erectos",
-      "e hispidos."
-    ],
-    "groups": {
-      "beginner": [
-        "Los girasoles son plantas anuales",
-        "(como lo indica",
-        "su nombre específico latín:",
-        "annuus) que pueden medir",
-        "tres metros de alto.",
-        "Los tallos son generalmente erectos",
-        "e hispidos."
-      ],
-      "intermediate": [
-        "Los girasoles son plantas anuales",
-        "(como lo indica su nombre específico latín:",
-        "annuus) que pueden medir",
-        "tres metros de alto.",
-        "Los tallos son generalmente erectos",
-        "e hispidos."
-      ],
-      "advanced": [
-        "Los girasoles son plantas anuales (como lo indica",
-        "su nombre específico latín:",
-        "annuus) que pueden medir tres metros",
-        "de alto.",
-        "Los tallos son generalmente erectos e hispidos."
-      ],
-      "expert": [
-        "Los girasoles son plantas anuales (como lo indica su nombre específico latín:",
-        "annuus) que pueden medir tres metros de alto.",
-        "Los tallos son generalmente erectos e hispidos."
-      ]
-    },
-    "description": "Due frasi di divulgazione botanica.",
-    "audience": ["Medie", "Superiori"],
-    "difficulty": 3,
-    "cefr": "B1",
-    "genre": "Saggio",
-    "tags": ["Natura", "Scienza"],
-    "epoch": "Contemporanea",
-    "origin": "Area ispanofona",
-    "goals": ["Lessico", "Punteggiatura"],
-    "form": "Estratto",
-    "art": "flowers",
-    "source": "https://es.wikipedia.org/wiki/Girasol?oldid=175626103",
-    "history": "https://es.wikipedia.org/w/index.php?title=Girasol&action=history",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "attribution": "Contributori di Wikipedia in spagnolo; contributori Wikipedia, Helianthus annuus. Fonte e cronologia collegate.",
-    "rights": "Testo collaborativo originale; estratto senza modifiche, whitespace normalizzato. Testo e registrazioni derivate distribuiti CC BY-SA 4.0.",
-    "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
-    "sourceSha256": "9edb568090c6dd0f7f5b75491065af42c86d5384c8c32b765bd17ce38d15476f",
-    "reviewedOn": "2026-11-30",
-    "wordCount": 27,
     "yearNote": "Data di prima pubblicazione non determinata; edizione digitale consultata il 30 novembre 2026."
   },
   {
@@ -1462,14 +1130,23 @@
       ]
     },
     "description": "L’inizio di una fiaba dei fratelli Grimm.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 2,
     "cefr": "A2",
     "genre": "Fiaba",
-    "tags": ["Famiglia", "Fantasia"],
+    "tags": [
+      "Famiglia",
+      "Fantasia"
+    ],
     "epoch": "Ottocento",
     "origin": "Germania",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "fruit",
     "source": "https://de.wikisource.org/wiki/Der_s%C3%BC%C3%9Fe_Brei_%281857%29?oldid=3445434",
@@ -1590,14 +1267,24 @@
       ]
     },
     "description": "Un viaggio dalla fiaba alla musica, con grafia storica.",
-    "audience": ["Primaria", "Medie"],
+    "audience": [
+      "Primaria",
+      "Medie"
+    ],
     "difficulty": 4,
     "cefr": "B2",
     "genre": "Fiaba",
-    "tags": ["Animali", "Musica", "Avventura"],
+    "tags": [
+      "Animali",
+      "Musica",
+      "Avventura"
+    ],
     "epoch": "Ottocento",
     "origin": "Germania",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "horses",
     "source": "https://de.wikisource.org/wiki/Die_Bremer_Stadtmusikanten_%281857%29?oldid=3487286",
@@ -1726,14 +1413,24 @@
       ]
     },
     "description": "Una poesia sulla cura della natura, nella grafia dell’edizione.",
-    "audience": ["Medie", "Superiori", "Adulti"],
+    "audience": [
+      "Medie",
+      "Superiori",
+      "Adulti"
+    ],
     "difficulty": 4,
     "cefr": "B2",
     "genre": "Poesia",
-    "tags": ["Natura", "Emozioni"],
+    "tags": [
+      "Natura",
+      "Emozioni"
+    ],
     "epoch": "Ottocento",
     "origin": "Germania",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Opera integrale",
     "art": "flowers",
     "source": "https://de.wikisource.org/wiki/Gefunden?oldid=3778862",
@@ -1859,14 +1556,23 @@
       ]
     },
     "description": "L’apertura di un racconto del Novecento.",
-    "audience": ["Superiori", "Adulti"],
+    "audience": [
+      "Superiori",
+      "Adulti"
+    ],
     "difficulty": 5,
     "cefr": "C1",
     "genre": "Racconto",
-    "tags": ["Fantasia", "Mistero"],
+    "tags": [
+      "Fantasia",
+      "Mistero"
+    ],
     "epoch": "Novecento",
     "origin": "Area germanofona",
-    "goals": ["Ortografia", "Punteggiatura"],
+    "goals": [
+      "Ortografia",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "bedroom",
     "source": "https://de.wikisource.org/wiki/Die_Verwandlung_%28Franz_Kafka%29?oldid=3778141",
@@ -1955,14 +1661,23 @@
       ]
     },
     "description": "Un breve ritratto zoologico.",
-    "audience": ["Medie", "Superiori"],
+    "audience": [
+      "Medie",
+      "Superiori"
+    ],
     "difficulty": 3,
     "cefr": "B1",
     "genre": "Saggio",
-    "tags": ["Animali", "Scienza"],
+    "tags": [
+      "Animali",
+      "Scienza"
+    ],
     "epoch": "Contemporanea",
     "origin": "Area germanofona",
-    "goals": ["Lessico", "Punteggiatura"],
+    "goals": [
+      "Lessico",
+      "Punteggiatura"
+    ],
     "form": "Estratto",
     "art": "hay",
     "source": "https://de.wikipedia.org/wiki/Eichh%C3%B6rnchen?oldid=272507475",

@@ -3,7 +3,7 @@ import type { WizardState } from "./word-wizard";
 
 export interface NavigationView
   extends Pick<WizardState, "language" | "step" | "kind" | "themeIds"> {
-  view: "home" | "mode" | "words" | "text" | "library";
+  view: "home" | "mode" | "words" | "text" | "library" | "credits";
   textId?: string;
   libraryQuery?: string;
   libraryFilters?: LibraryFilters;

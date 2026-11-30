@@ -34,7 +34,7 @@ export class AudioSession implements PlaybackSession {
     };
     this.url = URL.createObjectURL(clip.blob);
     audio.src = this.url;
-    audio.playbackRate = clip.playbackRate ?? 1;
+    audio.playbackRate = 1;
     audio.preservesPitch = true;
     audio.preload = "auto";
     audio.hidden = true;
@@ -74,6 +74,7 @@ export class AudioSession implements PlaybackSession {
       if (cue.start >= end) break;
       if (
         cue.phase === "speaking" &&
+        (!cue.kind || cue.kind === "speech") &&
         cue.end > start &&
         !this.heard.has(cue.index)
       ) {
@@ -141,7 +142,12 @@ export class AudioSession implements PlaybackSession {
       (item) => time >= item.start && time < item.end,
     );
     if (!cue) return;
+    const stage = this.clip.stages?.find(
+      (item) => time >= item.start && time < item.end,
+    );
     this.update({
+      stageDuration: stage ? stage.end - stage.start : undefined,
+      stageRemaining: stage ? Math.max(0, stage.end - time) : undefined,
       phase: this.playing
         ? cue.phase
         : this.state.phase === "error"
@@ -155,10 +161,7 @@ export class AudioSession implements PlaybackSession {
       waitKind: cue.waitKind,
       remaining:
         cue.phase === "waiting"
-          ? Math.max(
-              0,
-              Math.ceil((cue.end - time) / (this.clip.playbackRate ?? 1)),
-            )
+          ? Math.max(0, Math.ceil((cue.end - time) / 1))
           : 0,
     });
     if (
@@ -170,7 +173,7 @@ export class AudioSession implements PlaybackSession {
         this.media.setPositionState({
           duration: this.clip.duration,
           position: Math.min(time, this.clip.duration),
-          playbackRate: this.clip.playbackRate ?? 1,
+          playbackRate: 1,
         });
       } catch {
         /* Optional on older browsers. */

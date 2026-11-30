@@ -16,12 +16,6 @@ export const wizardLanguages = [
     requiredLocale: undefined,
   },
   {
-    id: "es-ES",
-    name: "Spagnolo",
-    contentLanguage: "es",
-    requiredLocale: "es-ES",
-  },
-  {
     id: "de-DE",
     name: "Tedesco",
     contentLanguage: "de",
@@ -87,7 +81,7 @@ export function wizardTopics(
   const seasons = {
     en: ["spring", "summer", "autumn", "winter"],
     fr: ["printemps", "été", "automne", "hiver"],
-    es: ["primavera", "verano", "otoño", "invierno"],
+
     de: ["Frühling", "Sommer", "Herbst", "Winter"],
   }[lang];
   const result: WordTopic[] = [];
@@ -127,12 +121,7 @@ export function wizardTopics(
             "la semaine dernière",
             "l'année prochaine",
           ],
-          es: [
-            "a las ocho",
-            "las nueve y media",
-            "la semana pasada",
-            "el año que viene",
-          ],
+
           de: ["um acht Uhr", "halb zehn", "letzte Woche", "nächstes Jahr"],
         }[lang],
       );
@@ -152,14 +141,7 @@ export function wizardTopics(
         {
           en: ["circle", "square", "triangle", "rectangle", "wide", "narrow"],
           fr: ["cercle", "carré", "triangle", "rectangle", "large", "étroit"],
-          es: [
-            "círculo",
-            "cuadrado",
-            "triángulo",
-            "rectángulo",
-            "ancho",
-            "estrecho",
-          ],
+
           de: ["Kreis", "Quadrat", "Dreieck", "Rechteck", "breit", "schmal"],
         }[lang],
       );
@@ -200,22 +182,7 @@ export function wizardTopics(
             "étagère",
             "abat-jour",
           ],
-          es: [
-            "cama",
-            "mesa",
-            "silla",
-            "puerta",
-            "sofá",
-            "armario",
-            "ventana",
-            "espejo",
-            "alfombra",
-            "lámpara",
-            "cómoda",
-            "aparador",
-            "estantería",
-            "pantalla",
-          ],
+
           de: [
             "Bett",
             "Tisch",
@@ -246,7 +213,7 @@ export function wizardTopics(
         {
           en: ["kitchen", "bedroom", "bathroom", "living room"],
           fr: ["cuisine", "chambre", "salle de bains", "salon"],
-          es: ["cocina", "dormitorio", "cuarto de baño", "salón"],
+
           de: ["Küche", "Schlafzimmer", "Badezimmer", "Wohnzimmer"],
         }[lang],
       );
@@ -256,7 +223,7 @@ export function wizardTopics(
         {
           en: ["fridge", "oven", "washing machine", "dishwasher"],
           fr: ["réfrigérateur", "four", "lave-linge", "lave-vaisselle"],
-          es: ["frigorífico", "horno", "lavadora", "lavavajillas"],
+
           de: ["Kühlschrank", "Backofen", "Waschmaschine", "Geschirrspüler"],
         }[lang],
       );
