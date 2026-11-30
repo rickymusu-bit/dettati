@@ -8,6 +8,9 @@ L'avvio controlla il manifest con `no-store`, query univoca e timeout di 1,5 s.
 Il controllo è incorporato nell'HTML prima dell'importazione del bundle: funziona
 anche quando l'HTML vecchio è in cache ma Pages ha già rimosso il suo JavaScript
 con hash. Un errore di caricamento del modulo mostra un pulsante di ricaricamento.
+Anche il manifest audio usa la versione della build nell'URL, evitando che un'app
+nuova legga un indice precedente. Le registrazioni mantengono gli URL con hash:
+gli audio invariati restano riutilizzabili senza scaricarli a ogni pubblicazione.
 Una versione diversa provoca una navigazione con `v` e `_refresh`, preservando
 gli altri parametri e il frammento. Se l'URL richiede già quella versione,
 non avviene un altro aggiornamento automatico: si evitano cicli in caso di
