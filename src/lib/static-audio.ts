@@ -2,6 +2,7 @@ import type { Voice } from "./speech";
 import { decodeWav } from "./wav";
 import { canonicalSegment, recordingKey } from "./predefined-material";
 import type { Pronunciation } from "../../shared/rhythm";
+import { appVersion } from "./site-updates";
 
 export interface AudioManifest {
   version: 1;
@@ -19,7 +20,7 @@ export class StaticAudioCatalog {
   }
   private async manifest(signal: AbortSignal): Promise<AudioManifest> {
     if (this.index) return this.index;
-    const response = await fetch(`${this.base}manifest.json`, {
+    const response = await fetch(`${this.base}manifest.json?v=${appVersion}`, {
       method: "GET",
       signal,
       cache: "no-cache",
