@@ -82,8 +82,9 @@ Il logo lungo è stato modificato con lo strumento di modifica immagini a partir
 dall'asset precedente: asole delle t più strette e punto pieno sulla i separato
 dal tratto orizzontale. Nell'ultima revisione il punto finale è stato eliminato;
 la i è più bassa e la sua altezza complessiva, puntino incluso, coincide con
-quella delle e e a. Il tratto a destra dell'ultima t è bilanciato con lo sbalzo
-all'estremità sinistra. Il logo breve non cambia.
+quella delle e e a. È stata scelta la penultima variante, con il tratto destro
+dell'ultima t che passa sopra il puntino della i. L'asset approvato viene
+ripristinato integralmente, senza rigenerarlo. Il logo breve non cambia.
 Il margine rosso è continuo e spesso 2 CSS px; le card hanno una seconda passata
 visibile anche a riposo. Una sottolineatura SVG borgogna compare sotto il titolo
 al passaggio del mouse, al focus e alla pressione; sulle opzioni selezionate resta
