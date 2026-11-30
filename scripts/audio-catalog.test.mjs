@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { generateCatalog, readManifest } from "./audio-catalog.mjs";
+import { generateCatalog, readManifest, verifyRecordings } from "./audio-catalog.mjs";
 import { encodeWav } from "../src/lib/prepared-audio";
 import { decodeWav } from "../src/lib/wav";
 import { decodeSynthesisResult } from "../src/lib/speech-result";
@@ -154,3 +154,24 @@ it("regenerates a full recording whose editorial marks are missing, without disc
   expect(result).toMatchObject({ generated: 1, reused: 1 });
   expect(options.synthesize.mock.calls[0][0].continuous).toBe(true);
 });
+it("keeps parallel verification strict for real MP3/WAV, missing files, bad hashes and undecodable content", async () => {
+  const wav = await setup(1), mp3 = await setup(1);
+  await generateCatalog(wav);
+  await generateCatalog({ ...mp3, format: "mp3" });
+  const wavFile = Object.values((await readManifest(wav.directory)).clips)[0];
+  const mp3File = Object.values((await readManifest(mp3.directory)).clips)[0];
+  const bytes = await readFile(join(mp3.directory, mp3File));
+  await writeFile(join(wav.directory, mp3File), bytes);
+  const damaged = Buffer.from("not a decodable audio file");
+  const corrupt = `${createHash("sha256").update(damaged).digest("hex")}.mp3`;
+  await writeFile(join(wav.directory, corrupt), damaged);
+  const hashMismatch = "0".repeat(64) + ".mp3";
+  await writeFile(join(wav.directory, hashMismatch), bytes);
+  const missing = "1".repeat(64) + ".wav";
+  const files = [wavFile, mp3File, corrupt, hashMismatch, missing, "../escape.mp3", mp3File];
+  const expected = new Map([[wavFile, true], [mp3File, true], [corrupt, false], [hashMismatch, false], [missing, false], ["../escape.mp3", false]]);
+  for (const concurrency of [1, 4]) {
+    const checked = await verifyRecordings(wav.directory, files, decodeWav, { concurrency });
+    expect(checked).toEqual(expected);
+  }
+}, 15000);
