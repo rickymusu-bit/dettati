@@ -7,6 +7,14 @@ import { catalogEntries, generateCatalog, loadCatalogTools, readManifest } from 
 import { encodeWav } from "../src/lib/prepared-audio";
 import { decodeWav } from "../src/lib/wav";
 import { decodeSynthesisResult } from "../src/lib/speech-result";
+import { verifyRhythmReviews } from "./check-rhythm-review.mjs";
+it("blocks unreviewed or undocumented mass generation before any synthesis", async () => {
+  await expect(verifyRhythmReviews({ rhythmApproved: false })).rejects.toThrow("Prima della generazione");
+  const tools = { rhythmApproved: true, voices: [{ id: "voice" }], rhythmProfiles: { voice: { review: { report: "docs/nonexistent-rhythm-review.md" } } } };
+  await expect(verifyRhythmReviews(tools)).rejects.toThrow();
+  tools.rhythmProfiles.voice.review.report = "/tmp/review.md";
+  await expect(verifyRhythmReviews(tools)).rejects.toThrow("nel repository");
+});
 it("covers all public voices and rhythmic groups without duplicating natural full readings", async () => {
   const tools = await loadCatalogTools();
   const entries = catalogEntries(tools, { rhythm: true });

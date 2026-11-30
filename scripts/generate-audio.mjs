@@ -12,12 +12,12 @@ import {
   validRecording,
 } from "./audio-catalog.mjs";
 import { createSynthesizer, validateRequest } from "./tts/synthesis.mjs";
+import { verifyRhythmReviews } from "./check-rhythm-review.mjs";
 
 const tools = await loadCatalogTools();
 const rhythm = process.argv.includes("--rhythm") || tools.rhythmApproved;
 const dryRun = process.argv.includes("--dry-run");
-if (rhythm && !dryRun && !tools.rhythmApproved)
-  throw new Error("Prima della generazione completa: rivedi i campioni di ogni voce e registra gli esiti in shared/rhythm-voices.json.");
+if (rhythm && !dryRun) await verifyRhythmReviews(tools);
 const directory = resolve("public/audio");
 const entries = catalogEntries(tools, { rhythm });
 const index = await readManifest(directory);

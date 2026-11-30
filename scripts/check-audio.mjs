@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { verifyRhythmReviews } from "./check-rhythm-review.mjs";
 import { resolve } from "node:path";
 import {
   catalogEntries,
@@ -11,7 +12,7 @@ const tools = await loadCatalogTools();
 const directory = resolve("public/audio");
 const index = await readManifest(directory);
 const includeRhythm = process.argv.includes("--rhythm") || tools.rhythmApproved;
-if (includeRhythm) assert(tools.rhythmApproved, "Le varianti richiedono prima una revisione percettiva documentata per tutte le voci.");
+if (includeRhythm) await verifyRhythmReviews(tools);
 {
   const verified = new Map();
   const entries = catalogEntries(tools, { rhythm: includeRhythm });
