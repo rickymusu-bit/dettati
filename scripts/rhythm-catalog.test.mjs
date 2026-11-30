@@ -15,18 +15,18 @@ it("blocks unreviewed or undocumented mass generation before any synthesis", asy
   tools.rhythmProfiles.voice.review.report = "/tmp/review.md";
   await expect(verifyRhythmReviews(tools)).rejects.toThrow("nel repository");
 });
-it("covers all public voices and rhythmic groups without duplicating natural full readings", async () => {
+it("covers all public voices, dictation groups and complete readings at each selected rate", async () => {
   const tools = await loadCatalogTools();
   const entries = catalogEntries(tools, { rhythm: true });
   expect(new Set(entries.map((entry) => entry.key)).size).toBe(entries.length);
   for (const voice of tools.voices) {
     const local = entries.filter((entry) => entry.voice.id === voice.id);
-    for (const pronunciation of ["slow", "moderate", "natural"])
+    for (const pronunciation of ["slow", "moderate", "brisk", "reading-slow", "reading-moderate", "natural"])
       expect(local.some((entry) => (entry.pronunciation ?? "natural") === pronunciation)).toBe(true);
     for (const text of tools.library.filter((text) => text.language === voice.lang)) {
       const full = local.filter((entry) => entry.text === text.text);
-      expect(full).toHaveLength(1);
-      expect(full[0].units).toEqual(text.units);
+      expect(full).toHaveLength(3);
+      for (const reading of full) expect(reading.units).toEqual(text.units);
     }
   }
   const keyed = new Map(entries.map((entry) => [entry.key, entry]));

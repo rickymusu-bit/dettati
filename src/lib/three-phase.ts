@@ -11,7 +11,7 @@ export const stageNames = {
   review: "Rilettura finale",
 };
 export interface PhaseMaterial {
-  natural?: Map<string, SpeechSamples>;
+  readings?: Map<string, SpeechSamples>;
   speech: Map<string, SpeechSamples>;
   punctuation?: Map<string, SpeechSamples>;
   full?: SpeechSamples;
@@ -44,7 +44,7 @@ export function composePhases(
   let frames = 0,
     step = 0;
   const get = (text: string, punctuation = false, natural = false) => {
-    const pcm = (punctuation ? material.punctuation : natural ? material.natural ?? material.speech : material.speech)?.get(
+    const pcm = (punctuation ? material.punctuation : natural ? material.readings ?? material.speech : material.speech)?.get(
       key(text),
     );
     if (!pcm || pcm.sampleRate !== rate || !pcm.samples.length)

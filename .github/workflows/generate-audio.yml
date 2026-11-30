@@ -20,7 +20,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,8 +100,8 @@ jobs:
           git commit -m "Add missing predefined Google Cloud voice recordings"
           git push origin "$branch"
           cat > /tmp/audio-pr-body.md <<'BODY'
-          Aggiunge gli audio predefiniti mancanti. Gli audio già validi sono stati riutilizzati; le registrazioni sono a velocità normale e includono solo materiale pubblico del catalogo.
+          Aggiunge gli audio predefiniti mancanti alle velocità configurate nel catalogo. Gli audio già validi sono stati riutilizzati; è incluso solo materiale pubblico.
 
-          Verifica: catalogo completo, hash SHA-256 e decodifica WAV. Nessun contenuto personalizzato o segreto è incluso.
+          Verifica: catalogo completo, hash SHA-256, decodifica e marcatori delle letture. Nessun contenuto personalizzato o segreto è incluso.
           BODY
           gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Aggiunge gli audio predefiniti" --body-file /tmp/audio-pr-body.md || echo "::notice::Audio branch preserved; open its pull request manually if repository settings prohibit GitHub Actions from creating pull requests."

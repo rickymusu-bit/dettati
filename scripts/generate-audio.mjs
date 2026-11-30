@@ -60,7 +60,7 @@ if (dryRun) {
         recordings: entries.length,
         rhythm,
         reviewed: tools.rhythmApproved,
-        variants: rhythm ? ["natural", "slow", "moderate"] : ["natural"],
+        variants: rhythm ? tools.pronunciations : ["natural"],
         missing: missing.length,
         textCharactersToSynthesize: missing.reduce(
           (sum, entry) => sum + entry.text.length,

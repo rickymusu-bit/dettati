@@ -14,7 +14,7 @@ import { StaticAudioCatalog } from "./static-audio";
 import { canonicalSegment, previewText } from "./predefined-material";
 import { wordKey } from "../../shared/word-key";
 import { recordingKey } from "./predefined-material";
-import type { Pronunciation } from "../../shared/rhythm";
+import { readingFor, type Pronunciation } from "../../shared/rhythm";
 
 export class RecordedSpeechEngine implements AudioSpeechEngine {
   readonly supported =
@@ -91,6 +91,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
   ) {
     const rhythm = settings.rhythm;
     const pronunciation = rhythm?.pronunciation ?? "natural";
+    const readingPronunciation = rhythm ? readingFor(rhythm.pronunciation) : "natural";
     if (settings.textId) {
       const text = library.find(
         (t) => t.id === settings.textId && t.language === settings.voice.lang,
@@ -128,14 +129,14 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
         signal,
         pronunciation,
       );
-      const natural = await this.load([text.text], settings.voice, signal);
+      const fullReading = await this.load([text.text], settings.voice, signal, readingPronunciation);
       const punctuation = await this.load(
         parts.filter((p) => p.kind === "punctuation").map((p) => p.text),
         opposite,
         signal,
         pronunciation,
       );
-      const fullMarks = this.catalog.marks(text.text, settings.voice);
+      const fullMarks = this.catalog.marks(text.text, settings.voice, readingPronunciation);
       const marks =
         fullMarks &&
         groupBoundaries(text, groups)
@@ -143,7 +144,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
           .map((i) => fullMarks[i]);
       return composePhases(
         groups,
-        { speech, punctuation, full: natural.get(wordKey(text.text)), marks },
+        { speech, punctuation, full: fullReading.get(wordKey(text.text)), marks },
         text.language,
         signal,
         rhythm,
@@ -152,9 +153,9 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     if (segments.length > 1000 || segments.reduce((sum, text) => sum + (rhythm ? wordCount(text) : 1), 0) * (rhythm?.writePause ?? 8) > 1200)
       throw new Error("Il dettato supera 20 minuti. Seleziona meno parole.");
     const speech = await this.load(segments, settings.voice, signal, pronunciation);
-    const natural = pronunciation === "natural" ? speech : await this.load(segments, settings.voice, signal);
+    const readings = pronunciation === readingPronunciation ? speech : await this.load(segments, settings.voice, signal, readingPronunciation);
     progress(segments.length);
-    return composePhases(segments, { speech, natural }, settings.voice.lang, signal, rhythm);
+    return composePhases(segments, { speech, readings }, settings.voice.lang, signal, rhythm);
   }
   async preloadPreview(voice: Voice, signal: AbortSignal, pronunciation: Pronunciation = "natural") {
     await this.load([previewText[voice.lang.split("-")[0]]], voice, signal, pronunciation);

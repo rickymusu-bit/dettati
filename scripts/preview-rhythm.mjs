@@ -30,7 +30,7 @@ try {
     assert.equal(await page.getByLabel("Lunghezza delle sequenze").count(), 0);
     await check("word-presets");
     await page.getByText("Impostazioni avanzate", { exact: true }).click();
-    await page.getByLabel("Velocità di pronuncia").selectOption("natural");
+    await page.getByLabel("Velocità di pronuncia").selectOption("brisk");
     await page.getByLabel("Secondi per scrivere ogni parola").fill("3.5");
     await page.getByText("Personalizzato", { exact: true }).waitFor();
     await check("customized");

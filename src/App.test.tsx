@@ -12,7 +12,7 @@ import App from "./App";
 import { mockEngine, stubMedia } from "./test-support";
 import { wizardLanguages } from "./lib/word-wizard";
 import { previewText } from "./lib/predefined-material";
-import { library, textGroups } from "./lib/library";
+import { library, rhythmicGroups } from "./lib/library";
 import type { PreparedAudio } from "./lib/prepared-audio";
 import { defaults, preferencesKey } from "./lib/preferences";
 
@@ -48,7 +48,7 @@ it("uses the selected rhythm for the preview and session and preserves it on rel
   settings();
   fireEvent.click(screen.getByRole("radio", { name: "Intermedio" }));
   click("Ascolta la voce");
-  expect(engine.speak).toHaveBeenLastCalledWith(expect.objectContaining({ pronunciation: "moderate", rate: 0.9 }));
+  expect(engine.speak).toHaveBeenLastCalledWith(expect.objectContaining({ pronunciation: "moderate", rate: 0.75 }));
   click("Interrompi anteprima");
   await ready();
   expect(engine.prepare.mock.calls[0][1].rhythm).toEqual({ preset: "intermediate", pronunciation: "moderate", writePause: 3, grouping: "medium" });
@@ -159,7 +159,7 @@ it.each(wizardLanguages)(
     await ready();
     const locale = language.requiredLocale ?? "fr-FR";
     expect(engine.prepare.mock.calls[0][0]).toEqual(
-      textGroups(selected, "beginner"),
+      rhythmicGroups(selected, "short"),
     );
     expect(engine.prepare.mock.calls[0][1].voice.lang).toBe(locale);
     expect(engine.prepare.mock.calls[0][1].voice.name).toBe("Maschile");
@@ -171,7 +171,7 @@ it.each(wizardLanguages)(
       document.querySelector("audio")!.dispatchEvent(new Event("ended"));
     });
     expect(screen.getByRole("heading", { name: "Soluzioni" })).toBeTruthy();
-    expect(screen.getByText(textGroups(selected, "beginner")[0])).toBeTruthy();
+    expect(screen.getByText(rhythmicGroups(selected, "short")[0])).toBeTruthy();
   },
 );
 it("exposes only voice selection and ignores legacy pacing preferences", async () => {
@@ -186,7 +186,7 @@ it("exposes only voice selection and ignores legacy pacing preferences", async (
     }),
   );
   const engine = mockEngine();
-  render(<App engine={engine} />);
+  render(<App engine={engine} rhythmEnabled={false} />);
   settings();
   expect(screen.getAllByRole("combobox")).toHaveLength(1);
   expect(screen.queryByRole("slider")).toBeNull();

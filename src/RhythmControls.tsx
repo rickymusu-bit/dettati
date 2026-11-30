@@ -26,7 +26,7 @@ export default function RhythmControls({ value, text, onChange }: {
         <div className="rhythm-advanced">
           <label>Velocità di pronuncia
             <select value={value.pronunciation} onChange={(event) => onChange({ ...value, pronunciation: event.target.value as RhythmSettings["pronunciation"] })}>
-              <option value="slow">Lenta</option><option value="moderate">Moderata</option><option value="natural">Naturale</option>
+              <option value="slow">Lenta</option><option value="moderate">Moderata</option><option value="brisk">Scorrevole</option>
             </select>
           </label>
           <label>Secondi per scrivere ogni parola

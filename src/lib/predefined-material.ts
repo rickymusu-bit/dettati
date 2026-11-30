@@ -19,6 +19,11 @@ export const predefinedTexts: Record<string, string> = {
   de: "Heute ist Montag. Am Morgen öffne ich das Fenster. Der Himmel ist blau. Morgen besuche ich einen Freund.",
 };
 
+export function predefinedListSegments(locale: string): string[] {
+  const language = wizardLanguages.find((item) => item.contentLanguage === locale.split("-")[0]);
+  return language ? [...new Set(wizardTopics(language.id, themes.map((theme) => theme.id)).flatMap((topic) => topic.words).map(wordKey))] : [];
+}
+
 /** Public material only. User drafts must never be added to the static catalog. */
 export function predefinedSegments(locale: string, includeRhythm = false): string[] {
   const language = wizardLanguages.find(
@@ -28,10 +33,7 @@ export function predefinedSegments(locale: string, includeRhythm = false): strin
   return [
     ...new Set(
       [
-        ...wizardTopics(
-          language.id,
-          themes.map((theme) => theme.id),
-        ).flatMap((topic) => topic.words),
+        ...predefinedListSegments(locale),
         ...segmentText(predefinedTexts[language.contentLanguage], locale),
         previewText[language.contentLanguage],
         ...catalogTextSegments(locale, includeRhythm),

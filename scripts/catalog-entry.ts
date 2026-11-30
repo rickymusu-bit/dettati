@@ -1,5 +1,6 @@
 export {
   predefinedSegments,
+  predefinedListSegments,
   recordingKey,
 } from "../src/lib/predefined-material";
 export { decodeWav } from "../src/lib/wav";
@@ -11,4 +12,4 @@ validateEditorialSelection(library);
 export { library, validateEditorialSelection };
 export { rhythmicGroups, groupBoundaries } from "../src/lib/library";
 export { previewText } from "../src/lib/predefined-material";
-export { rhythmProfiles, rhythmApproved, reviewedRhythm, rateFor, pronunciations } from "../shared/rhythm";
+export { rhythmProfiles, rhythmApproved, reviewedRhythm, rateFor, pronunciations, dictationPronunciations, readingPronunciations, readingFor } from "../shared/rhythm";

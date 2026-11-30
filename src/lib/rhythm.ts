@@ -1,15 +1,15 @@
-import { rhythmApproved, type Pronunciation } from "../../shared/rhythm";
-export { type Pronunciation } from "../../shared/rhythm";
+import { rhythmApproved, type DictationPronunciation } from "../../shared/rhythm";
+export { type DictationPronunciation as Pronunciation } from "../../shared/rhythm";
 export const rhythmPresets = {
   beginner: { label: "Principiante", description: "Pronuncia lenta e più tempo per scrivere", pronunciation: "slow", writePause: 5, grouping: "short" },
   intermediate: { label: "Intermedio", description: "Pronuncia moderata e pause più brevi", pronunciation: "moderate", writePause: 3, grouping: "medium" },
-  advanced: { label: "Avanzato", description: "Pronuncia naturale e ritmo sostenuto", pronunciation: "natural", writePause: 2, grouping: "long" },
+  advanced: { label: "Avanzato", description: "Pronuncia scorrevole e ritmo sostenuto", pronunciation: "brisk", writePause: 2, grouping: "long" },
 } as const;
 export type RhythmPreset = keyof typeof rhythmPresets;
 export type RhythmGrouping = "short" | "medium" | "long";
 export interface RhythmSettings {
   preset: RhythmPreset;
-  pronunciation: Pronunciation;
+  pronunciation: DictationPronunciation;
   writePause: number;
   grouping: RhythmGrouping;
 }
@@ -22,9 +22,10 @@ export function loadRhythm(value: unknown): RhythmSettings {
   const stored = value as Partial<RhythmSettings>;
   const preset = stored.preset && Object.hasOwn(rhythmPresets, stored.preset) ? stored.preset : "beginner";
   const fallback = rhythmPreset(preset);
+  const legacyPronunciation = (value as { pronunciation?: unknown }).pronunciation;
   return {
     preset,
-    pronunciation: ["slow", "moderate", "natural"].includes(stored.pronunciation ?? "") ? stored.pronunciation! : fallback.pronunciation,
+    pronunciation: legacyPronunciation === "natural" ? "brisk" : ["slow", "moderate", "brisk"].includes(stored.pronunciation ?? "") ? stored.pronunciation! : fallback.pronunciation,
     grouping: ["short", "medium", "long"].includes(stored.grouping ?? "") ? stored.grouping! : fallback.grouping,
     writePause: typeof stored.writePause === "number" && Number.isFinite(stored.writePause) && stored.writePause >= 1 && stored.writePause <= 8 && Number.isInteger(stored.writePause * 2) ? stored.writePause : fallback.writePause,
   };

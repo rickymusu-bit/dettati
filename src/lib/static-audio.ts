@@ -15,8 +15,8 @@ export class StaticAudioCatalog {
     private index?: AudioManifest,
     private base = `${import.meta.env.BASE_URL}audio/`,
   ) {}
-  marks(text: string, voice: Voice) {
-    return this.index?.marks?.[recordingKey(voice.id, text)];
+  marks(text: string, voice: Voice, pronunciation: Pronunciation = "natural") {
+    return this.index?.marks?.[recordingKey(voice.id, text, pronunciation)];
   }
   private async manifest(signal: AbortSignal): Promise<AudioManifest> {
     if (this.index) return this.index;

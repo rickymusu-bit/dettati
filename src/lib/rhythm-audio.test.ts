@@ -7,6 +7,7 @@ import { StaticAudioCatalog } from "./static-audio";
 import { recordingKey, predefinedSegments } from "./predefined-material";
 import { encodeWav } from "./prepared-audio";
 import voices from "../../shared/tts-voices.json";
+import { readingFor } from "../../shared/rhythm";
 const signal = () => new AbortController().signal;
 const pcm = (seconds: number) => ({ sampleRate: 8000, samples: new Int16Array(seconds * 8000).fill(1200) });
 afterEach(() => vi.unstubAllGlobals());
@@ -36,10 +37,10 @@ it("changes silence without changing speech and counts actual words in list expr
 it("includes both full readings in the twenty minute limit and never truncates", () => {
   expect(() => composePhases(["one"], { speech: new Map([["one", pcm(1)]]), full: pcm(600), marks: [0] }, "en-GB", signal(), rhythmPreset("advanced"))).toThrow("20 minuti");
 });
-it.each(voices)("uses separate cached variants for $id and keeps introductory readings natural", async (voice) => {
+it.each(voices)("uses separate cached dictation and reading variants for $id", async (voice) => {
   const text = predefinedSegments(voice.lang)[0];
-  const files = { natural: "a".repeat(64) + ".wav", slow: "b".repeat(64) + ".wav", moderate: "c".repeat(64) + ".wav" };
-  const lengths = { natural: 1, slow: 3, moderate: 2 };
+  const files = { natural: "a".repeat(64) + ".wav", slow: "b".repeat(64) + ".wav", moderate: "c".repeat(64) + ".wav", brisk: "d".repeat(64) + ".wav", "reading-slow": "e".repeat(64) + ".wav", "reading-moderate": "f".repeat(64) + ".wav" };
+  const lengths = { natural: 1, slow: 3, moderate: 2, brisk: 1.5, "reading-slow": 2.5, "reading-moderate": 1.75 };
   const bytes = Object.fromEntries(await Promise.all(Object.entries(lengths).map(async ([id, length]) => [id, await encodeWav([pcm(length).samples], 8000).arrayBuffer()])));
   const fetcher = vi.fn(async (url: string) => new Response(bytes[Object.keys(files).find((id) => url.endsWith(files[id as keyof typeof files]))!]));
   vi.stubGlobal("fetch", fetcher);
@@ -51,8 +52,9 @@ it.each(voices)("uses separate cached variants for $id and keeps introductory re
     const dictation = speech.filter((cue) => cue.role === "group");
     expect(dictation).toHaveLength(1);
     expect(dictation[0].end - dictation[0].start).toBeCloseTo(lengths[rhythm.pronunciation], 5);
-    expect(speech.filter((cue) => cue.role !== "group").every((cue) => Math.abs(cue.end - cue.start - 1) < 0.0001)).toBe(true);
+    const readingDuration = lengths[readingFor(rhythm.pronunciation)];
+    expect(speech.filter((cue) => cue.role !== "group").every((cue) => Math.abs(cue.end - cue.start - readingDuration) < 0.0001)).toBe(true);
     expect(clip.playbackRate).toBe(1);
   }
-  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(fetcher).toHaveBeenCalledTimes(6);
 });
