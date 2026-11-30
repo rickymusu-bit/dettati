@@ -24,18 +24,6 @@
     "local": false
   },
   {
-    "id": "es-ES-Neural2-A",
-    "name": "Femminile",
-    "lang": "es-ES",
-    "local": false
-  },
-  {
-    "id": "es-ES-Neural2-F",
-    "name": "Maschile",
-    "lang": "es-ES",
-    "local": false
-  },
-  {
     "id": "de-DE-Neural2-G",
     "name": "Femminile",
     "lang": "de-DE",
