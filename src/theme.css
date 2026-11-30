@@ -1,4 +1,17 @@
 /* Notebook theme: the paper, ruling and margin are three independent layers. */
+.update-notice {
+  max-width: 850px;
+  margin: 16px auto;
+  padding: 12px 18px;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.update-notice p { margin: 0; }
+.update-notice .field-hint { flex-basis: 100%; }
 :root {
   --paper: #faf7ef;
   --panel: #fffcf6;

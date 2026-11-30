@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 
 const directory = resolve("dist");
 const html = await readFile(resolve(directory, "index.html"), "utf8");
+const deployment = JSON.parse(await readFile(resolve(directory, "version.json"), "utf8"));
+assert(typeof deployment.version === "string" && /^[a-zA-Z0-9._-]{1,160}$/.test(deployment.version));
 assert(
   !/\.(?:tsx?|jsx)(?:["?])/u.test(html),
   "La pagina pubblicata deve caricare JavaScript compilato, non sorgenti TSX.",
