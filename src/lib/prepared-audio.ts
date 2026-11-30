@@ -43,7 +43,7 @@ export async function prepareAudio(
   const speech = new Map();
   const readings = new Map();
   const pronunciationRate = settings.rhythm ? rateFor(settings.voice.id, settings.rhythm.pronunciation) : 1;
-  const readingRate = settings.rhythm ? rateFor(settings.voice.id, readingFor(settings.rhythm.pronunciation)) : 1;
+  const readingRate = settings.rhythm ? rateFor(settings.voice.id, readingFor(settings.rhythm.pronunciation, settings.voice.id)) : 1;
   for (const [i, text] of segments.entries()) {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     if (!speech.has(wordKey(text)))

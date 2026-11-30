@@ -5,6 +5,7 @@ import { wordCount } from "./library";
 import { dictationParts } from "./punctuation";
 import { wordKey as key } from "../../shared/word-key";
 import { loadRhythm, type RhythmSettings } from "./rhythm";
+import configuration from "../../shared/dictation-settings.json";
 export const stageNames = {
   intro: "Prima lettura",
   group: "Dettato",
@@ -24,6 +25,7 @@ export function composePhases(
   locale: string,
   signal: AbortSignal,
   rhythm?: RhythmSettings,
+  options = configuration,
 ): PreparedAudio {
   const validated = rhythm && loadRhythm(rhythm);
   if (rhythm && validated && (Object.keys(validated) as (keyof RhythmSettings)[]).some((key) => validated[key] !== rhythm[key]))
@@ -58,9 +60,9 @@ export function composePhases(
     kind: NonNullable<AudioCue["kind"]>,
   ) => {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    if ((frames + samples.length) / rate > 1200)
+    if ((frames + samples.length) / rate > options.maximumMinutes * 60)
       throw new Error(
-        "Il dettato supera 20 minuti. Seleziona meno parole o un testo più breve.",
+        `Il dettato supera ${options.maximumMinutes} minuti. Seleziona meno parole o un testo più breve.`,
       );
     if (!samples.length) return;
     const start = frames / rate;
@@ -86,6 +88,7 @@ export function composePhases(
   ) =>
     append(new Int16Array(Math.round(seconds * rate)), role, index, "silence");
   const tone = (end: boolean, role: NonNullable<AudioCue["role"]>) => {
+    if (!options.signals) return;
     const samples = Int16Array.from(
       { length: Math.round(rate * 0.3) },
       (_, i) => {
@@ -98,7 +101,8 @@ export function composePhases(
     );
     append(samples, role, 0, "signal");
   };
-  for (const role of ["intro", "group", "review"] as const) {
+  const roles = (["intro", "group", "review"] as const).filter((role) => role === "group" || (role === "intro" ? options.initialReading : options.finalReading));
+  for (const role of roles) {
     const stageStart = frames / rate;
     step = steps.length;
     steps.push({ start: stageStart, role, index: 0 });
@@ -140,25 +144,30 @@ export function composePhases(
           step = steps.length;
           steps.push({ start: frames / rate, role, index });
         }
+        const repetitions = role === "group" ? options.repetitions : 1;
+        for (let repetition = 0; repetition < repetitions; repetition++) {
+        if (repetition) silence(options.repeatPause, role, index);
         if (role === "group" && material.full) {
           for (const part of dictationParts(text, locale)) {
-            if (part.kind === "punctuation") silence(0.25, role, index);
+            if (part.kind === "punctuation" && !options.spokenPunctuation) continue;
+            if (part.kind === "punctuation") silence(options.punctuationPause, role, index);
             append(
               get(part.text, part.kind === "punctuation"),
               role,
               index,
               part.kind,
             );
-            if (part.kind === "punctuation") silence(0.25, role, index);
+            if (part.kind === "punctuation") silence(options.punctuationPause, role, index);
           }
         } else append(get(text, false, role !== "group"), role, index, "speech");
         if (role === "group")
           silence(writePause * (rhythm || material.full ? wordCount(text) : 1), role, index);
-        else if (index < groups.length - 1) silence(0.3, role, index);
+        else if (index < groups.length - 1) silence(options.listReadingPause, role, index);
+        }
       }
     }
     tone(true, role);
-    if (role !== "review") silence(2, role, groups.length - 1);
+    if (role !== roles.at(-1)) silence(options.stagePause, role, groups.length - 1);
     stages.push({ role, start: stageStart, end: frames / rate });
   }
   return {

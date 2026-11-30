@@ -1,4 +1,5 @@
 import { rhythmApproved, type DictationPronunciation } from "../../shared/rhythm";
+import settings from "../../shared/dictation-settings.json";
 export { type DictationPronunciation as Pronunciation } from "../../shared/rhythm";
 export const rhythmPresets = {
   beginner: { label: "Principiante", description: "Pronuncia lenta e più tempo per scrivere", pronunciation: "slow", writePause: 5, grouping: "short" },
@@ -14,8 +15,9 @@ export interface RhythmSettings {
   grouping: RhythmGrouping;
 }
 export function rhythmPreset(preset: RhythmPreset): RhythmSettings {
-  const { pronunciation, writePause, grouping } = rhythmPresets[preset];
-  return { preset, pronunciation, writePause, grouping };
+  const { pronunciation } = rhythmPresets[preset];
+  const { writePause, grouping } = settings.presets[preset];
+  return { preset, pronunciation, writePause, grouping: grouping as RhythmGrouping };
 }
 export function loadRhythm(value: unknown): RhythmSettings {
   if (!value || typeof value !== "object") return rhythmPreset("beginner");

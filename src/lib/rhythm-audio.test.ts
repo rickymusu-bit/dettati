@@ -8,9 +8,18 @@ import { recordingKey, predefinedSegments } from "./predefined-material";
 import { encodeWav } from "./prepared-audio";
 import voices from "../../shared/tts-voices.json";
 import { readingFor } from "../../shared/rhythm";
+import configuration from "../../shared/dictation-settings.json";
 const signal = () => new AbortController().signal;
 const pcm = (seconds: number) => ({ sampleRate: 8000, samples: new Int16Array(seconds * 8000).fill(1200) });
 afterEach(() => vi.unstubAllGlobals());
+it("applies administrator phase switches, repetitions and duration limits to the actual stream", () => {
+  const settings = { ...configuration, initialReading: false, finalReading: false, signals: false, repetitions: 2, repeatPause: 1 };
+  const clip = composePhases(["one"], { speech: new Map([["one", pcm(1)]]) }, "en-GB", signal(), rhythmPreset("advanced"), settings);
+  expect(clip.stages?.map((stage) => stage.role)).toEqual(["group"]);
+  expect(clip.cues.filter((cue) => cue.kind === "speech")).toHaveLength(2);
+  expect(clip.duration).toBe(7);
+  expect(() => composePhases(["one"], { speech: new Map([["one", pcm(60)]]) }, "en-GB", signal(), rhythmPreset("advanced"), { ...settings, maximumMinutes: 1 })).toThrow();
+});
 it("gives four words twelve seconds of writing regardless of pronunciation duration", () => {
   const groups = ["one two three four."];
   const settings = rhythmPreset("intermediate");
@@ -52,7 +61,7 @@ it.each(voices)("uses separate cached dictation and reading variants for $id", a
     const dictation = speech.filter((cue) => cue.role === "group");
     expect(dictation).toHaveLength(1);
     expect(dictation[0].end - dictation[0].start).toBeCloseTo(lengths[rhythm.pronunciation], 5);
-    const readingDuration = lengths[readingFor(rhythm.pronunciation)];
+    const readingDuration = (lengths as Record<string, number>)[readingFor(rhythm.pronunciation)];
     expect(speech.filter((cue) => cue.role !== "group").every((cue) => Math.abs(cue.end - cue.start - readingDuration) < 0.0001)).toBe(true);
     expect(clip.playbackRate).toBe(1);
   }

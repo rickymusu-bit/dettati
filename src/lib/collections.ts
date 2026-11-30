@@ -10,14 +10,7 @@ export const collectionLanguages = [
   "pt",
 ] as const;
 export type CollectionLanguage = (typeof collectionLanguages)[number];
-export const themes = [
-  { id: "weather", name: "Meteorologia" },
-  { id: "colors", name: "Colori e forme" },
-  { id: "home", name: "Casa" },
-  { id: "calendar", name: "Tempo e calendario" },
-  ...additionalThemes,
-  { id: "orthography", name: "Ortografia e grammatica" },
-] as const;
+export const themes = additionalThemes;
 export type Theme = (typeof themes)[number]["id"];
 export type CollectionId = Theme;
 export const vocabularyLevels = [

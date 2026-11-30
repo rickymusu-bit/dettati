@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
-export async function validateBundle(bundle, root = resolve(".")) {
+export async function validateBundle(bundle, root = resolve("."), expectedSlots) {
   assert(
     bundle.version === 1 &&
       Array.isArray(bundle.art) &&
@@ -24,7 +24,7 @@ export async function validateBundle(bundle, root = resolve(".")) {
   );
   assert.deepEqual(
     Object.keys(bundle.thumbnails).sort(),
-    Object.keys(previous).sort(),
+    (expectedSlots ?? Object.keys(previous)).sort(),
     "Le card devono corrispondere al catalogo.",
   );
   const ids = new Set(),

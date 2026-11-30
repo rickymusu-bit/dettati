@@ -127,8 +127,8 @@ export function catalogEntries({
   library = [],
   rateFor,
   predefinedListSegments,
+  readingFor,
   dictationPronunciations = ["slow", "moderate", "brisk"],
-  readingPronunciations = ["reading-slow", "reading-moderate"],
 }, { rhythm = false } = {}) {
   return voices.flatMap((voice) => {
     const full = new Map(
@@ -154,7 +154,7 @@ export function catalogEntries({
       ...dictationPronunciations.flatMap((pronunciation) => natural
         .filter((entry) => !entry.units)
         .map((entry) => ({ ...entry, pronunciation, rate: rateFor(voice.id, pronunciation), key: recordingKey(voice.id, entry.text, pronunciation) }))),
-      ...readingPronunciations.flatMap((pronunciation) => natural
+      ...[...new Set(dictationPronunciations.map((p) => readingFor(p, voice.id)))].filter((p) => p !== "natural").flatMap((pronunciation) => natural
         .filter((entry) => entry.units || listWords.has(wordKey(entry.text)))
         .map((entry) => ({ ...entry, pronunciation, rate: rateFor(voice.id, pronunciation), key: recordingKey(voice.id, entry.text, pronunciation) }))),
     ];
