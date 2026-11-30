@@ -428,7 +428,7 @@ export default function App({
     <section className="panel settings" aria-labelledby="settings-title">
       <div className="panel-heading">
         <div>
-          <h2 id="settings-title">Voce e lettura</h2>
+          <h2 id="settings-title">Impostazioni</h2>
         </div>
         <span className="line-icon">
           <Icon name="sound" />

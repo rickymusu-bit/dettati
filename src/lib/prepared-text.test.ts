@@ -126,3 +126,23 @@ it("does not count skipped groups when terminating early in a full reading", asy
   expect(session.getSnapshot().heardIndices).toEqual([0]);
   session.dispose();
 });
+
+it("rejects a session whose pauses fit but full readings and speech exceed the limit before starting DSP", async () => {
+  const worker = vi.fn();
+  const long = {
+    ...material,
+    full: pcm(590),
+    marks: text.units.map((_, i) => i * 10),
+  };
+  await expect(
+    prepareTextAudio(
+      text,
+      groups,
+      long,
+      settings,
+      new AbortController().signal,
+      worker,
+    ),
+  ).rejects.toThrow("20 minuti");
+  expect(worker).not.toHaveBeenCalled();
+});

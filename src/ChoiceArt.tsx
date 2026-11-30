@@ -118,7 +118,7 @@ export function ArtCredits() {
       <summary>Crediti</summary>
       <p>
         Opere d’arte in pubblico dominio. Testi, trascrizioni e audio: licenze
-        indicate nelle schede. Nessun account richiesto.
+        indicate nelle schede.
       </p>
       <ul>
         {art.map((a) => (

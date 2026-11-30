@@ -650,7 +650,7 @@
     "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
     "sourceSha256": "7e93abaf2c70e6fbdafca8440158fe5da5a3fa3283273a8ca0dc88e8e6f3b6d0",
     "reviewedOn": "2026-11-30",
-    "wordCount": 51
+    "wordCount": 50
   },
   {
     "id": "fr-cigale",
@@ -726,7 +726,7 @@
     "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
     "sourceSha256": "f884ad02705a67d54be5fed5eca6a08a62cdebf80b0f6a81b9718b2ea8c490b0",
     "reviewedOn": "2026-11-30",
-    "wordCount": 26
+    "wordCount": 25
   },
   {
     "id": "fr-corbeau",
@@ -800,7 +800,7 @@
     "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
     "sourceSha256": "62cff0137ec3a40e28a4cdf003952dd4e23a646c37c85664d2f9ad5cfd192930",
     "reviewedOn": "2026-11-30",
-    "wordCount": 25
+    "wordCount": 24
   },
   {
     "id": "fr-fogg",
@@ -904,7 +904,7 @@
     "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
     "sourceSha256": "62361f7dbe93c0767fa8fc8d5cada378350d579468ffb37e742d61c1c6ff63bf",
     "reviewedOn": "2026-11-30",
-    "wordCount": 56
+    "wordCount": 54
   },
   {
     "id": "fr-arc-en-ciel",
@@ -990,7 +990,7 @@
     "normalization": "Solo whitespace e rimozione di numeri di pagina/verso e marcatori editoriali invisibili. Grafia e punteggiatura originali conservate.",
     "sourceSha256": "099c554bb3658739e27f06ec9ca43f015afdc24b4619ee71577ea6f06ee951dd",
     "reviewedOn": "2026-11-30",
-    "wordCount": 38,
+    "wordCount": 36,
     "yearNote": "Data di prima pubblicazione non determinata; edizione digitale consultata il 30 novembre 2026."
   },
   {

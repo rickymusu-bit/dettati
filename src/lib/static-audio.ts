@@ -42,7 +42,8 @@ export class StaticAudioCatalog {
     const canonical = canonicalSegment(text, voice.lang);
     if (!canonical) throw new Error("Seleziona un contenuto predefinito.");
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    const index = await this.manifest(signal);
+    const index = this.index ?? (await this.manifest(signal));
+    if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const file = index.clips[recordingKey(voice.id, canonical)];
     // A missing recording is a publishing error, never a reason to spend Google Cloud quota.
     if (
@@ -60,6 +61,7 @@ export class StaticAudioCatalog {
     if (!response.ok)
       throw new Error("Impossibile caricare l’audio predefinito. Riprova.");
     const buffer = await response.arrayBuffer();
+    if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     if (file.endsWith(".wav")) return decodeWav(buffer);
     const context = new OfflineAudioContext(1, 1, 24000);
     const audio = await context.decodeAudioData(buffer);

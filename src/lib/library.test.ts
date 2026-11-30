@@ -1,3 +1,4 @@
+import { groupBoundaries } from "./prepared-text";
 // @vitest-environment node
 import { it, expect } from "vitest";
 import {
@@ -42,8 +43,10 @@ it("ships five independently sourced works per locale, including contemporary op
     expect(t.edition).toBeTruthy();
     expect(t.licenseUrl).toContain("creativecommons.org");
     expect(art.some((a) => a.id === t.art)).toBe(true);
-    for (const d of difficulties)
+    for (const d of difficulties) {
+      expect(groupBoundaries(t, t.groups[d.id]).at(-1)).toBe(t.units.length);
       expect(normal(t.groups[d.id].join(" "))).toBe(normal(t.text));
+    }
     expect(normal(t.units.join(" "))).toBe(normal(t.text));
   }
 });
@@ -111,4 +114,33 @@ it("speaks punctuation in the material language without changing the written sol
   expect(punctuated("¿Qué?", "es-ES")).toContain("apertura de interrogación");
   expect(punctuated("Hallo!", "de-DE")).toContain("Ausrufezeichen");
   expect(punctuated("don't.", "en-GB")).toBe("don't full stop");
+});
+
+it("distributes the unmodified LGPL module separately, with its matching source map and license", () => {
+  expect(readFileSync("public/vendor/soundtouch.js", "utf8")).toBe(
+    readFileSync("node_modules/soundtouchjs/dist/soundtouch.js", "utf8"),
+  );
+  const map = JSON.parse(
+    readFileSync("public/vendor/soundtouch.js.map", "utf8"),
+  );
+  expect(map.sourcesContent.length).toBeGreaterThan(5);
+  expect(map.sourcesContent.every((s: string) => s.length > 0)).toBe(true);
+  expect(
+    readFileSync("public/vendor/soundtouch-LICENSE.txt", "utf8"),
+  ).toContain("GNU LESSER GENERAL PUBLIC LICENSE");
+});
+
+it("counts written words without treating isolated punctuation as extra writing time", () => {
+  expect(wordCount("« Hello, — my friend! »")).toBe(3);
+  expect(wordCount("l’année mother-in-law 1872")).toBe(3);
+  for (const t of library) {
+    expect([1, 2, 3, 4, 5]).toContain(t.difficulty);
+    expect(["A1", "A2", "B1", "B2", "C1", "C2"]).toContain(t.cefr);
+    expect(
+      t.audience.every((a) =>
+        ["Primaria", "Medie", "Superiori", "Adulti"].includes(a),
+      ),
+    ).toBe(true);
+    expect(t.genre && t.epoch && t.origin && t.location && t.form).toBeTruthy();
+  }
 });

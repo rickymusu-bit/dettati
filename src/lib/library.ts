@@ -10,7 +10,10 @@ export const linguisticLevels = [
   "Molto difficile",
 ];
 export const wordCount = (text: string) =>
-  text.trim().split(/\s+/u).filter(Boolean).length;
+  text
+    .trim()
+    .split(/\s+/u)
+    .filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
 export const lengthLabels = [
   "Molto breve",
   "Breve",

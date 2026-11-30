@@ -19,6 +19,47 @@ export function textPauseSeconds(
     0,
   );
 }
+export function textDuration(
+  groups: readonly string[],
+  material: TextMaterial,
+  settings: SessionSettings,
+) {
+  const fullSeconds =
+    Math.ceil(material.full.samples.length / (settings.fullReadingRate ?? 1)) /
+    material.full.sampleRate;
+  const fullCount =
+    Number(settings.initialReading !== false) +
+    Number(settings.finalReading !== false);
+  return (
+    textPauseSeconds(groups, settings) +
+    fullCount * fullSeconds +
+    groups.reduce((sum, g) => {
+      const pcm = material.groups.get(
+        settings.spokenPunctuation ? punctuated(g, settings.voice.lang) : g,
+      );
+      if (!pcm) throw new Error("Audio predefinito non disponibile.");
+      return (
+        sum +
+        (settings.repetitions * Math.ceil(pcm.samples.length / settings.rate)) /
+          pcm.sampleRate
+      );
+    }, 0)
+  );
+}
+export function groupBoundaries(text: LibraryText, groups: readonly string[]) {
+  const boundaries = [0];
+  let unit = 0;
+  for (const group of groups) {
+    let consumed = "";
+    while (unit < text.units.length && consumed.length < group.length)
+      consumed += (consumed ? " " : "") + text.units[unit++];
+    if (consumed !== group)
+      throw new Error("Gruppi non allineati al testo originale.");
+    boundaries.push(unit);
+  }
+  if (unit !== text.units.length) throw new Error("Testo incompleto.");
+  return boundaries;
+}
 /** Exactly one native stream: full reading, repeated groups, full review. */
 export async function prepareTextAudio(
   text: LibraryText,
@@ -28,7 +69,7 @@ export async function prepareTextAudio(
   signal: AbortSignal,
   stretch: (pcm: SpeechSamples, rate: number) => Promise<SpeechSamples>,
 ): Promise<PreparedAudio> {
-  if (groups.length > 1000 || textPauseSeconds(groups, settings) > 1200)
+  if (groups.length > 1000 || textDuration(groups, material, settings) > 1200)
     throw new Error(
       "Il dettato supera 20 minuti. Riduci le pause o scegli un testo più breve.",
     );
@@ -74,17 +115,7 @@ export async function prepareTextAudio(
     const step = steps.length;
     steps.push({ start: offset, role, index: 0 });
     // All selected boundaries originate in the finest editorial units.
-    let unit = 0;
-    let consumed = "";
-    const starts = groups.map((group) => {
-      while (unit < text.units.length && consumed.length < group.length) {
-        consumed += (consumed ? " " : "") + text.units[unit++];
-      }
-      const startUnit = unit;
-      consumed = "";
-      return startUnit;
-    });
-    const boundaries = [0, ...starts];
+    const boundaries = groupBoundaries(text, groups);
     for (let i = 0; i < groups.length; i++) {
       const start = material.marks[boundaries[i]] / factor;
       const end =
