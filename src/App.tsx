@@ -1,4 +1,6 @@
 import InkBorder from "./InkBorder";
+import UpdateNotice from "./UpdateNotice";
+import { appVersion } from "./lib/site-updates";
 import { fixedPlayback } from "./lib/difficulty";
 import { stageNames } from "./lib/three-phase";
 import {
@@ -518,13 +520,14 @@ export default function App({
         >
           <img
             className="brand-logo"
-            src={`${import.meta.env.BASE_URL}brand/dettati.png`}
+            src={`${import.meta.env.BASE_URL}brand/dettati.png?v=${appVersion}`}
             alt="Dettati."
             width="2172"
             height="724"
           />
         </a>
       </header>
+      <UpdateNotice busy={preparing || session !== null || previewing} />
       <main id="main">
         {preparing ? (
           <PreparationView onCancel={cancelPreparation} />

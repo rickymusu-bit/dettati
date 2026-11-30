@@ -4,13 +4,17 @@ import assert from "node:assert/strict";
 
 const directory = resolve("dist");
 const html = await readFile(resolve(directory, "index.html"), "utf8");
+const deployment = JSON.parse(await readFile(resolve(directory, "version.json"), "utf8"));
+assert(typeof deployment.version === "string" && /^[a-zA-Z0-9._-]{1,160}$/.test(deployment.version));
 assert(
   !/\.(?:tsx?|jsx)(?:["?])/u.test(html),
   "La pagina pubblicata deve caricare JavaScript compilato, non sorgenti TSX.",
 );
 const assets = [
   ...html.matchAll(/(?:src|href)="(\/dettati\/assets\/[^"?#]+)"/gu),
+  ...html.matchAll(/import\("(\/dettati\/assets\/[^"?#]+)"\)/gu),
 ].map((match) => match[1]);
+assert(html.includes('script type="module">'), "Il controllo versione deve precedere il download dell’app.");
 assert(
   assets.some((asset) => asset.endsWith(".js")),
   "Manca il modulo JavaScript della build Vite.",
