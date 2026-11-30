@@ -57,6 +57,15 @@ di 1.000 gruppi e il controllo dimensioni della distribuzione Pages.
 **Stato: revisione percettiva pendente; preset non abilitati in produzione.**
 Le verifiche automatiche non equivalgono a una valutazione d'ascolto.
 
+Il [workflow dei campioni](https://github.com/rickymusu-bit/dettati/actions/runs/46446160292)
+ha completato la generazione delle 90 registrazioni il 30 novembre 2026.
+[Scaricare il campione](https://github.com/rickymusu-bit/dettati/actions/runs/46446160292/artifacts/15392215541)
+ed estrarre lo ZIP per aprire `review.html`. Il [report tecnico](ritmo-campioni.json)
+registra le risposte effettive delle API: su tutte le sei voci le varianti lente
+durano in mediana circa 1,32–1,34 volte il naturale e le moderate 1,10–1,12.
+Questo conferma l'applicazione del controllo di ritmo; non certifica timbro o
+naturalezza. Nessuna revisione percettiva è stata registrata automaticamente.
+
 1. `npm run audio:samples:plan` stima il piccolo campione per tutte le sei voci.
    Il piano iniziale comprende 90 registrazioni, circa 3.558 caratteri fatturabili,
    0,0569 USD prima delle quote gratuite e circa 0,97 MiB MP3. Stima a 16 USD per
@@ -81,6 +90,11 @@ Le verifiche automatiche non equivalgono a una valutazione d'ascolto.
    caratteri, costi, spazio e budget prima del batch. `audio:rhythm:generate`
    rifiuta la generazione completa se manca una revisione coerente per una voce.
    Restano i limiti esistenti di 900.000 caratteri e 150 MiB stimati per batch.
+   Il primo dry-run sul catalogo corrente richiede 5.688 nuovi clip su 8.430
+   totali, nessuna nuova lettura integrale, 164.982 caratteri fatturabili e
+   circa 27 MiB; costo stimato 2,64 USD prima della quota gratuita. Tutti i
+   2.742 clip naturali esistenti vengono riutilizzati. Ricalcolare dopo ogni
+   calibrazione o modifica del catalogo.
 6. Dopo la revisione e la verifica del preventivo, usare l'operazione
    `rhythm-catalog`, che genera i soli clip mancanti e apre la PR degli audio.
    Quando tutte le voci sono approvate la generazione ordinaria conserva anche

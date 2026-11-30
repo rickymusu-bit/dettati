@@ -2,6 +2,7 @@ import { composePhases } from "./three-phase";
 import { wordKey } from "../../shared/word-key";
 import type { SessionSettings } from "./session";
 import type { RenderSpeech } from "./audio-speech";
+import { rateFor } from "../../shared/rhythm";
 
 export interface AudioCue {
   kind?: "speech" | "punctuation" | "signal" | "silence";
@@ -41,10 +42,11 @@ export async function prepareAudio(
 ): Promise<PreparedAudio> {
   const speech = new Map();
   const natural = new Map();
+  const pronunciationRate = settings.rhythm ? rateFor(settings.voice.id, settings.rhythm.pronunciation) : 1;
   for (const [i, text] of segments.entries()) {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     if (!speech.has(wordKey(text)))
-      speech.set(wordKey(text), await render(text, settings.voice, settings.rhythm ? settings.rhythm.pronunciation === "slow" ? 0.75 : settings.rhythm.pronunciation === "moderate" ? 0.9 : 1 : 1, signal));
+      speech.set(wordKey(text), await render(text, settings.voice, pronunciationRate, signal));
     if (settings.rhythm && !natural.has(wordKey(text)))
       natural.set(wordKey(text), settings.rhythm.pronunciation === "natural" ? speech.get(wordKey(text))! : await render(text, settings.voice, 1, signal));
     onProgress(i + 1);

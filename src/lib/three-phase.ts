@@ -25,7 +25,8 @@ export function composePhases(
   signal: AbortSignal,
   rhythm?: RhythmSettings,
 ): PreparedAudio {
-  if (rhythm && (Object.keys(loadRhythm(rhythm)) as (keyof RhythmSettings)[]).some((key) => loadRhythm(rhythm)[key] !== rhythm[key]))
+  const validated = rhythm && loadRhythm(rhythm);
+  if (rhythm && validated && (Object.keys(validated) as (keyof RhythmSettings)[]).some((key) => validated[key] !== rhythm[key]))
     throw new Error("Impostazioni del ritmo non valide.");
   const writePause = rhythm?.writePause ?? 8;
   if (!groups.length || groups.length > 1000)

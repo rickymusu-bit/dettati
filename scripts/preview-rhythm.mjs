@@ -11,7 +11,7 @@ const browser = await chromium.launch({ executablePath: process.env.DETTATI_CHRO
 const results = [];
 try {
   for (const [name, width, height, touch] of [["desktop", 1280, 1000, false], ["mobile", 390, 844, true], ["narrow", 320, 844, true], ["zoom-200", 640, 1000, false]]) {
-    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, deviceScaleFactor: name === "zoom-200" ? 2 : 1 });
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, deviceScaleFactor: name === "zoom-200" ? 2 : 1 });
     const page = await context.newPage();
     await page.goto("http://127.0.0.1:3001/dettati/");
     await page.getByRole("button", { name: "Inglese", exact: true }).click();

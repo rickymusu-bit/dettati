@@ -1,0 +1,889 @@
+{
+  "status": "pending-perceptual-review",
+  "profileFingerprint": "465b7f89ab5d5febd6416b9ca57a3a5ea77d590d800fe99d9db51c796779bda7",
+  "voices": 6,
+  "recordings": 90,
+  "estimatedBillableCharacters": 3558,
+  "estimatedUsdBeforeFreeTier": 0.0569,
+  "estimatedMp3MiB": 0.97,
+  "pricing": "Neural2 $16/million characters: verify current pricing and billing; estimate before any free allowance.",
+  "result": {
+    "generated": 90,
+    "reused": 0,
+    "total": 90
+  },
+  "samples": [
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "sun",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "c8597af13aabfcd5e048d91cbd2e45a22f98a8f85adb1895b55f212b28d3d4ad.mp3",
+      "duration": 0.39495833333333336
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "moon",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "781e4c5729fff0c901ed470407471288f6ef23106869ae2babcfe29029e4f9b1.mp3",
+      "duration": 0.4449166666666667
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "sky",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "4a977fddd3b55eec39af1f85f8ef96a93c0e7f0859d234b8236e3647235f47ee.mp3",
+      "duration": 0.5529583333333333
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "Hello! Listen and write at your own pace. Sun, school, thought.",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "014d055b2030ad29b3e3f40109d010c407e408a863e068038fa482e956dc090d.mp3",
+      "duration": 4.992333333333334
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "Hedgehogs are easily recognized",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "f202783374169208284b439470947e14e07a573ad328c406c8c20a8221cb940e.mp3",
+      "duration": 2.210166666666667
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "sun",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "cc0fcb5c66d540f01347d18b8ab5b356dcf59f33a3a4a55e1a879b4a5ee280ba.mp3",
+      "duration": 0.5249166666666667
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "moon",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "25fe5918136fac936e7322235fb658e837765839e2b7054469a0ee10675ca25d.mp3",
+      "duration": 0.5812083333333333
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "sky",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "74aadd50ddbb4b057bd0b13455e8e4093628099567a58ff156a4b683431fc6fa.mp3",
+      "duration": 0.7395
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "Hello! Listen and write at your own pace. Sun, school, thought.",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "671af479b554bb40aae76d1afb90ab382235ef16107793b50c9495f1862680ec.mp3",
+      "duration": 6.698
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "Hedgehogs are easily recognized",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "8901a904889be55139e9bb6d955d97cba561f578ddf51695ef0fe761c1cf53e6.mp3",
+      "duration": 2.8265416666666665
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "sun",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "811ac4751675e850ca8c2374bd30889542e7a5cf973426d738296673108a4849.mp3",
+      "duration": 0.4364166666666667
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "moon",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "42d5948d6ff3bfd4d770432cb906f1cd90881301ae4f8b360ab9d5de9626c17b.mp3",
+      "duration": 0.48791666666666667
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "sky",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "978b6620e44fe2de4dd8b53b5adaf7cb26e1a4fc2490fc5fdfbf9c4d6e77040c.mp3",
+      "duration": 0.622
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "Hello! Listen and write at your own pace. Sun, school, thought.",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "161f08dfcb45c7aec3f9285e03c455daff8a6a59865642bad31b693f2ce8dc91.mp3",
+      "duration": 5.573625
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "language": "en-GB",
+      "text": "Hedgehogs are easily recognized",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "c33e317c6c6a5f81d5685655d3763f3a43f7901dbdcc9bf95b84dec2aba792a4.mp3",
+      "duration": 2.426125
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "sun",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "2b800a5b5109510d3b70fcae433934a84818dfd578f60908316a3d4a1818227f.mp3",
+      "duration": 0.42025
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "moon",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "c4d7c23746edb87c3633ba801c96bd359969d5772c6325b39af2288e2e3389fe.mp3",
+      "duration": 0.3715833333333333
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "sky",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "3112a59fc162b09c04b09ca4e0fe280bbd43d5a731474672c3f839062500b115.mp3",
+      "duration": 0.5505416666666667
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "Hello! Listen and write at your own pace. Sun, school, thought.",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "632ee086d730b4e8fb385deb11e8a54d71d18ce08961e6c3aa25cd1b1a644437.mp3",
+      "duration": 4.504083333333333
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "Hedgehogs are easily recognized",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "dad803fe12be5e599b8ed7dff095efdfd676795dbbf837d1e4da07d4bca2717a.mp3",
+      "duration": 2.0221666666666667
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "sun",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "5d01e64612b32f58c7cc01ea59eee6deb7919b263446d955594e644008da17b6.mp3",
+      "duration": 0.555125
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "moon",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "a56399b3537ad462cf2085fccff2bdcfb65452d2fb1571a8c2386f8d74cfef02.mp3",
+      "duration": 0.500375
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "sky",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "6a9e62504625fbde304d265cac8c8d42e1bf877a64bd8edf6e32c6ef2881c73f.mp3",
+      "duration": 0.72425
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "Hello! Listen and write at your own pace. Sun, school, thought.",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "68f118049e558ca81e50008c6f212af28ba5f95c7fe41a38017a3269772451f0.mp3",
+      "duration": 6.057625
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "Hedgehogs are easily recognized",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "72738072377eab8b008f256bbf7e5d7af0be4824e24194882bb1d3298a876254.mp3",
+      "duration": 2.5827916666666666
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "sun",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "316fd7f9d5f79ce1674c0208d85e6e1d3e509027b513f60e8bd3e1e3cc8f91b6.mp3",
+      "duration": 0.46508333333333335
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "moon",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "af2af68276d92598f92ed61c373411e7ca3e04fa323bd5f7b25694bc19da3605.mp3",
+      "duration": 0.42370833333333335
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "sky",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "6948bfe6f6ff0182c36b475f5a4ea90f49fb586e4ca7ac17b0b4d5883fa0c7bf.mp3",
+      "duration": 0.6007916666666666
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "Hello! Listen and write at your own pace. Sun, school, thought.",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "1060ce9d753abdc8ed563f7fa0aac08a72125235544853a83de87e761010368e.mp3",
+      "duration": 5.035666666666667
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "language": "en-GB",
+      "text": "Hedgehogs are easily recognized",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "cabbda71b3a779646cbce4d2f1d89108ee2b127cfdb8cb729dc0507bdb0972d0.mp3",
+      "duration": 2.206583333333333
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "soleil",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "7380c83812d6d64656e69c9cbd5dbee736a2432e1f4b355c4f715b0cc7bb51ea.mp3",
+      "duration": 0.43575
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "lune",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "9791551d2fcbd3a39d30ab2ed726bfc952e88eaaaff59555407263230ce68edc.mp3",
+      "duration": 0.30566666666666664
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "ciel",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "59a230e3157d8b0868c45e43f30a912850d214bcad2347545d01161dda222a2f.mp3",
+      "duration": 0.44454166666666667
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "a3ab0c49684180e3fd4a52a79e306ca343a566b9e65169be37182a1273259fe9.mp3",
+      "duration": 4.276125
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "Un arc-en-ciel",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "000a88bb892f7082c462f641c37565ed972986a4db477d6c45e8b502d9eeefba.mp3",
+      "duration": 1.1932083333333334
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "soleil",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "5cc434835fc32506d0e02e730b14073e994a8b8894ee1f24b92c17f5e98881b1.mp3",
+      "duration": 0.5854166666666667
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "lune",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "e8a5f928b0f8fe3a1a57672b1d6206759b4f24176d8de77a774afe3b5d700ad8.mp3",
+      "duration": 0.405
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "ciel",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "14ad096984a6c0624e4db2516f4c56dd00c188d1b013e236d4c9dd4b78c9e958.mp3",
+      "duration": 0.5894166666666667
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "abb48a9ef2d3d55df3522063abb9818e3b082013093a9c9d0dbc4b527efcdbf6.mp3",
+      "duration": 5.762583333333334
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "Un arc-en-ciel",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "2a83d9a02bfdbdb035dcb0f60baa4913639fc4d1e3775f3688f676460bfa9e7f.mp3",
+      "duration": 1.46625
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "soleil",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "e669b03df9f2c1dafcfc816fda638bb1f989855cff9761ad78fea2849fb97ddf.mp3",
+      "duration": 0.48575
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "lune",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "f6d6aa8383e2006b868218a60bec656deff74a8b40257ee89e484c1ef2089537.mp3",
+      "duration": 0.33916666666666667
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "ciel",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "de6eebf3dfb002d563d2db3723a6ec724170a5df93cab5592ef803c784f6c240.mp3",
+      "duration": 0.48525
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "2416ed31aeb963d55ea2d902c01cd7a66b575070d51d580a2ce87bbe38140879.mp3",
+      "duration": 4.761041666666666
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "language": "fr-FR",
+      "text": "Un arc-en-ciel",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "c62d6067df57bbbcab325547e2d7659df76d4009ecf48bbadb96163ec374afb1.mp3",
+      "duration": 1.2929583333333334
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "soleil",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "5ca0007cd902dc819c40d716850f381888634cb0b39db574cde440b34fcf2d38.mp3",
+      "duration": 0.39566666666666667
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "lune",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "ffd57d845c97152105ae68f04c30086503e3d6158bd38eba4a40edada4554159.mp3",
+      "duration": 0.26495833333333335
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "ciel",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "585712d644659deda5735d07274aad5db37011d0a209abafdc46487cf1769316.mp3",
+      "duration": 0.3680833333333333
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "67ea12f13e51f7cf9aa79de925787f22892862dee0a455d9a74fcc0fa7cc0e1f.mp3",
+      "duration": 3.954833333333333
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "Un arc-en-ciel",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "36163fc11f356efc8bf6b41688b7c209a40e3408978e57390ff006e2535be9ed.mp3",
+      "duration": 1.0732916666666668
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "soleil",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "cae7eb69c1fd1fcf46dcfa4faae6268d065c08da0883954df72ccf98c8267790.mp3",
+      "duration": 0.52
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "lune",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "0a1d07c8ebc358574a9067ded3d65085f6d805ba56e16f55277f0f95cff7997a.mp3",
+      "duration": 0.35033333333333333
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "ciel",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "b3e1a8bbac59da319b78a66e5ad962aa3f2aa2e2d5c66bbf7eacd5928b105aba.mp3",
+      "duration": 0.49533333333333335
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "fe1ca5758f85f61f6f294c3d3eb5fbdc4d4c0b1a52933ba20a636d3df7006412.mp3",
+      "duration": 5.328791666666667
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "Un arc-en-ciel",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "1ca699c87ac4be56da48edb58c6595b2d79f725e67b0799a95cc2f08e5c7e9fc.mp3",
+      "duration": 1.3140416666666668
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "soleil",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "e18a2467748db4ab5ead7d2ef466a8189163b930283acb8fb5315a9e6894c461.mp3",
+      "duration": 0.4354166666666667
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "lune",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "abb29451f981f9ff6785dac6a6e875f93c965d9d960501ddcda145a9d69656a8.mp3",
+      "duration": 0.2959583333333333
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "ciel",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "caaa9f43e7d6f8140e205037b00f26516087c1aaca90d4e8564a8fc36c39d913.mp3",
+      "duration": 0.412125
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "Bonjour ! Écoute et écris à ton rythme. Soleil, école, cœur.",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "4aa1422591e0251b6190728ef67b8066454595e63ea7e7ff15569697f238e65b.mp3",
+      "duration": 4.415333333333334
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "language": "fr-FR",
+      "text": "Un arc-en-ciel",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "e9f912363f7711fc57c75229b3051dcc312c629cc9fa4389d841e61bce54ea8c.mp3",
+      "duration": 1.1524583333333334
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Sonne",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "70c876b19164f5739c702a5c276e2c54f2595a39c2be4c0148067613ba676a91.mp3",
+      "duration": 0.5204583333333334
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Mond",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "629f9c18d4c81d7b8d91a491d54fb58d383801032d629810b5826ea3db4970af.mp3",
+      "duration": 0.43345833333333333
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Himmel",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "3e935104a1d554433ba10c645bb899e5d85eeed6f3bb3b923e2d162579a83e7e.mp3",
+      "duration": 0.45666666666666667
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "4e9853f43aa7b399bd3a3264210b5a5ab761f928ede04238ca772f81c1cb819f.mp3",
+      "duration": 5.263708333333334
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Ein auffälliges Merkmal",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "07537270d777b17e48f3425de7c00de91e17cf0ffd4506621267f16a55289427.mp3",
+      "duration": 1.79025
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Sonne",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "40fade853b0a411d0ead680ff0db40250cdf01402edfcd831639d8fa683f87fd.mp3",
+      "duration": 0.6944166666666667
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Mond",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "3f7026373d3bef72b55a42b9e9a7b1b6c9700145bd7cdee13aee8c183b70df11.mp3",
+      "duration": 0.5783333333333334
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Himmel",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "c70237c907b4bd92f5c698b9b47e1adf8a722acd4a3b192bd7a17934d1df4631.mp3",
+      "duration": 0.6200833333333333
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "ae5a7cc639e8f7e87bff8eb73f0c10d70c50494abb3f5a90e07048bf85590834.mp3",
+      "duration": 7.037833333333333
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Ein auffälliges Merkmal",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "9b0cb5b3478f5e9664ecd4539303d6ca4fb41208ba8a4d8421d1774edafd10b9.mp3",
+      "duration": 2.279333333333333
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Sonne",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "46843beda6c898d9936e4b28e92f5814cad0b26e612f44eb9f1b0ed5d3e1fd1b.mp3",
+      "duration": 0.57575
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Mond",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "c0392be716a6c4c3d8cac8f8e2e58093e0f8e5cfeb04e2ea217020cf2f09bd87.mp3",
+      "duration": 0.4835
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Himmel",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "e8907991264ce375c618cbfaee58bd73f61efd801732932bbfa3fe920b829a1e.mp3",
+      "duration": 0.5165416666666667
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "8e6857d6f0067258cc94b45d47f8847dc0427747eeb7a3ee3b636f711d2189fb.mp3",
+      "duration": 5.864
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "language": "de-DE",
+      "text": "Ein auffälliges Merkmal",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "c8ef8d5556766c22040a11c0c2b390c6ef66e924d98621d1a579db96a58c59c9.mp3",
+      "duration": 1.9508333333333334
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Sonne",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "33b027eecfc0ff9346d6e046745691902f62ecdf65344f70dbe98956ab4cf93b.mp3",
+      "duration": 0.415
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Mond",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "c95e61b0b343aa102d90bb507ff58c0d6b37c401083f781aab4cc86cefbe3062.mp3",
+      "duration": 0.393625
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Himmel",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "00f749a8fb6a62075b56047ebf3d7db57a4a1b0ce81f21b04b57adbdc7f54c4c.mp3",
+      "duration": 0.3867083333333333
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "14cc345900cc7ef58b420a04e31121ce5baac85ecf0bc74cc47f48505d0b5797.mp3",
+      "duration": 4.7491666666666665
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Ein auffälliges Merkmal",
+      "pronunciation": "natural",
+      "rate": 1,
+      "file": "6bf87066a7bd0923c855eecb3b4158e8344b389d9d99b71fb5522debc4e1eec9.mp3",
+      "duration": 1.5827916666666666
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Sonne",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "6a726f15b75d5366bf9abba7cf4e69f3f7091b05c23a3ad56d38099d6a6eb0c2.mp3",
+      "duration": 0.5557916666666667
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Mond",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "f2a0220e8744f29b30a1cb5891e105f699ffe0487d732127ae0f7673d2cc2775.mp3",
+      "duration": 0.5212916666666667
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Himmel",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "5edb26be162ef76e4e204d266c419545324bebb988c3fd4228384de0064fb545.mp3",
+      "duration": 0.5214583333333334
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "db8688a88c2c495c979ada79b59b4ec04b8b4cf3d921b5db7deec6c106ee1a22.mp3",
+      "duration": 6.370875
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Ein auffälliges Merkmal",
+      "pronunciation": "slow",
+      "rate": 0.75,
+      "file": "d7569acc7c91ec23f56dadc7f885532e17717d87c4975480b1a4504b8be8ba65.mp3",
+      "duration": 1.985125
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Sonne",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "5804f8cb1cd29bfd3e749ce13545379bf4afe88b31c46162d4f0b78890809857.mp3",
+      "duration": 0.465375
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Mond",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "7d121ef41f1cf95c35bd589882e41b021ece3ff6e67bf8f9c05c8a44c0d4ed22.mp3",
+      "duration": 0.43133333333333335
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Himmel",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "9d04c87616943f9fd0f9aa4c83d2991e3a3581a943430c6b6b3b4ee0b139de87.mp3",
+      "duration": 0.43704166666666666
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Hallo! Höre zu und schreibe in deinem Tempo. Sonne, Schule, schön.",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "c91cb0df9da78e7809db69b1490fd2bf6c7f523c723cc672e076d536504fd496.mp3",
+      "duration": 5.3015
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "language": "de-DE",
+      "text": "Ein auffälliges Merkmal",
+      "pronunciation": "moderate",
+      "rate": 0.9,
+      "file": "2f9aa2de871752c0018ee52378873ea93a19858b8b0145cbbbdcb3093cec1263.mp3",
+      "duration": 1.721
+    }
+  ],
+  "review": null,
+  "workflow": "https://github.com/rickymusu-bit/dettati/actions/runs/46446160292",
+  "sourceCommit": "1d24443",
+  "artifactId": 15392215541,
+  "artifactSha256": "c97cd21fdddab47e1a0b16c142bbc4143d7f32e2275c4d8cac08732097fe47c7",
+  "technicalResults": [
+    {
+      "voice": "de-DE-Neural2-G",
+      "recordings": 15,
+      "medianDurationRatio": {
+        "slow": 1.3342,
+        "moderate": 1.114
+      },
+      "perceptualReview": null
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "recordings": 15,
+      "medianDurationRatio": {
+        "slow": 1.3393,
+        "moderate": 1.1163
+      },
+      "perceptualReview": null
+    },
+    {
+      "voice": "en-GB-Neural2-A",
+      "recordings": 15,
+      "medianDurationRatio": {
+        "slow": 1.329,
+        "moderate": 1.105
+      },
+      "perceptualReview": null
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "recordings": 15,
+      "medianDurationRatio": {
+        "slow": 1.3209,
+        "moderate": 1.1067
+      },
+      "perceptualReview": null
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "recordings": 15,
+      "medianDurationRatio": {
+        "slow": 1.3259,
+        "moderate": 1.1096
+      },
+      "perceptualReview": null
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "recordings": 15,
+      "medianDurationRatio": {
+        "slow": 1.3222,
+        "moderate": 1.1164
+      },
+      "perceptualReview": null
+    }
+  ],
+  "physicalAndroidIosReview": null
+}
