@@ -1,0 +1,58 @@
+// @vitest-environment node
+import { afterEach, expect, it, vi } from "vitest";
+import { composePhases } from "./three-phase";
+import { rhythmPreset } from "./rhythm";
+import { RecordedSpeechEngine } from "./recorded-speech";
+import { StaticAudioCatalog } from "./static-audio";
+import { recordingKey, predefinedSegments } from "./predefined-material";
+import { encodeWav } from "./prepared-audio";
+import voices from "../../shared/tts-voices.json";
+const signal = () => new AbortController().signal;
+const pcm = (seconds: number) => ({ sampleRate: 8000, samples: new Int16Array(seconds * 8000).fill(1200) });
+afterEach(() => vi.unstubAllGlobals());
+it("gives four words twelve seconds of writing regardless of pronunciation duration", () => {
+  const groups = ["one two three four."];
+  const settings = rhythmPreset("intermediate");
+  for (const duration of [1, 3]) {
+    const clip = composePhases(groups, {
+      speech: new Map([["one two three four", pcm(duration)]]),
+      punctuation: new Map([["full stop", pcm(1)]]), full: pcm(2), marks: [0],
+    }, "en-GB", signal(), settings);
+    const waiting = clip.cues.filter((cue) => cue.role === "group" && cue.kind === "silence").map((cue) => cue.end - cue.start);
+    expect(waiting.some((duration) => Math.abs(duration - 12) < 1 / 8000)).toBe(true);
+    for (const cue of clip.cues.filter((cue) => cue.role !== "group" && cue.kind === "speech")) expect(cue.end - cue.start).toBeCloseTo(2, 5);
+    expect(clip.playbackRate).toBe(1);
+  }
+});
+it("changes silence without changing speech and counts actual words in list expressions", () => {
+  const speech = new Map([["one two", pcm(1)]]);
+  for (const pause of [1, 3.5, 8]) {
+    const clip = composePhases(["one two"], { speech }, "en-GB", signal(), { ...rhythmPreset("beginner"), writePause: pause });
+    for (const cue of clip.cues.filter((cue) => cue.kind === "speech")) expect(cue.end - cue.start).toBeCloseTo(1, 5);
+    expect(clip.cues.some((cue) => cue.role === "group" && cue.kind === "silence" && Math.abs(cue.end - cue.start - pause * 2) < 1 / 8000)).toBe(true);
+  }
+  expect(() => composePhases(["one two"], { speech }, "en-GB", signal(), { ...rhythmPreset("beginner"), writePause: NaN })).toThrow("non valide");
+});
+it("includes both full readings in the twenty minute limit and never truncates", () => {
+  expect(() => composePhases(["one"], { speech: new Map([["one", pcm(1)]]), full: pcm(600), marks: [0] }, "en-GB", signal(), rhythmPreset("advanced"))).toThrow("20 minuti");
+});
+it.each(voices)("uses separate cached variants for $id and keeps introductory readings natural", async (voice) => {
+  const text = predefinedSegments(voice.lang)[0];
+  const files = { natural: "a".repeat(64) + ".wav", slow: "b".repeat(64) + ".wav", moderate: "c".repeat(64) + ".wav" };
+  const lengths = { natural: 1, slow: 3, moderate: 2 };
+  const bytes = Object.fromEntries(await Promise.all(Object.entries(lengths).map(async ([id, length]) => [id, await encodeWav([pcm(length).samples], 8000).arrayBuffer()])));
+  const fetcher = vi.fn(async (url: string) => new Response(bytes[Object.keys(files).find((id) => url.endsWith(files[id as keyof typeof files]))!]));
+  vi.stubGlobal("fetch", fetcher);
+  const engine = new RecordedSpeechEngine(new StaticAudioCatalog({ version: 1, clips: Object.fromEntries(Object.entries(files).map(([id, file]) => [recordingKey(voice.id, text, id as keyof typeof files), file])) }));
+  for (const preset of ["beginner", "intermediate", "advanced"] as const) {
+    const rhythm = rhythmPreset(preset);
+    const clip = await engine.prepare([text], { voice, rate: 1, writePause: 8, repeatPause: 0, repetitions: 1, rhythm }, signal(), () => {});
+    const speech = clip.cues.filter((cue) => cue.kind === "speech");
+    const dictation = speech.filter((cue) => cue.role === "group");
+    expect(dictation).toHaveLength(1);
+    expect(dictation[0].end - dictation[0].start).toBeCloseTo(lengths[rhythm.pronunciation], 5);
+    expect(speech.filter((cue) => cue.role !== "group").every((cue) => Math.abs(cue.end - cue.start - 1) < 0.0001)).toBe(true);
+    expect(clip.playbackRate).toBe(1);
+  }
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});

@@ -42,6 +42,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("uses the selected rhythm for the preview and session and preserves it on reload", async () => {
+  const engine = mockEngine();
+  render(<App engine={engine} rhythmEnabled />);
+  settings();
+  fireEvent.click(screen.getByRole("radio", { name: "Intermedio" }));
+  click("Ascolta la voce");
+  expect(engine.speak).toHaveBeenLastCalledWith(expect.objectContaining({ pronunciation: "moderate", rate: 0.9 }));
+  click("Interrompi anteprima");
+  await ready();
+  expect(engine.prepare.mock.calls[0][1].rhythm).toEqual({ preset: "intermediate", pronunciation: "moderate", writePause: 3, grouping: "medium" });
+  cleanup();
+  render(<App engine={mockEngine()} rhythmEnabled />);
+  settings();
+  expect((screen.getByRole("radio", { name: "Intermedio" }) as HTMLInputElement).checked).toBe(true);
+});
+
 it("starts with language choices and exposes no material editor or technical footer", () => {
   render(<App engine={mockEngine()} />);
   expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();

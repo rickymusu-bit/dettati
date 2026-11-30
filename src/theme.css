@@ -12,6 +12,17 @@
 }
 .update-notice p { margin: 0; }
 .update-notice .field-hint { flex-basis: 100%; }
+.rhythm-controls { margin-top: 24px; }
+.rhythm-controls legend { margin-bottom: 12px; }
+.rhythm-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rhythm-presets label { min-width: 0; align-items: flex-start; }
+.rhythm-presets strong, .rhythm-presets small { display: block; }
+.rhythm-presets small { margin-top: 6px; font-size: 0.8rem; font-weight: 400; }
+.rhythm-advanced { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rhythm-advanced input { display: block; margin-top: 7px; min-height: 44px; width: 100%; padding: 8px 12px; color: var(--ink); }
+@media (max-width: 600px) {
+  .rhythm-presets, .rhythm-advanced { grid-template-columns: 1fr; }
+}
 :root {
   --paper: #faf7ef;
   --panel: #fffcf6;

@@ -1,0 +1,43 @@
+// @vitest-environment node
+import { expect, it, vi } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { catalogEntries, generateCatalog, loadCatalogTools, readManifest } from "./audio-catalog.mjs";
+import { encodeWav } from "../src/lib/prepared-audio";
+import { decodeWav } from "../src/lib/wav";
+import { decodeSynthesisResult } from "../src/lib/speech-result";
+it("covers all public voices and rhythmic groups without duplicating natural full readings", async () => {
+  const tools = await loadCatalogTools();
+  const entries = catalogEntries(tools, { rhythm: true });
+  expect(new Set(entries.map((entry) => entry.key)).size).toBe(entries.length);
+  for (const voice of tools.voices) {
+    const local = entries.filter((entry) => entry.voice.id === voice.id);
+    for (const pronunciation of ["slow", "moderate", "natural"])
+      expect(local.some((entry) => (entry.pronunciation ?? "natural") === pronunciation)).toBe(true);
+    for (const text of tools.library.filter((text) => text.language === voice.lang)) {
+      const full = local.filter((entry) => entry.text === text.text);
+      expect(full).toHaveLength(1);
+      expect(full[0].units).toEqual(text.units);
+    }
+  }
+  const keyed = new Map(entries.map((entry) => [entry.key, entry]));
+  for (const entry of catalogEntries(tools)) expect(keyed.get(entry.key)).toEqual(entry);
+});
+it("separates synthesis batches by rate and resumes each variant independently", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "rhythm-catalog-"));
+  try {
+    const entries = [0.75, 0.9, 1].map((rate) => ({ voice: { id: "voice" }, text: "Monday", key: `voice:Monday:${rate}`, rate }));
+    const synthesize = vi.fn(async (request) => {
+      const samples = new Int16Array(Math.round(8000 / request.rate)).fill(Math.round(100 * request.rate));
+      return { audio: Buffer.from(await encodeWav([samples], 8000).arrayBuffer()).toString("base64"), boundaries: [{ start: 0, end: samples.length / 8000 }] };
+    });
+    const options = { directory, entries, synthesize, encodeWav, decodeWav, decodeSynthesisResult, delay: async () => {} };
+    expect((await generateCatalog(options)).generated).toBe(3);
+    expect(synthesize.mock.calls.map(([request]) => request.rate)).toEqual([0.75, 0.9, 1]);
+    expect(new Set(Object.values((await readManifest(directory)).clips)).size).toBe(3);
+    synthesize.mockClear();
+    expect((await generateCatalog(options)).reused).toBe(3);
+    expect(synthesize).not.toHaveBeenCalled();
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});

@@ -4,12 +4,14 @@ import type { SpeechSamples } from "./audio-speech";
 import { wordCount } from "./library";
 import { dictationParts } from "./punctuation";
 import { wordKey as key } from "../../shared/word-key";
+import { loadRhythm, type RhythmSettings } from "./rhythm";
 export const stageNames = {
   intro: "Prima lettura",
   group: "Dettato",
   review: "Rilettura finale",
 };
 export interface PhaseMaterial {
+  natural?: Map<string, SpeechSamples>;
   speech: Map<string, SpeechSamples>;
   punctuation?: Map<string, SpeechSamples>;
   full?: SpeechSamples;
@@ -21,7 +23,11 @@ export function composePhases(
   material: PhaseMaterial,
   locale: string,
   signal: AbortSignal,
+  rhythm?: RhythmSettings,
 ): PreparedAudio {
+  if (rhythm && (Object.keys(loadRhythm(rhythm)) as (keyof RhythmSettings)[]).some((key) => loadRhythm(rhythm)[key] !== rhythm[key]))
+    throw new Error("Impostazioni del ritmo non valide.");
+  const writePause = rhythm?.writePause ?? 8;
   if (!groups.length || groups.length > 1000)
     throw new Error("Seleziona un contenuto più breve.");
   const rate =
@@ -36,8 +42,8 @@ export function composePhases(
     stages: NonNullable<PreparedAudio["stages"]> = [];
   let frames = 0,
     step = 0;
-  const get = (text: string, punctuation = false) => {
-    const pcm = (punctuation ? material.punctuation : material.speech)?.get(
+  const get = (text: string, punctuation = false, natural = false) => {
+    const pcm = (punctuation ? material.punctuation : natural ? material.natural ?? material.speech : material.speech)?.get(
       key(text),
     );
     if (!pcm || pcm.sampleRate !== rate || !pcm.samples.length)
@@ -144,9 +150,9 @@ export function composePhases(
             );
             if (part.kind === "punctuation") silence(0.25, role, index);
           }
-        } else append(get(text), role, index, "speech");
+        } else append(get(text, false, role !== "group"), role, index, "speech");
         if (role === "group")
-          silence(8 * (material.full ? wordCount(text) : 1), role, index);
+          silence(writePause * (rhythm || material.full ? wordCount(text) : 1), role, index);
         else if (index < groups.length - 1) silence(0.3, role, index);
       }
     }

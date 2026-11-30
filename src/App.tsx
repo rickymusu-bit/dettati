@@ -1,6 +1,9 @@
 import InkBorder from "./InkBorder";
 import UpdateNotice from "./UpdateNotice";
 import { appVersion } from "./lib/site-updates";
+import RhythmControls from "./RhythmControls";
+import { rhythmAvailable } from "./lib/rhythm";
+import { rateFor } from "../shared/rhythm";
 import { fixedPlayback } from "./lib/difficulty";
 import { stageNames } from "./lib/three-phase";
 import {
@@ -16,7 +19,7 @@ import WordWizard from "./WordWizard";
 import ChoiceArt from "./ChoiceArt";
 import Credits from "./Credits";
 import Library, { TextDetails } from "./Library";
-import { library, textGroups, type LibraryFilters } from "./lib/library";
+import { library, textGroups, rhythmicGroups, type LibraryFilters } from "./lib/library";
 import {
   createReview,
   createWizardState,
@@ -79,8 +82,10 @@ function Icon({ name }: { name: "book" | "sound" | "play" }) {
 
 export default function App({
   engine = defaultEngine,
+  rhythmEnabled = rhythmAvailable,
 }: {
   engine?: AudioSpeechEngine;
+  rhythmEnabled?: boolean;
 }) {
   const [preferences, setPreferences] = useState(loadPreferences);
   const [view, setView] = useState<
@@ -309,8 +314,8 @@ export default function App({
   }
   const listSegments = useMemo(() => parseWords(draft.text), [draft.text]);
   const literaryGroups = useMemo(
-    () => textGroups(selectedText, "beginner"),
-    [selectedText, preferences.grouping],
+    () => rhythmEnabled ? rhythmicGroups(selectedText, preferences.rhythm.grouping) : textGroups(selectedText, "beginner"),
+    [selectedText, preferences.rhythm.grouping, rhythmEnabled],
   );
   const segments = preferences.mode === "list" ? listSegments : literaryGroups;
   const planned = useMemo(
@@ -349,6 +354,7 @@ export default function App({
       text: previewText[baseLanguage(voice.lang)] ?? "1, 2, 3.",
       voice,
       rate: 1,
+      ...(rhythmEnabled ? { pronunciation: preferences.rhythm.pronunciation, rate: rateFor(voice.id, preferences.rhythm.pronunciation) } : {}),
       onEnd: () => {
         if (token === previewToken.current) setPreviewing(false);
       },
@@ -378,6 +384,7 @@ export default function App({
       textId: preferences.mode === "text" ? selectedText.id : undefined,
       repeatPause: 0,
       voice,
+      ...(rhythmEnabled ? { rhythm: preferences.rhythm } : {}),
     };
     setSolution(ordered);
     setError("");
@@ -399,7 +406,7 @@ export default function App({
           );
       if (controller.signal.aborted) return;
       try {
-        await engine.preloadPreview?.(voice, controller.signal);
+        await engine.preloadPreview?.(voice, controller.signal, rhythmEnabled ? preferences.rhythm.pronunciation : undefined);
       } catch {
         /* Optional: the volume test can retry without blocking dictation. */
       }
@@ -475,6 +482,8 @@ export default function App({
           Voce non disponibile. Ricarica la pagina.
         </p>
       )}
+      {rhythmEnabled && <RhythmControls value={preferences.rhythm} text={preferences.mode === "text"}
+        onChange={(value) => change("rhythm", value)} />}
       <div className="voice-actions">
         <button
           className="secondary small"

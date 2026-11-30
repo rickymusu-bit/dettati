@@ -1,0 +1,17 @@
+{
+  "en-hedgehog-spines": {
+    "short": ["Hedgehogs are easily recognized", "by their spines,", "which are hollow hairs", "made stiff", "with keratin.", "Their spines", "are not poisonous", "or barbed", "and, unlike the quills of a porcupine,", "do not easily detach", "from their bodies."],
+    "medium": ["Hedgehogs are easily recognized", "by their spines,", "which are hollow hairs", "made stiff with keratin.", "Their spines are not poisonous", "or barbed", "and, unlike the quills of a porcupine,", "do not easily detach from their bodies."],
+    "long": ["Hedgehogs are easily recognized by their spines,", "which are hollow hairs made stiff with keratin.", "Their spines are not poisonous or barbed", "and, unlike the quills of a porcupine,", "do not easily detach from their bodies."]
+  },
+  "fr-arc-en-ciel": {
+    "short": ["Un arc-en-ciel", "est un photométéore", "— un phénomène optique", "se produisant", "dans le ciel —", "visible", "dans la direction opposée", "au Soleil", "quand il brille", "pendant la pluie.", "C'est un arc", "de cercle", "coloré", "d'un dégradé", "de couleurs."],
+    "medium": ["Un arc-en-ciel", "est un photométéore", "— un phénomène optique", "se produisant dans le ciel —", "visible dans la direction opposée", "au Soleil", "quand il brille", "pendant la pluie.", "C'est un arc de cercle", "coloré d'un dégradé de couleurs."],
+    "long": ["Un arc-en-ciel est un photométéore", "— un phénomène optique se produisant dans le ciel —", "visible dans la direction opposée au Soleil", "quand il brille pendant la pluie.", "C'est un arc de cercle coloré", "d'un dégradé de couleurs."]
+  },
+  "de-eichhoernchen": {
+    "short": ["Ein auffälliges Merkmal", "ist der hochgestellte buschige Schwanz.", "Die in Mitteleuropa bekannteste Art", "ist das Eurasische Eichhörnchen,", "das gemeinhin", "einfach als Eichhörnchen", "bezeichnet wird."],
+    "medium": ["Ein auffälliges Merkmal", "ist der hochgestellte buschige Schwanz.", "Die in Mitteleuropa bekannteste Art", "ist das Eurasische Eichhörnchen,", "das gemeinhin einfach als Eichhörnchen", "bezeichnet wird."],
+    "long": ["Ein auffälliges Merkmal ist der hochgestellte buschige Schwanz.", "Die in Mitteleuropa bekannteste Art", "ist das Eurasische Eichhörnchen,", "das gemeinhin einfach als Eichhörnchen bezeichnet wird."]
+  }
+}

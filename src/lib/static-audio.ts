@@ -1,6 +1,7 @@
 import type { Voice } from "./speech";
 import { decodeWav } from "./wav";
 import { canonicalSegment, recordingKey } from "./predefined-material";
+import type { Pronunciation } from "../../shared/rhythm";
 
 export interface AudioManifest {
   version: 1;
@@ -38,13 +39,13 @@ export class StaticAudioCatalog {
     this.index = index;
     return index;
   }
-  async read(text: string, voice: Voice, signal: AbortSignal) {
+  async read(text: string, voice: Voice, signal: AbortSignal, pronunciation: Pronunciation = "natural") {
     const canonical = canonicalSegment(text, voice.lang);
     if (!canonical) throw new Error("Seleziona un contenuto predefinito.");
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const index = this.index ?? (await this.manifest(signal));
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    const file = index.clips[recordingKey(voice.id, canonical)];
+    const file = index.clips[recordingKey(voice.id, canonical, pronunciation)];
     // A missing recording is a publishing error, never a reason to spend Google Cloud quota.
     if (
       index.version !== 1 ||

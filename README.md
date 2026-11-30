@@ -75,3 +75,12 @@ Il catalogo corrente contiene tre estratti divulgativi conformi, uno per lingua.
 Carta écru con grana locale CC0, righe e margine CSS; card con angoli vivi e contorni SVG deterministici, diversi per ogni ID. Selezione con tratto ripassato, focus distinto e controlli angolari. Helvetica, colori principali, loghi e opere rimangono invariati. Le righe compaiono anche nelle soluzioni, allineate all’interlinea.
 
 [Specifiche e verifiche](docs/tema-grafico.md) · [Anteprime desktop e mobile](docs/anteprime-tema.md). Le prove visuali usano strumenti facoltativi esterni alle dipendenze del sito.
+
+## Pubblicazioni e ritmo
+
+Il sito rileva le nuove pubblicazioni con un manifest di versione e propone
+l'aggiornamento senza interrompere i dettati: [funzionamento e limiti](docs/aggiornamenti.md).
+
+L'implementazione dei tre ritmi della issue #20 comprende preset, avanzate,
+preferenze e varianti audio pregenerate. L'attivazione pubblica richiede prima
+la revisione dei campioni e il catalogo completo: [procedura e verifiche](docs/ritmo.md).

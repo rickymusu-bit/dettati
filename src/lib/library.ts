@@ -1,6 +1,8 @@
 import { dictationParts } from "./punctuation";
 import data from "../content/library.json";
 import type { Difficulty } from "./difficulty";
+import rhythmGroups from "../content/rhythm-groups.json";
+import type { RhythmGrouping } from "./rhythm";
 export const library = data;
 export type LibraryText = (typeof library)[number];
 export const linguisticLevels = [
@@ -40,6 +42,13 @@ export function textGroups(
   difficulty: Difficulty,
 ): string[] {
   return text.groups[difficulty];
+}
+export function rhythmicGroups(text: LibraryText, grouping: RhythmGrouping): string[] {
+  const variants = rhythmGroups as Record<string, Record<RhythmGrouping, string[]>>;
+  const groups = variants[text.id]?.[grouping];
+  if (!groups) throw new Error("Sequenze del testo non disponibili.");
+  groupBoundaries(text, groups);
+  return groups;
 }
 export function groupBoundaries(text: LibraryText, groups: readonly string[]) {
   const boundaries = [0];
@@ -100,7 +109,7 @@ export function filterLibrary(
       ),
   );
 }
-export function catalogTextSegments(locale: string): string[] {
+export function catalogTextSegments(locale: string, includeRhythm = false): string[] {
   return library
     .filter((t) => t.language === locale)
     .flatMap((t) => [
@@ -108,5 +117,7 @@ export function catalogTextSegments(locale: string): string[] {
       ...t.groups.beginner.flatMap((g) =>
         dictationParts(g, locale).map((p) => p.text),
       ),
+      ...(includeRhythm ? (["short", "medium", "long"] as const).flatMap((grouping) =>
+        rhythmicGroups(t, grouping).flatMap((g) => dictationParts(g, locale).map((p) => p.text))) : []),
     ]);
 }

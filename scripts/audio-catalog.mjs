@@ -125,14 +125,15 @@ export function catalogEntries({
   predefinedSegments,
   recordingKey,
   library = [],
-}) {
+  rateFor,
+}, { rhythm = false } = {}) {
   return voices.flatMap((voice) => {
     const full = new Map(
       library
         .filter((t) => t.language === voice.lang)
         .map((t) => [recordingKey(voice.id, t.text), t]),
     );
-    return predefinedSegments(voice.lang).map((text) => ({
+    const natural = predefinedSegments(voice.lang, rhythm).map((text) => ({
       voice,
       text,
       key: recordingKey(voice.id, text),
@@ -143,6 +144,13 @@ export function catalogEntries({
           }
         : {}),
     }));
+    if (!rhythm) return natural;
+    return [
+      ...natural,
+      ...["slow", "moderate"].flatMap((pronunciation) => natural
+        .filter((entry) => !entry.units)
+        .map((entry) => ({ ...entry, pronunciation, rate: rateFor(voice.id, pronunciation), key: recordingKey(voice.id, entry.text, pronunciation) }))),
+    ];
   });
 }
 async function encodeMp3(bytes) {
@@ -239,10 +247,12 @@ export async function generateCatalog({
   while (missing.length) {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const voice = missing[0].voice;
+    const rate = missing[0].rate ?? 1;
     const batch = [];
     while (
       missing.length &&
       missing[0].voice.id === voice.id &&
+      (missing[0].rate ?? 1) === rate &&
       !missing[0].units &&
       batch.length < 100 &&
       speechRequestBytes([
@@ -264,7 +274,7 @@ export async function generateCatalog({
     const result = await synthesize(
       {
         voice: voice.id,
-        rate: 1,
+        rate,
         segments: continuous
           ? batch[0].units
           : batch.map((entry) => entry.text),
@@ -292,6 +302,7 @@ export async function generateCatalog({
       index.roles[entry.key] = {
         role: continuous ? "full" : "clip",
         ...(entry.textId ? { textId: entry.textId } : {}),
+        ...(entry.pronunciation ? { pronunciation: entry.pronunciation, rate } : {}),
       };
       if (format === "mp3") bytes = await encodeMp3(bytes);
       const file = `${digest(bytes)}.${format}`;

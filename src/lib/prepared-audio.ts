@@ -40,11 +40,14 @@ export async function prepareAudio(
   _playbackRate = 1,
 ): Promise<PreparedAudio> {
   const speech = new Map();
+  const natural = new Map();
   for (const [i, text] of segments.entries()) {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     if (!speech.has(wordKey(text)))
-      speech.set(wordKey(text), await render(text, settings.voice, 1, signal));
+      speech.set(wordKey(text), await render(text, settings.voice, settings.rhythm ? settings.rhythm.pronunciation === "slow" ? 0.75 : settings.rhythm.pronunciation === "moderate" ? 0.9 : 1 : 1, signal));
+    if (settings.rhythm && !natural.has(wordKey(text)))
+      natural.set(wordKey(text), settings.rhythm.pronunciation === "natural" ? speech.get(wordKey(text))! : await render(text, settings.voice, 1, signal));
     onProgress(i + 1);
   }
-  return composePhases(segments, { speech }, settings.voice.lang, signal);
+  return composePhases(segments, { speech, ...(settings.rhythm ? { natural } : {}) }, settings.voice.lang, signal, settings.rhythm);
 }

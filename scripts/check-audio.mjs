@@ -10,9 +10,14 @@ import {
 const tools = await loadCatalogTools();
 const directory = resolve("public/audio");
 const index = await readManifest(directory);
+const includeRhythm = process.argv.includes("--rhythm") || tools.rhythmApproved;
+if (includeRhythm) assert(tools.rhythmApproved, "Le varianti richiedono prima una revisione percettiva documentata per tutte le voci.");
 {
   const verified = new Map();
-  const entries = catalogEntries(tools);
+  const entries = catalogEntries(tools, { rhythm: includeRhythm });
+  for (const text of tools.library)
+    for (const grouping of ["short", "medium", "long"])
+      assert(tools.groupBoundaries(text, tools.rhythmicGroups(text, grouping)).at(-1) === text.units.length);
   for (const entry of entries) {
     const file = index.clips[entry.key];
     if (entry.units) {

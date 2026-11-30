@@ -28,7 +28,7 @@ async function setup() {
     [new Int16Array(8000).fill(1000)],
     8000,
   ).arrayBuffer();
-  const fetcher = vi.fn(async () => new Response(bytes));
+  const fetcher = vi.fn(async (_url: string) => new Response(bytes));
   vi.stubGlobal("fetch", fetcher);
   const engine = new RecordedSpeechEngine(
     new StaticAudioCatalog(
@@ -94,4 +94,20 @@ it("cancels pending preview loads and never plays a late response", async () => 
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   expect(onError).not.toHaveBeenCalled();
+});
+
+it("plays the selected pronunciation variant at 1x and does not reuse the natural preview", async () => {
+  const { fetcher } = await setup();
+  const engine = new RecordedSpeechEngine(new StaticAudioCatalog({ version: 1, clips: {
+    [recordingKey(voice.id, previewText.en)]: `${"a".repeat(64)}.wav`,
+    [recordingKey(voice.id, previewText.en, "slow")]: `${"b".repeat(64)}.wav`,
+  } }));
+  await engine.preloadPreview(voice, new AbortController().signal);
+  await engine.preloadPreview(voice, new AbortController().signal, "slow");
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+    expect.stringContaining("a".repeat(64)), expect.stringContaining("b".repeat(64)),
+  ]);
+  engine.speak({ text: previewText.en, voice, rate: 0.75, pronunciation: "slow", onEnd: vi.fn(), onError: vi.fn() });
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

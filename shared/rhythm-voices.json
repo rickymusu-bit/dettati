@@ -1,0 +1,8 @@
+{
+  "en-GB-Neural2-A": { "slow": 0.75, "moderate": 0.9, "natural": 1, "review": null },
+  "en-GB-Neural2-B": { "slow": 0.75, "moderate": 0.9, "natural": 1, "review": null },
+  "fr-FR-Neural2-F": { "slow": 0.75, "moderate": 0.9, "natural": 1, "review": null },
+  "fr-FR-Neural2-G": { "slow": 0.75, "moderate": 0.9, "natural": 1, "review": null },
+  "de-DE-Neural2-G": { "slow": 0.75, "moderate": 0.9, "natural": 1, "review": null },
+  "de-DE-Neural2-H": { "slow": 0.75, "moderate": 0.9, "natural": 1, "review": null }
+}

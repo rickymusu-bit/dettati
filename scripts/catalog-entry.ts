@@ -9,3 +9,6 @@ import { library } from "../src/lib/library";
 import { validateEditorialSelection } from "../src/lib/editorial-policy";
 validateEditorialSelection(library);
 export { library, validateEditorialSelection };
+export { rhythmicGroups, groupBoundaries } from "../src/lib/library";
+export { previewText } from "../src/lib/predefined-material";
+export { rhythmProfiles, rhythmApproved, reviewedRhythm, rateFor, pronunciations } from "../shared/rhythm";
