@@ -21,7 +21,7 @@ export class StaticAudioCatalog {
     const response = await fetch(`${this.base}manifest.json`, {
       method: "GET",
       signal,
-      cache: "force-cache",
+      cache: "no-cache",
       credentials: "omit",
     });
     if (!response.ok)

@@ -125,3 +125,28 @@ it("loads the static manifest lazily once and never fetches it for arbitrary inp
     fetcher.mock.calls.every(([u]) => u.startsWith("/dettati/audio/")),
   ).toBe(true);
 });
+
+it("revalidates the index after a deployment while keeping hashed clips immutable", async () => {
+  const bytes = await wav();
+  const index = {
+    version: 1,
+    clips: { [recordingKey(voice.id, "Monday")]: file },
+  };
+  const fetcher = vi.fn(async (url: string, _options: RequestInit) =>
+    url.endsWith("manifest.json") ? Response.json(index) : new Response(bytes),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  await new StaticAudioCatalog(undefined, "/dettati/audio/").read(
+    "Monday",
+    voice,
+    signal(),
+  );
+  expect(fetcher.mock.calls[0][1]).toMatchObject({
+    cache: "no-cache",
+    credentials: "omit",
+  });
+  expect(fetcher.mock.calls[1][1]).toMatchObject({
+    cache: "force-cache",
+    credentials: "omit",
+  });
+});
