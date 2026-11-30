@@ -108,6 +108,31 @@ la preview non rende validi o disponibili gli audio mancanti.
 
 ## Verifiche
 
+### Benchmark progressivo 50–100%
+
+Il secondo confronto usa una frase fissa per lingua, con lo stesso significato:
+
+- Inglese: «In the morning, I open the window and listen to the birds.»
+- Francese: «Le matin, j’ouvre la fenêtre et j’écoute le chant des oiseaux.»
+- Tedesco: «Am Morgen öffne ich das Fenster und höre den Vögeln zu.»
+
+`npm run audio:benchmark:plan` e `npm run audio:benchmark` preparano 36 sintesi:
+50%, 60%, 70%, 80%, 90%, 100% per tutte le sei voci. Il materiale serve solo
+al confronto e non entra nel catalogo dei dettati. I PCM originali sono
+conservati; per ogni voce una traccia MP3 contiene le sei enunciazioni in ordine
+crescente, separate da un secondo di silenzio. I cue sono nel report; il
+lettore resta a 1×. Non è un confronto ottenuto cambiando playbackRate.
+
+Il [workflow](https://github.com/rickymusu-bit/dettati/actions/runs/46472495072)
+ha generato tutte le 36 registrazioni. Il [report](ritmo-benchmark.json)
+contiene frasi, voci, coefficienti e posizioni delle singole enunciazioni.
+L'artefatto è `rhythm-speed-benchmark`, con conservazione di 30 giorni.
+Stima del piccolo test: 2.640 caratteri fatturabili e 0,0422 USD prima delle
+quote gratuite. Le velocità 0,6/0,8/1 sono proposte da valutare: i preset
+pubblici e le approvazioni non sono stati modificati sulla base del benchmark.
+
+### Copertura
+
 Test automatici: preset, avanzate, migrazione, selezione/prova audio, tutte le
 voci/varianti, cache separate, batch distinti, continuità dei testi, pause
 indipendenti, punteggiatura, durata massima e assenza di sintesi runtime.

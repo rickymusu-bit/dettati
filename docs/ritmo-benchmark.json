@@ -1,0 +1,311 @@
+{
+  "languages": [
+    "en-GB",
+    "fr-FR",
+    "de-DE"
+  ],
+  "voices": 6,
+  "rates": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1
+  ],
+  "recordings": 36,
+  "estimatedBillableCharacters": 2640,
+  "estimatedUsdBeforeFreeTier": 0.0422,
+  "phrases": {
+    "en-GB": "In the morning, I open the window and listen to the birds.",
+    "fr-FR": "Le matin, j’ouvre la fenêtre et j’écoute le chant des oiseaux.",
+    "de-DE": "Am Morgen öffne ich das Fenster und höre den Vögeln zu."
+  },
+  "status": "comparison-only-not-approved",
+  "result": {
+    "generated": 36,
+    "reused": 0,
+    "total": 36
+  },
+  "tracks": [
+    {
+      "voice": "en-GB-Neural2-A",
+      "name": "Femminile",
+      "language": "en-GB",
+      "phrase": "In the morning, I open the window and listen to the birds.",
+      "file": "en-GB-Neural2-A.mp3",
+      "duration": 36.38891666666667,
+      "cues": [
+        {
+          "rate": 0.5,
+          "start": 0,
+          "end": 7.3994583333333335,
+          "file": "e52deb4df06a66ab5062f43ea1c3ab21f5b7a4557ead349c1d067ddef626fbcf.wav"
+        },
+        {
+          "rate": 0.6,
+          "start": 8.399458333333333,
+          "end": 14.583666666666666,
+          "file": "41e14ad8944db4e980b4289590abc0b5c00b88342118e0e057e23008dcdf67ec.wav"
+        },
+        {
+          "rate": 0.7,
+          "start": 15.583666666666666,
+          "end": 20.891333333333332,
+          "file": "60f5769c6bdcff44d8ee15b64dc78b830989a7d15c764050382133f232f34d3e.wav"
+        },
+        {
+          "rate": 0.8,
+          "start": 21.891333333333332,
+          "end": 26.545875,
+          "file": "3a0b2ebb3f40f999fe6c30fd482448b959b1e4bcaa3d499f22b61973e25a638c.wav"
+        },
+        {
+          "rate": 0.9,
+          "start": 27.545875,
+          "end": 31.667083333333334,
+          "file": "cb23058ab2a9991a049fe02edfef767557a6971934990dd601ea141574336ca2.wav"
+        },
+        {
+          "rate": 1,
+          "start": 32.66708333333333,
+          "end": 36.38891666666667,
+          "file": "d8d2770373b446a0086a13cd5e98d9edc85ec1b41d312da6b621f75a1a09cd2f.wav"
+        }
+      ]
+    },
+    {
+      "voice": "en-GB-Neural2-B",
+      "name": "Maschile",
+      "language": "en-GB",
+      "phrase": "In the morning, I open the window and listen to the birds.",
+      "file": "en-GB-Neural2-B.mp3",
+      "duration": 35.38095833333333,
+      "cues": [
+        {
+          "rate": 0.5,
+          "start": 0,
+          "end": 7.167708333333334,
+          "file": "005e60ef589343e74b2df1269b52cfe2bd49a861fec768c3a45fae68645c7e32.wav"
+        },
+        {
+          "rate": 0.6,
+          "start": 8.167708333333334,
+          "end": 14.158875,
+          "file": "0dd1d6ce2c6f4457e2f31d4c57d05f6bc5380e5d1aa0e21b0774ef8c471f9034.wav"
+        },
+        {
+          "rate": 0.7,
+          "start": 15.158875,
+          "end": 20.293041666666667,
+          "file": "c5050650e25dd86c8f8817b0d7f0ac6dccdb6615aaa6f53bfdbbdc52fa559600.wav"
+        },
+        {
+          "rate": 0.8,
+          "start": 21.293041666666667,
+          "end": 25.794375,
+          "file": "0da4c1ae9c2801c587a7dafac525148df6d435af1c6fb066c80ae8db14fb172d.wav"
+        },
+        {
+          "rate": 0.9,
+          "start": 26.794375,
+          "end": 30.7885,
+          "file": "52a767b9ee149568200ac05b333e977318ae17f6cd144f1c7b5648e2c2604b4f.wav"
+        },
+        {
+          "rate": 1,
+          "start": 31.7885,
+          "end": 35.38095833333333,
+          "file": "5c58422c9c9818be480aa67e878e9fa48e95bf76b7ae4405c2d741edd09bba1c.wav"
+        }
+      ]
+    },
+    {
+      "voice": "fr-FR-Neural2-F",
+      "name": "Femminile",
+      "language": "fr-FR",
+      "phrase": "Le matin, j’ouvre la fenêtre et j’écoute le chant des oiseaux.",
+      "file": "fr-FR-Neural2-F.mp3",
+      "duration": 34.607791666666664,
+      "cues": [
+        {
+          "rate": 0.5,
+          "start": 0,
+          "end": 6.987833333333334,
+          "file": "0aafbede0be7c6557a62e2cd307647e8bba6fc6bc651bc419472ddae61d11ff1.wav"
+        },
+        {
+          "rate": 0.6,
+          "start": 7.987833333333334,
+          "end": 13.815166666666666,
+          "file": "546c94d88689cb2c6323b849a6f630186e26b5506b2328cd44ed1386a555021b.wav"
+        },
+        {
+          "rate": 0.7,
+          "start": 14.815166666666666,
+          "end": 19.818666666666665,
+          "file": "e666f0e263e979e76cb1d804474d0595a4257215226ae424d3c25c15495f14c8.wav"
+        },
+        {
+          "rate": 0.8,
+          "start": 20.818666666666665,
+          "end": 25.209875,
+          "file": "d018bb584eed3dcae5d71a3a1f7d73eaa7ee348d6edd75d153563a6d66ffb6e5.wav"
+        },
+        {
+          "rate": 0.9,
+          "start": 26.209875,
+          "end": 30.101708333333335,
+          "file": "78b5f6915dd4ac003dbf58fdbce7e061860f75ff17eb286a0963ab7266239215.wav"
+        },
+        {
+          "rate": 1,
+          "start": 31.101708333333335,
+          "end": 34.607791666666664,
+          "file": "fb06bcf1c8f5033c00d7ff3fea891ffcc3031de14d75d1999c83d92ec87d77fe.wav"
+        }
+      ]
+    },
+    {
+      "voice": "fr-FR-Neural2-G",
+      "name": "Maschile",
+      "language": "fr-FR",
+      "phrase": "Le matin, j’ouvre la fenêtre et j’écoute le chant des oiseaux.",
+      "file": "fr-FR-Neural2-G.mp3",
+      "duration": 33.3225,
+      "cues": [
+        {
+          "rate": 0.5,
+          "start": 0,
+          "end": 6.688958333333333,
+          "file": "c48944cc2bae256e8c01e4d4650759c17e4af117653f140d74e09f3e93ce27cd.wav"
+        },
+        {
+          "rate": 0.6,
+          "start": 7.688958333333333,
+          "end": 13.26275,
+          "file": "9bda2e045cbe1c0bde88d355cce35dc95de4c5eddbaeff04c4bf5cda0c043321.wav"
+        },
+        {
+          "rate": 0.7,
+          "start": 14.26275,
+          "end": 19.055583333333335,
+          "file": "91e0275b2a74a79dfea7197eb2d2a11da8f63856afd7abb2f7a9de9ec7889f34.wav"
+        },
+        {
+          "rate": 0.8,
+          "start": 20.055583333333335,
+          "end": 24.235833333333332,
+          "file": "d45a2246ea7b49904fcd602b872176b1ebc56854f37896935d6a2896ddba2e89.wav"
+        },
+        {
+          "rate": 0.9,
+          "start": 25.235833333333332,
+          "end": 28.973,
+          "file": "f20e526eb8471de568d795f7e9cb522bd90a0659073c124a41b3262971b64d27.wav"
+        },
+        {
+          "rate": 1,
+          "start": 29.973,
+          "end": 33.3225,
+          "file": "7b1be8b6e53a6430e0745dd516df51a2dc8412b36927ce7bfb4ff5f20cdfc12b.wav"
+        }
+      ]
+    },
+    {
+      "voice": "de-DE-Neural2-G",
+      "name": "Femminile",
+      "language": "de-DE",
+      "phrase": "Am Morgen öffne ich das Fenster und höre den Vögeln zu.",
+      "file": "de-DE-Neural2-G.mp3",
+      "duration": 33.74229166666667,
+      "cues": [
+        {
+          "rate": 0.5,
+          "start": 0,
+          "end": 6.785291666666667,
+          "file": "21a5965099f628fab81f95ebb4a76567d04ba4ab8994fddde1ab0c8a48a820d2.wav"
+        },
+        {
+          "rate": 0.6,
+          "start": 7.785291666666667,
+          "end": 13.444958333333334,
+          "file": "6e19cc035e23c52522080aa7d2485115aefd9baf17f59719232fd9197aebf512.wav"
+        },
+        {
+          "rate": 0.7,
+          "start": 14.444958333333334,
+          "end": 19.30216666666667,
+          "file": "ba34014f49627107b5c44eaeda737086df8fce2027897b6c37ab05c754acd467.wav"
+        },
+        {
+          "rate": 0.8,
+          "start": 20.30216666666667,
+          "end": 24.553708333333333,
+          "file": "3f0137e0f3fa6db5fff61d636959387e522770b177bf56ba97f95150e1a52899.wav"
+        },
+        {
+          "rate": 0.9,
+          "start": 25.553708333333333,
+          "end": 29.339083333333335,
+          "file": "14f375c05038bbad7c3cc0e341d9c6a8ba2926a0d659d5ad243025d466c7afdc.wav"
+        },
+        {
+          "rate": 1,
+          "start": 30.339083333333335,
+          "end": 33.74229166666667,
+          "file": "20599d8d3836cfb2877eae1405da17b19308b064cfba96f91db18a266737e6cb.wav"
+        }
+      ]
+    },
+    {
+      "voice": "de-DE-Neural2-H",
+      "name": "Maschile",
+      "language": "de-DE",
+      "phrase": "Am Morgen öffne ich das Fenster und höre den Vögeln zu.",
+      "file": "de-DE-Neural2-H.mp3",
+      "duration": 30.862083333333334,
+      "cues": [
+        {
+          "rate": 0.5,
+          "start": 0,
+          "end": 6.101708333333334,
+          "file": "738bd61d89b8f1bab4c1c9c6a020a848ef000d603ee7519bbc00ca55fe8ef731.wav"
+        },
+        {
+          "rate": 0.6,
+          "start": 7.101708333333334,
+          "end": 12.18625,
+          "file": "732a5273f8d3db1956fbe9f1ce19d64a642560ba557c32e7ada277ded13f34e2.wav"
+        },
+        {
+          "rate": 0.7,
+          "start": 13.18625,
+          "end": 17.544625,
+          "file": "60e313db993ccff07abbdbf95e5a7efbeab4e08240be734516a627b8e0f04efc.wav"
+        },
+        {
+          "rate": 0.8,
+          "start": 18.544625,
+          "end": 22.383416666666665,
+          "file": "79776a77e4db66c6f6af1d44bbd384d3ceb82b7ac4017dedbd5becacb7ee2ab6.wav"
+        },
+        {
+          "rate": 0.9,
+          "start": 23.383416666666665,
+          "end": 26.793458333333334,
+          "file": "97634048513cb8b70257456bcbfe95a41ba123809505983f8b519c6b61700d60.wav"
+        },
+        {
+          "rate": 1,
+          "start": 27.793458333333334,
+          "end": 30.862083333333334,
+          "file": "4dbaffb449e1071d52ec85cbaf7e26d8ed3b2d6d7258c9553615b2e9a9e8a915.wav"
+        }
+      ]
+    }
+  ],
+  "workflow": "https://github.com/rickymusu-bit/dettati/actions/runs/46472495072",
+  "artifactId": 15404396051,
+  "perceptualReview": null
+}
