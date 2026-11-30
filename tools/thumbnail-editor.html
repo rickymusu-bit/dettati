@@ -258,12 +258,20 @@
       ...Object.keys(config).map((k) => new Option(data.labels[k] ?? k, k)),
     );
     options();
+    let selectionToken = 0;
     async function select() {
+      const token = ++selectionToken;
+      drag = null;
+      image = undefined;
+      $("zoom").disabled = $("reset").disabled = true;
       selected = $("card").value;
       const entry = config[selected],
         a = art.find((a) => a.id === entry.artId);
       $("art").value = a.id;
-      image = await loadImage(uploads[a.id] ?? "/" + a.file);
+      const loaded = await loadImage(uploads[a.id] ?? "/" + a.file);
+      if (token !== selectionToken) return;
+      image = loaded;
+      $("zoom").disabled = $("reset").disabled = false;
       const base = center(a);
       $("zoom").value = base.width / entry.crop.width;
       draw();
@@ -323,6 +331,7 @@
       change(center(a));
     };
     $("crop").onpointerdown = (e) => {
+      if (!image) return;
       e.currentTarget.focus();
       e.currentTarget.setPointerCapture(e.pointerId);
       drag = { x: e.clientX, y: e.clientY, crop: { ...config[selected].crop } };

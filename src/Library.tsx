@@ -134,7 +134,7 @@ export function TextDetails({ text: t }: { text: LibraryText }) {
         {t.wordCount} parole
       </p>
       <details>
-        <summary>Scheda e fonte</summary>
+        <summary>Scheda</summary>
         <dl>
           <dt>Opera</dt>
           <dd lang={t.language}>{t.work}</dd>

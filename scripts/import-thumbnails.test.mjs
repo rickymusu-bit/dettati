@@ -26,3 +26,12 @@ it("rejects paths, incomplete rights and invalid crop geometry before writing an
   d.thumbnails["en-GB"].crop.width = 0.1;
   await expect(validateBundle(d)).rejects.toThrow("16:10");
 });
+
+it("decodes a real exported WebP and validates its metadata hash", async () => {
+  const a = await bundle(),
+    image = a.art[0];
+  a.assets[image.file] = (await readFile(`public/${image.file}`)).toString(
+    "base64",
+  );
+  expect((await validateBundle(a)).get(image.file).sha256).toBe(image.sha256);
+});

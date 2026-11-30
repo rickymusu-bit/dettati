@@ -245,32 +245,32 @@
       "B1"
     ],
     "orthography.silent": [
-      "A2",
-      "B2"
+      "A1",
+      "B1"
     ],
     "orthography.homophones": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.doubles": [
-      "A2",
+      "A1",
       "B2"
     ],
     "orthography.verbs": [
-      "A2",
-      "B2"
+      "A1",
+      "B1"
     ],
     "orthography.plurals": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.ough": [
       "A2",
       "B2"
     ],
     "orthography.british": [
-      "A2",
-      "B2"
+      "A1",
+      "B1"
     ]
   },
   "fr": {
@@ -519,32 +519,32 @@
       "B1"
     ],
     "orthography.accents": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.diaeresis": [
-      "A2",
-      "B2"
+      "A1",
+      "B1"
     ],
     "orthography.silent": [
-      "A2",
-      "B2"
+      "A1",
+      "B1"
     ],
     "orthography.homophones": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.nasals": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.doubles": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.plurals": [
-      "A2",
-      "B2"
+      "A1",
+      "B1"
     ]
   },
   "de-DE": {
@@ -793,32 +793,32 @@
       "B1"
     ],
     "orthography.nouns": [
-      "A2",
-      "B2"
+      "A1",
+      "A1"
     ],
     "orthography.umlaut": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.s": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.ieei": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.chsch": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ],
     "orthography.compounds": [
-      "A2",
-      "B2"
+      "A1",
+      "B1"
     ],
     "orthography.doubles": [
-      "A2",
-      "B2"
+      "A1",
+      "A2"
     ]
   }
 }

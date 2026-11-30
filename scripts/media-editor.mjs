@@ -7,9 +7,25 @@ const json = async (path) =>
 const art = await json("src/content/art.json"),
   thumbnails = await json("src/content/thumbnails.json");
 const texts = await json("src/content/library.json");
-const labels = Object.fromEntries(
-  texts.map((t) => [`text:${t.id}`, `${t.author} — ${t.title}`]),
-);
+const labels = {
+  "en-GB": "Lingua: Inglese",
+  fr: "Lingua: Francese",
+  "de-DE": "Lingua: Tedesco",
+  words: "Modalità: Lista di parole",
+  text: "Modalità: Testo",
+  mix: "Mischia le liste",
+  weather: "Meteorologia",
+  colors: "Colori e forme",
+  home: "Casa",
+  calendar: "Tempo e calendario",
+  orthography: "Ortografia e grammatica",
+  ...Object.fromEntries(
+    (await json("src/content/themes.json")).map((t) => [t.id, t.name]),
+  ),
+  ...Object.fromEntries(
+    texts.map((t) => [`text:${t.id}`, `${t.author} — ${t.title}`]),
+  ),
+};
 createServer(async (request, response) => {
   try {
     if (request.method !== "GET") {

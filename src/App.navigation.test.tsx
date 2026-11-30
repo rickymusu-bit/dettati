@@ -195,3 +195,15 @@ it("opens a dedicated credits view and restores the library search and filters w
   );
   expect(screen.getByText("1 testo")).toBeTruthy();
 });
+
+it("supports a direct credits link and keeps Back inside the site", async () => {
+  window.history.replaceState(null, "", "#crediti");
+  render(<App engine={mockEngine()} />);
+  expect(
+    screen.getByRole("heading", { name: "Crediti", level: 1 }),
+  ).toBeTruthy();
+  expect(window.location.hash).toBe("#crediti");
+  await travel("back");
+  expect(screen.getByRole("heading", { name: "Lingua" })).toBeTruthy();
+  expect(window.location.hash).toBe("");
+});

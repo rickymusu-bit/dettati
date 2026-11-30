@@ -66,8 +66,15 @@ export default function Credits({ onBack }: { onBack: () => void }) {
           Licenza React
         </a>
       </p>
-      <p>Vite — Evan You e collaboratori, licenza MIT e licenze delle dipendenze distribuite.</p>
-      <p><a href={`${import.meta.env.BASE_URL}licenses/vite-LICENSE.txt`}>Licenze Vite</a></p>
+      <p>
+        Vite — Evan You e collaboratori, licenza MIT e licenze delle dipendenze
+        distribuite.
+      </p>
+      <p>
+        <a href={`${import.meta.env.BASE_URL}licenses/vite-LICENSE.txt`}>
+          Licenze Vite
+        </a>
+      </p>
     </section>
   );
 }

@@ -82,7 +82,7 @@ export default function App({
   const [preferences, setPreferences] = useState(loadPreferences);
   const [view, setView] = useState<
     "home" | "mode" | "words" | "text" | "library" | "credits"
-  >("home");
+  >(() => (window.location.hash === "#crediti" ? "credits" : "home"));
   const [wizard, setWizard] = useState(() =>
     createWizardState(
       wizardLanguages.find(

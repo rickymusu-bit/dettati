@@ -1,5 +1,13 @@
-import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import {
+  readFile,
+  writeFile,
+  mkdir,
+  stat,
+  mkdtemp,
+  rm,
+} from "node:fs/promises";
+import { dirname, resolve, join } from "node:path";
+import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
@@ -39,20 +47,32 @@ export async function validateBundle(bundle, root = resolve(".")) {
       "Il file deve essere WebP.",
     );
     // Read-only decoder: validate actual pixels, not the filename or declared dimensions.
-    const probe = spawnSync(
-      "ffprobe",
-      [
-        "-v",
-        "error",
-        "-show_entries",
-        "stream=width,height",
-        "-of",
-        "json",
-        "-i",
-        "pipe:0",
-      ],
-      { input: bytes, timeout: 10000, maxBuffer: 1000000 },
-    );
+    const temporary = await mkdtemp(join(tmpdir(), "dettati-image-"));
+    let probe;
+    try {
+      const input = join(temporary, "image.webp");
+      await writeFile(input, bytes);
+      probe = spawnSync(
+        "ffprobe",
+        [
+          "-v",
+          "error",
+          "-show_entries",
+          "stream=width,height",
+          "-of",
+          "json",
+          "-i",
+          input,
+        ],
+        {
+          stdio: ["ignore", "pipe", "pipe"],
+          timeout: 10000,
+          maxBuffer: 1000000,
+        },
+      );
+    } finally {
+      await rm(temporary, { recursive: true, force: true });
+    }
     const streams = JSON.parse(probe.stdout?.toString() || "{}").streams;
     assert(
       probe.status === 0 && streams?.length === 1,

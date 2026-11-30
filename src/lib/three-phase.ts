@@ -1,4 +1,5 @@
-import { encodeWav, type AudioCue, type PreparedAudio } from "./prepared-audio";
+import type { AudioCue, PreparedAudio } from "./prepared-audio";
+import { encodeWav } from "./wav";
 import type { SpeechSamples } from "./audio-speech";
 import { wordCount } from "./library";
 import { dictationParts } from "./punctuation";
