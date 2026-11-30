@@ -33,3 +33,7 @@ it("recognizes dialogue and ellipses in each retained language", () => {
     dictationParts("„Hallo!“", "de-DE").filter((p) => p.kind === "punctuation"),
   ).toHaveLength(3);
 });
+
+it('preserves German poetic elisions as word text, including at word endings',()=>{
+  for(const text of ['Im Schatten sah’ ich','Ich wollt’ es brechen','Da sagt’ es fein','Und pflanzt’ es'])expect(dictationParts(text,'de-DE')).toEqual([{kind:'speech',text}]);
+});

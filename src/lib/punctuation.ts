@@ -68,7 +68,8 @@ export interface DictationPart {
   text: string;
 }
 export function dictationParts(text: string, locale: string): DictationPart[] {
-  const dictionary = names[locale.split("-")[0]] ?? {};
+  const language = locale.split("-")[0];
+  const dictionary = names[language] ?? {};
   const result: DictationPart[] = [];
   let start = 0;
   const flush = (end: number) => {
@@ -78,10 +79,11 @@ export function dictationParts(text: string, locale: string): DictationPart[] {
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (!dictionary[c]) continue;
+    // German poetic elisions (sah’, wollt’) remain part of the word.
     if (
       (c === "'" || c === "’") &&
       /\p{L}/u.test(text[i - 1] ?? "") &&
-      /\p{L}/u.test(text[i + 1] ?? "")
+      (/\p{L}/u.test(text[i + 1] ?? "") || language === "de")
     )
       continue;
     if (
