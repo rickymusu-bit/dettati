@@ -51,3 +51,10 @@ funzionali e documenti progettuali.
   elemento visibile e rimuovere ciò che non aiuta a capire, orientarsi o
   raggiungere un obiettivo. Trattare le informazioni superflue come un difetto
   di progettazione.
+- Nel tema a quaderno la rigatura governa l'impaginazione: il logo appoggia
+  sulla prima riga, i bordi delle card e le basi dei testi esterni alle card
+  seguono la stessa griglia, anche dopo a capo, ridimensionamento e ingrandimento
+  dei caratteri. Conservare i due margini laterali simmetrici, gli spazi liberi
+  superiore e inferiore del riferimento e la texture di carta invecchiata.
+  I margini verticali usano il rosso della palette. Non allineare soltanto la
+  home: applicare questa regola alle schermate e ai contenuti futuri.

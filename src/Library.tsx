@@ -42,7 +42,7 @@ export default function Library({
       </h1>
       <SchoolCefr />
       <label className="library-search">
-        Titolo o autore
+        <span>Titolo o autore</span>
         <input
           type="search"
           value={query}
@@ -75,7 +75,7 @@ export default function Library({
                       })
                     }
                   />
-                  {value}
+                  <span>{value}</span>
                 </label>
               ))}
             </fieldset>

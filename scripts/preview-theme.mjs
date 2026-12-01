@@ -13,12 +13,12 @@ const { default: AxeBuilder } = await import(
     resolve(toolRoot, "node_modules/@axe-core/playwright/dist/index.mjs"),
   )
 );
-const directory = resolve("docs/previews/notebook-theme");
+const directory = resolve(process.env.DETTATI_PREVIEW_DIR ?? "docs/previews/notebook-theme");
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.DETTATI_CHROMIUM_PATH ?? "/usr/bin/chromium",
   headless: true,
-  args: ["--disable-dev-shm-usage", "--mute-audio"],
+  args: ["--no-sandbox", "--disable-dev-shm-usage", "--mute-audio"],
 });
 const results = [],
   gallery = [];
@@ -54,6 +54,25 @@ async function check(page, name, viewport, capture = true) {
     dimensions.scroll <= dimensions.width,
     `Horizontal overflow: ${viewport}/${name}: ${JSON.stringify(dimensions)}`,
   );
+  const ruling = await page.evaluate(() => {
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    const origin = header.bottom + scrollY;
+    const step = parseFloat(getComputedStyle(document.querySelector('.notebook-page')).lineHeight);
+    const error = value => { const r = ((value - origin) % step + step) % step; return Math.min(r, step - r); };
+    const blocks = [...document.querySelectorAll('.notebook-block')].filter(el => el.getBoundingClientRect().width > 0);
+    const text = [...document.querySelectorAll('.notebook-writing')].filter(el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0);
+    return {
+      origin, step,
+      blocks: blocks.map(el => { const r = el.getBoundingClientRect(); return {id: el.querySelector('.ink-border')?.dataset.inkId ?? el.className,topError: error(r.top + scrollY),bottomError: error(r.bottom + scrollY)}; }),
+      writing: text.map(el => { const marker = document.createElement('span'); marker.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;border:0;vertical-align:baseline'; el.append(marker); const y = marker.getBoundingClientRect().top + scrollY; marker.remove(); return {text: el.textContent.trim().slice(0,80),baselineError:error(y)}; }),
+      content: [...document.querySelectorAll('main,.site-header,.site-credits')].map(el => {const r=el.getBoundingClientRect();return {left:r.left,right:r.right};}),
+      logo: (()=>{const r=document.querySelector('.brand-logo').getBoundingClientRect();return {baselineError:Math.abs(r.top + scrollY + r.width * 588 / 2172 - origin)};})(),
+    };
+  });
+  assert(ruling.blocks.every(b => b.topError < 0.75 && b.bottomError < 0.75), `Card ruling: ${viewport}/${name}: ${JSON.stringify(ruling.blocks.filter(b=>b.topError>=.75 || b.bottomError>=.75))}`);
+  assert(ruling.writing.every(t=>t.baselineError<0.75), `Text ruling: ${viewport}/${name}: ${JSON.stringify(ruling.writing.filter(t=>t.baselineError>=.75))}`);
+  assert(ruling.logo.baselineError<1, `Logo ruling: ${viewport}/${name}`);
+  assert(ruling.content.every(r=>r.left>=dimensions.width*.125 && r.right<=dimensions.width*.875+.5), `Paper margins: ${viewport}/${name}`);
   const surface = await page
     .locator(".ink-surface")
     .evaluateAll((nodes) =>
@@ -86,6 +105,7 @@ async function check(page, name, viewport, capture = true) {
       })),
     })),
     horizontalOverflow: false,
+    ruling,
   });
   if (capture) {
     const file = `${viewport}-${name}.jpg`;
@@ -103,7 +123,8 @@ async function check(page, name, viewport, capture = true) {
     `Accessibility: ${viewport}/${name}: ${analysis.violations.map((v) => v.id).join(", ")}`,
   );
 }
-async function run(viewport, width, height, scale = 1) {
+async function run(viewport, width, height, scale = 1, fontSize) {
+  if (process.env.DETTATI_PREVIEW_ONLY && process.env.DETTATI_PREVIEW_ONLY !== viewport) return;
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: scale,
@@ -119,6 +140,11 @@ async function run(viewport, width, height, scale = 1) {
       : route.abort();
   });
   const page = await context.newPage();
+  if (fontSize) await page.addInitScript(size => {
+    const apply = () => { document.documentElement.style.fontSize = size + 'px'; };
+    if (document.documentElement) apply();
+    else document.addEventListener('DOMContentLoaded', apply, {once:true});
+  }, fontSize);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   try {
@@ -284,6 +310,7 @@ try {
   await run("mobile", 390, 844);
   await run("zoom-200", 640, 500, 2);
   await run("narrow-320", 320, 844);
+  await run("large-text", 390, 844, 1, 20);
 } finally {
   await browser.close();
   await writeFile(

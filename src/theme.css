@@ -48,38 +48,18 @@
   --paper-margin: #ba606c;
   --control-border: #96717d;
   --selection: #f1e3e7;
-  --notebook-spacing: 32px;
-  --notebook-margin: max(8px, calc((100vw - 1320px) / 2 + 20px));
+  --notebook-spacing: 2rem;
+  --notebook-margin: 12.5%;
   --paper-shadow: 0 2px 10px #392b3006;
   background: var(--paper);
 }
 body {
   min-height: 100svh;
+  position: relative;
+  isolation: isolate;
   background-color: var(--paper);
-  background-image:
-    linear-gradient(
-      to right,
-      transparent calc(var(--notebook-margin) - 1px),
-      var(--paper-margin) calc(var(--notebook-margin) - 1px),
-      var(--paper-margin) calc(var(--notebook-margin) + 1px),
-      transparent calc(var(--notebook-margin) + 1px)
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(var(--notebook-spacing) - 1px),
-      var(--paper-rule) calc(var(--notebook-spacing) - 1px),
-      var(--paper-rule) var(--notebook-spacing)
-    ),
-    url("./assets/paper-grain.png");
-  background-size:
-    100% 100%,
-    100% var(--notebook-spacing),
-    256px 256px;
-  background-position:
-    0 0,
-    0 7px,
-    0 0;
+  background-image: url("./assets/paper-grain.png");
+  background-size: 256px 256px;
 }
 .ink-surface {
   position: relative;

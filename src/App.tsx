@@ -1,4 +1,5 @@
 import InkBorder from "./InkBorder";
+import NotebookSheet from "./NotebookSheet";
 import UpdateNotice from "./UpdateNotice";
 import { appVersion } from "./lib/site-updates";
 import RhythmControls from "./RhythmControls";
@@ -513,7 +514,7 @@ export default function App({
   );
 
   return (
-    <>
+    <NotebookSheet>
       <a className="skip" href="#main">
         Vai al contenuto
       </a>
@@ -559,7 +560,7 @@ export default function App({
           <Credits onBack={() => window.history.back()} />
         ) : view === "home" ? (
           <section
-            className="word-wizard wizard-card ink-surface"
+            className="word-wizard wizard-card ink-surface notebook-paper"
             aria-labelledby="home-title"
           >
             <InkBorder id="home:languages" />
@@ -667,7 +668,7 @@ export default function App({
           </a>
         </footer>
       )}
-    </>
+    </NotebookSheet>
   );
 }
 
