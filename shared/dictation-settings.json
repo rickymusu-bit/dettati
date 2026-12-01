@@ -1,11 +1,19 @@
 {
   "version": 1,
   "presets": {
-    "beginner": { "writePause": 5, "grouping": "short" },
-    "intermediate": { "writePause": 3, "grouping": "medium" },
-    "advanced": { "writePause": 2, "grouping": "long" }
+    "beginner": {
+      "writePause": 5,
+      "grouping": "short"
+    },
+    "intermediate": {
+      "writePause": 3,
+      "grouping": "medium"
+    },
+    "advanced": {
+      "writePause": 2,
+      "grouping": "long"
+    }
   },
-  "readingOffset": 0.1,
   "initialReading": true,
   "finalReading": true,
   "spokenPunctuation": true,

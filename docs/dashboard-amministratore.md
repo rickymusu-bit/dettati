@@ -41,7 +41,7 @@ fallisce. Non è un servizio HTTP e non accetta percorsi arbitrari.
   richiesto per ogni lingua con parole. Identificativi esistenti stabili.
 - `shared/dictation-settings.json` alimenta il motore: pause, raggruppamenti,
   ripetizioni, letture, punteggiatura, segnali e durata massima (fino a 20 minuti).
-  `shared/rhythm-voices.json` definisce le velocità; i file audio sono associati
+  `shared/rhythm-voices.json` definisce le velocità comuni alle tre fasi; i file audio sono associati
   anche alla velocità effettiva, evitando di riutilizzare registrazioni sbagliate.
 - Cambiare la velocità richiede una conferma esplicita nella dashboard. Il registro
   è `shared/rhythm-admin-review.json`; la conferma non attesta prove didattiche.
@@ -57,3 +57,8 @@ fallisce. Non è un servizio HTTP e non accetta percorsi arbitrari.
 La dashboard non viene copiata in `dist` del sito pubblico. Per riprodurre la
 build serve il pacchetto del benchmark nel percorso `artifacts/rhythm-benchmark`
 (scaricabile dal workflow 46472495072) oppure il parametro `ADMIN_BENCHMARK_DIR`.
+
+Dal 1 dicembre 2026 letture e dettatura condividono sempre la velocità. Il campo
+readingOffset è rimosso; le proposte che lo reintroducono sono respinte. Una
+bozza della versione precedente può essere conservata con «Scarica copia della
+bozza», poi va aggiornata usando «Riparti dal catalogo incluso».

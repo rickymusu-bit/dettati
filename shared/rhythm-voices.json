@@ -6,13 +6,13 @@
     "natural": 1,
     "review": {
       "reviewer": "Utente: scelta esplicita nella conversazione",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "report": "docs/ritmo-approvazione.md",
       "slow": 0.6,
       "moderate": 0.75,
       "brisk": 0.9,
       "natural": 1,
-      "readingOffset": 0.1
+      "readings": "dictation"
     }
   },
   "en-GB-Neural2-B": {
@@ -22,13 +22,13 @@
     "natural": 1,
     "review": {
       "reviewer": "Utente: scelta esplicita nella conversazione",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "report": "docs/ritmo-approvazione.md",
       "slow": 0.6,
       "moderate": 0.75,
       "brisk": 0.9,
       "natural": 1,
-      "readingOffset": 0.1
+      "readings": "dictation"
     }
   },
   "fr-FR-Neural2-F": {
@@ -38,13 +38,13 @@
     "natural": 1,
     "review": {
       "reviewer": "Utente: scelta esplicita nella conversazione",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "report": "docs/ritmo-approvazione.md",
       "slow": 0.6,
       "moderate": 0.75,
       "brisk": 0.9,
       "natural": 1,
-      "readingOffset": 0.1
+      "readings": "dictation"
     }
   },
   "fr-FR-Neural2-G": {
@@ -54,13 +54,13 @@
     "natural": 1,
     "review": {
       "reviewer": "Utente: scelta esplicita nella conversazione",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "report": "docs/ritmo-approvazione.md",
       "slow": 0.6,
       "moderate": 0.75,
       "brisk": 0.9,
       "natural": 1,
-      "readingOffset": 0.1
+      "readings": "dictation"
     }
   },
   "de-DE-Neural2-G": {
@@ -70,13 +70,13 @@
     "natural": 1,
     "review": {
       "reviewer": "Utente: scelta esplicita nella conversazione",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "report": "docs/ritmo-approvazione.md",
       "slow": 0.6,
       "moderate": 0.75,
       "brisk": 0.9,
       "natural": 1,
-      "readingOffset": 0.1
+      "readings": "dictation"
     }
   },
   "de-DE-Neural2-H": {
@@ -86,13 +86,13 @@
     "natural": 1,
     "review": {
       "reviewer": "Utente: scelta esplicita nella conversazione",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "report": "docs/ritmo-approvazione.md",
       "slow": 0.6,
       "moderate": 0.75,
       "brisk": 0.9,
       "natural": 1,
-      "readingOffset": 0.1
+      "readings": "dictation"
     }
   }
 }

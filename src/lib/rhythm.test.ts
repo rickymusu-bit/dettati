@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { customizedRhythm, loadRhythm, rhythmPreset } from "./rhythm";
-import { reviewedRhythm, rateFor, rhythmProfiles, pronunciations, readingFor, readingOffset } from "../../shared/rhythm";
+import { reviewedRhythm, rateFor, rhythmProfiles, pronunciations } from "../../shared/rhythm";
 import { library, rhythmicGroups, groupBoundaries } from "./library";
 import { recordingKey } from "./predefined-material";
 import voices from "../../shared/tts-voices.json";
@@ -32,9 +32,8 @@ it("keeps natural recording keys compatible and isolates calibrated variants for
   for (const voice of voices) {
     expect(recordingKey(voice.id, "Monday")).toBe(JSON.stringify([voice.id, "Monday"]));
     const keys = pronunciations.map((p) => recordingKey(voice.id, "Monday", p));
-    expect(new Set(keys).size).toBe(6);
+    expect(new Set(keys).size).toBe(4);
     expect(["slow", "moderate", "brisk"].map((p) => rateFor(voice.id, p as "slow"))).toEqual([0.6, 0.75, 0.9]);
-    expect(["slow", "moderate", "brisk"].map((p) => rateFor(voice.id, readingFor(p as "slow")))).toEqual([0.7, 0.85, 1]);
     expect(rateFor(voice.id, "natural")).toBe(1);
     expect(rhythmProfiles[voice.id]).toBeTruthy();
   }
@@ -46,7 +45,7 @@ it("requires a documented review matching the current per-voice calibration", ()
   try {
     profile.review = null;
     expect(reviewedRhythm(voices[0].id)).toBe(false);
-    profile.review = { reviewer: "Reviewer", date: "2026-11-30", report: "docs/ritmo.md", slow: profile.slow, moderate: profile.moderate, brisk: profile.brisk, natural: profile.natural, readingOffset };
+    profile.review = { reviewer: "Reviewer", date: "2026-11-30", report: "docs/ritmo.md", slow: profile.slow, moderate: profile.moderate, brisk: profile.brisk, natural: profile.natural, readings: "dictation" };
     expect(reviewedRhythm(voices[0].id)).toBe(true);
     profile.slow = 0.8;
     expect(reviewedRhythm(voices[0].id)).toBe(false);

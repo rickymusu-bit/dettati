@@ -1,16 +1,20 @@
 # Velocità scelte dall'utente
 
-Decisione esplicita nella conversazione del 30 novembre 2026, dopo il confronto
-con i campioni nelle tre lingue del sito.
+Decisione esplicita nella conversazione del **1 dicembre 2026**: «Lettura e
+dettato alla stessa velocità, sempre». Le velocità di dettatura scelte dopo il
+confronto dei campioni il 30 novembre restano invariate.
 
 | Livello | Dettatura | Lettura iniziale e finale |
 | --- | --- | --- |
-| Principiante | 60% | 70% |
-| Intermedio | 75% | 85% |
-| Avanzato | 90% | 100% |
+| Principiante | 60% | 60% |
+| Intermedio | 75% | 75% |
+| Avanzato | 90% | 90% |
 
-Le letture sono dieci **punti percentuali** più veloci della dettatura. L'ultima
-correzione dell'utente («70, 85, 100%») prevale sulle precedenti indicazioni.
+Questa scelta sostituisce la precedente maggiorazione di dieci punti
+percentuali (70%, 85%, 100%). Il vincolo è applicato dal motore e non è
+modificabile separatamente nella dashboard. Le liste riusano lo stesso audio
+in tutte le fasi; i testi conservano registrazioni continue alle stesse velocità
+dei frammenti di dettatura.
 Le stesse percentuali si applicano alle sei voci inglesi, francesi e tedesche.
 La velocità del riproduttore rimane 1: gli audio sono sintetizzati alle velocità
 scelte, con marcatori temporali specifici per ogni lettura completa.

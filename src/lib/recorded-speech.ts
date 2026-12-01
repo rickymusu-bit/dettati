@@ -14,7 +14,7 @@ import { StaticAudioCatalog } from "./static-audio";
 import { canonicalSegment, previewText } from "./predefined-material";
 import { wordKey } from "../../shared/word-key";
 import { recordingKey } from "./predefined-material";
-import { readingFor, type Pronunciation } from "../../shared/rhythm";
+import { type Pronunciation } from "../../shared/rhythm";
 
 export class RecordedSpeechEngine implements AudioSpeechEngine {
   readonly supported =
@@ -91,7 +91,6 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
   ) {
     const rhythm = settings.rhythm;
     const pronunciation = rhythm?.pronunciation ?? "natural";
-    const readingPronunciation = rhythm ? readingFor(rhythm.pronunciation, settings.voice.id) : "natural";
     if (settings.textId) {
       const text = library.find(
         (t) => t.id === settings.textId && t.language === settings.voice.lang,
@@ -129,14 +128,14 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
         signal,
         pronunciation,
       );
-      const fullReading = await this.load([text.text], settings.voice, signal, readingPronunciation);
+      const fullReading = await this.load([text.text], settings.voice, signal, pronunciation);
       const punctuation = await this.load(
         parts.filter((p) => p.kind === "punctuation").map((p) => p.text),
         opposite,
         signal,
         pronunciation,
       );
-      const fullMarks = this.catalog.marks(text.text, settings.voice, readingPronunciation);
+      const fullMarks = this.catalog.marks(text.text, settings.voice, pronunciation);
       const marks =
         fullMarks &&
         groupBoundaries(text, groups)
@@ -153,9 +152,8 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     if (segments.length > 1000 || segments.reduce((sum, text) => sum + (rhythm ? wordCount(text) : 1), 0) * (rhythm?.writePause ?? 8) > 1200)
       throw new Error("Il dettato supera 20 minuti. Seleziona meno parole.");
     const speech = await this.load(segments, settings.voice, signal, pronunciation);
-    const readings = pronunciation === readingPronunciation ? speech : await this.load(segments, settings.voice, signal, readingPronunciation);
     progress(segments.length);
-    return composePhases(segments, { speech, readings }, settings.voice.lang, signal, rhythm);
+    return composePhases(segments, { speech }, settings.voice.lang, signal, rhythm);
   }
   async preloadPreview(voice: Voice, signal: AbortSignal, pronunciation: Pronunciation = "natural") {
     await this.load([previewText[voice.lang.split("-")[0]]], voice, signal, pronunciation);
