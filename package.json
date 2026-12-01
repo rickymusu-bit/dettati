@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "npm run content:check && npm run audio:check && tsc -b && vite build && node scripts/check-build.mjs",
+    "build": "npm run content:check && npm run audio:check && npm run build:app",
+    "build:app": "tsc -b && vite build && node scripts/check-build.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:watch": "vitest",

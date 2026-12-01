@@ -9,8 +9,8 @@ import {
   generateCatalog,
   loadCatalogTools,
   readManifest,
-  verifyRecordings,
 } from "./audio-catalog.mjs";
+import { verifyCatalogRecordings } from "./audio-validation-cache.mjs";
 import { createSynthesizer, validateRequest } from "./tts/synthesis.mjs";
 import { verifyRhythmReviews } from "./check-rhythm-review.mjs";
 
@@ -22,7 +22,7 @@ const directory = resolve("public/audio");
 const entries = catalogEntries(tools, { rhythm });
 const index = await readManifest(directory);
 const missing = [];
-const verified = await verifyRecordings(directory, entries.map((entry) => index.clips[entry.key]), tools.decodeWav);
+const verified = await verifyCatalogRecordings(directory, entries.map((entry) => index.clips[entry.key]), tools.decodeWav);
 for (const entry of entries)
   {
   const file = index.clips[entry.key];
@@ -98,6 +98,7 @@ if (dryRun) {
     entries,
     directory,
     signal: controller.signal,
+    knownValid: new Set([...verified].filter(([, valid]) => valid).map(([file]) => file)),
     synthesize: async (request, signal) => {
       if (!synthesize) {
         synthesize = createSynthesizer({

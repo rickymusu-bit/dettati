@@ -103,6 +103,20 @@ it(
     expect((await generateCatalog(options)).generated).toBe(2);
   },
 );
+it("does not decode prevalidated recordings twice during generation, but still rejects changed bytes", async () => {
+  const options = await setup();
+  await generateCatalog(options);
+  const index = await readManifest(options.directory);
+  const knownValid = new Set(Object.values(index.clips));
+  const decode = vi.fn(decodeWav);
+  options.synthesize.mockClear();
+  expect((await generateCatalog({ ...options, decodeWav: decode, knownValid })).reused).toBe(2);
+  expect(decode).not.toHaveBeenCalled();
+  expect(options.synthesize).not.toHaveBeenCalled();
+  await writeFile(join(options.directory, [...knownValid][0]), "corrupt bytes");
+  expect((await generateCatalog({ ...options, decodeWav: decode, knownValid })).generated).toBe(2);
+  expect(options.synthesize).toHaveBeenCalledOnce();
+});
 it(
   "saves completed batches and resumes after a failed request, with request pacing",
   { timeout: 15000 },

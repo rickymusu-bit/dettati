@@ -31,6 +31,26 @@ Anteprima locale: http://localhost:5173/dettati/. Il workflow **Verify and deplo
 
 La build verifica TypeScript, completezza del catalogo, hash e decodifica degli audio, asset compilati e assenza di sintesi online o strumenti di manutenzione nella distribuzione. La CSP limita le connessioni alla stessa origine. Helvetica, borgogna e sfondo écru; loghi locali trasparenti.
 
+In GitHub Actions la verifica audio è incrementale. A ogni esecuzione vengono
+ricontrollati il catalogo completo, i marcatori, la presenza dei file e gli hash
+SHA-256 dei byte effettivi. La decodifica e il controllo del formato vengono
+riutilizzati solo per file identici già verificati con lo stesso codice,
+dipendenze, Node e decoder. Aggiungere liste o testi richiede quindi la
+decodifica dei soli nuovi audio; cambiare CSS, componenti grafici o immagini non
+fa ripetere le decodifiche esistenti. La cache contiene soltanto nomi di file
+verificati ed è salvata dopo il successo del workflow. Se manca, è danneggiata
+o cambia il verificatore, il controllo completo riparte automaticamente.
+
+`npm run build` continua a eseguire il controllo completo senza cache per
+impostazione predefinita. Il workflow esegue esplicitamente contenuti, test e
+audio prima di `npm run build:app` (TypeScript, Vite e verifica della
+distribuzione), evitando di ricontrollare gli audio durante la compilazione.
+Per usare la stessa ottimizzazione in locale:
+
+```sh
+AUDIO_VALIDATION_CACHE=.cache/audio-validation/verified.json npm run build
+```
+
 ## Manutenzione audio
 
 ```sh
