@@ -6,6 +6,7 @@ export interface Voice {
 }
 
 export interface SpeechRequest {
+  pronunciation?: import("../../shared/rhythm").Pronunciation;
   text: string;
   voice: Voice;
   rate: number;

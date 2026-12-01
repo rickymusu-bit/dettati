@@ -3,6 +3,7 @@ import { wordKey } from "../../shared/word-key";
 import { themes } from "./collections";
 import { segmentText } from "./segments";
 import { wizardLanguages, wizardTopics } from "./word-wizard";
+import { rateFor, type Pronunciation } from "../../shared/rhythm";
 
 export const previewText: Record<string, string> = {
   en: "Hello! Listen and write at your own pace. Sun, school, thought.",
@@ -18,8 +19,13 @@ export const predefinedTexts: Record<string, string> = {
   de: "Heute ist Montag. Am Morgen öffne ich das Fenster. Der Himmel ist blau. Morgen besuche ich einen Freund.",
 };
 
+export function predefinedListSegments(locale: string): string[] {
+  const language = wizardLanguages.find((item) => item.contentLanguage === locale.split("-")[0]);
+  return language ? [...new Set(wizardTopics(language.id, themes.map((theme) => theme.id)).flatMap((topic) => topic.words).map(wordKey))] : [];
+}
+
 /** Public material only. User drafts must never be added to the static catalog. */
-export function predefinedSegments(locale: string): string[] {
+export function predefinedSegments(locale: string, includeRhythm = false): string[] {
   const language = wizardLanguages.find(
     (item) => item.contentLanguage === locale.split("-")[0],
   );
@@ -27,20 +33,17 @@ export function predefinedSegments(locale: string): string[] {
   return [
     ...new Set(
       [
-        ...wizardTopics(
-          language.id,
-          themes.map((theme) => theme.id),
-        ).flatMap((topic) => topic.words),
+        ...predefinedListSegments(locale),
         ...segmentText(predefinedTexts[language.contentLanguage], locale),
         previewText[language.contentLanguage],
-        ...catalogTextSegments(locale),
+        ...catalogTextSegments(locale, includeRhythm),
       ].map((text) => wordKey(text)),
     ),
   ];
 }
 
-export function recordingKey(voice: string, text: string) {
-  return JSON.stringify([voice, wordKey(text)]);
+export function recordingKey(voice: string, text: string, pronunciation: Pronunciation = "natural") {
+  return JSON.stringify(pronunciation === "natural" ? [voice, wordKey(text)] : [voice, wordKey(text), pronunciation, rateFor(voice, pronunciation)]);
 }
 
 const indexes = new Map<string, Map<string, string>>();
@@ -51,7 +54,7 @@ export function canonicalSegment(
   let index = indexes.get(locale);
   if (!index) {
     index = new Map(
-      predefinedSegments(locale).map((item) => [wordKey(item), item]),
+      predefinedSegments(locale, true).map((item) => [wordKey(item), item]),
     );
     indexes.set(locale, index);
   }

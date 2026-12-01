@@ -1,6 +1,8 @@
 import type { Voice } from "./speech";
 import { decodeWav } from "./wav";
 import { canonicalSegment, recordingKey } from "./predefined-material";
+import type { Pronunciation } from "../../shared/rhythm";
+import { appVersion } from "./site-updates";
 
 export interface AudioManifest {
   version: 1;
@@ -13,12 +15,12 @@ export class StaticAudioCatalog {
     private index?: AudioManifest,
     private base = `${import.meta.env.BASE_URL}audio/`,
   ) {}
-  marks(text: string, voice: Voice) {
-    return this.index?.marks?.[recordingKey(voice.id, text)];
+  marks(text: string, voice: Voice, pronunciation: Pronunciation = "natural") {
+    return this.index?.marks?.[recordingKey(voice.id, text, pronunciation)];
   }
   private async manifest(signal: AbortSignal): Promise<AudioManifest> {
     if (this.index) return this.index;
-    const response = await fetch(`${this.base}manifest.json`, {
+    const response = await fetch(`${this.base}manifest.json?v=${appVersion}`, {
       method: "GET",
       signal,
       cache: "no-cache",
@@ -38,13 +40,13 @@ export class StaticAudioCatalog {
     this.index = index;
     return index;
   }
-  async read(text: string, voice: Voice, signal: AbortSignal) {
+  async read(text: string, voice: Voice, signal: AbortSignal, pronunciation: Pronunciation = "natural") {
     const canonical = canonicalSegment(text, voice.lang);
     if (!canonical) throw new Error("Seleziona un contenuto predefinito.");
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const index = this.index ?? (await this.manifest(signal));
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
-    const file = index.clips[recordingKey(voice.id, canonical)];
+    const file = index.clips[recordingKey(voice.id, canonical, pronunciation)];
     // A missing recording is a publishing error, never a reason to spend Google Cloud quota.
     if (
       index.version !== 1 ||

@@ -1,6 +1,13 @@
 name: Generate predefined audio
 on:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Operazione audio
+        type: choice
+        options: [samples, benchmark, natural-catalog, rhythm-catalog]
+        default: samples
+        required: true
 
 permissions:
   contents: write
@@ -13,7 +20,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,23 +30,63 @@ jobs:
       - run: npm ci
       - name: Install audio decoder
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
-      - run: npm run audio:plan
+      - name: Estimate samples
+        if: inputs.operation == 'samples'
+        run: npm run audio:samples:plan
+      - name: Estimate speed benchmark
+        if: inputs.operation == 'benchmark'
+        run: npm run audio:benchmark:plan
+      - name: Generate fixed phrase at 50 to 100 percent
+        if: inputs.operation == 'benchmark'
+        run: npm run audio:benchmark
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+      - name: Preserve speed benchmark
+        if: inputs.operation == 'benchmark' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhythm-speed-benchmark
+          path: artifacts/rhythm-benchmark/
+          retention-days: 30
+      - name: Generate comparison samples only
+        if: inputs.operation == 'samples'
+        run: npm run audio:samples
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+      - name: Preserve comparison samples
+        uses: actions/upload-artifact@v4
+        if: inputs.operation == 'samples' && always()
+        with:
+          name: rhythm-comparison-samples
+          path: artifacts/rhythm-samples/
+          retention-days: 30
+      - name: Estimate catalog
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
+        run: |
+          if [ "${{ inputs.operation }}" = "rhythm-catalog" ]; then npm run audio:rhythm:plan; else npm run audio:plan; fi
       - name: Generate missing recordings
-        run: npm run audio:generate
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
+        run: |
+          if [ "${{ inputs.operation }}" = "rhythm-catalog" ]; then npm run audio:rhythm:generate; else npm run audio:generate; fi
         env:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
       - run: npm run audio:prune
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - name: Preserve generated files, including partial progress
         uses: actions/upload-artifact@v4
-        if: always()
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark' && always()
         with:
           name: predefined-audio
           path: public/audio/
           retention-days: 30
       - run: npm run audio:check -- --complete
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - run: npm test
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - run: npm run build
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
       - name: Open ready pull request with the audio files
+        if: inputs.operation != 'samples' && inputs.operation != 'benchmark'
         env:
           GH_TOKEN: ${{ github.token }}
           BASE_BRANCH: ${{ github.ref_name }}
@@ -53,8 +100,8 @@ jobs:
           git commit -m "Add missing predefined Google Cloud voice recordings"
           git push origin "$branch"
           cat > /tmp/audio-pr-body.md <<'BODY'
-          Aggiunge gli audio predefiniti mancanti. Gli audio già validi sono stati riutilizzati; le registrazioni sono a velocità normale e includono solo materiale pubblico del catalogo.
+          Aggiunge gli audio predefiniti mancanti alle velocità configurate nel catalogo. Gli audio già validi sono stati riutilizzati; è incluso solo materiale pubblico.
 
-          Verifica: catalogo completo, hash SHA-256 e decodifica WAV. Nessun contenuto personalizzato o segreto è incluso.
+          Verifica: catalogo completo, hash SHA-256, decodifica e marcatori delle letture. Nessun contenuto personalizzato o segreto è incluso.
           BODY
           gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Aggiunge gli audio predefiniti" --body-file /tmp/audio-pr-body.md || echo "::notice::Audio branch preserved; open its pull request manually if repository settings prohibit GitHub Actions from creating pull requests."

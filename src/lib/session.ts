@@ -24,6 +24,7 @@ export interface SessionState {
   stageRemaining?: number;
 }
 export interface SessionSettings {
+  rhythm?: import("./rhythm").RhythmSettings;
   voice: Voice;
   rate: number;
   repetitions: number;

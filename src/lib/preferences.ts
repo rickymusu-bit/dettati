@@ -1,4 +1,5 @@
 import { fixedPlayback, type Difficulty } from "./difficulty";
+import { loadRhythm, rhythmPreset, type RhythmSettings } from "./rhythm";
 import type { Mode } from "./segments";
 import {
   collectionLanguages,
@@ -10,6 +11,7 @@ import {
 } from "./collections";
 
 export interface Preferences {
+  rhythm: RhythmSettings;
   mode: Mode;
   lang: string;
   voiceId: string;
@@ -30,6 +32,7 @@ export interface Preferences {
   contentLanguage: string;
 }
 export const defaults: Preferences = {
+  rhythm: rhythmPreset("beginner"),
   mode: "list",
   lang: "",
   voiceId: "",
@@ -47,6 +50,7 @@ export function loadPreferences(): Preferences {
     const stored = JSON.parse(localStorage.getItem(preferencesKey) ?? "null");
     if (!stored || typeof stored !== "object") return { ...defaults };
     return {
+      rhythm: loadRhythm(stored.rhythm),
       mode: stored.mode === "text" ? "text" : "list",
       lang:
         typeof stored.lang === "string"

@@ -1,5 +1,6 @@
 import { wordKey } from "../shared/word-key.ts";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
+import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import {
   mkdir,
@@ -39,6 +40,7 @@ export async function readManifest(directory) {
   }
 }
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const execute = promisify(execFile);
 export async function validRecording(directory, file, decodeWav) {
   if (typeof file !== "string" || !/^[a-f0-9]{64}\.(?:wav|mp3)$/u.test(file))
     return false;
@@ -46,7 +48,7 @@ export async function validRecording(directory, file, decodeWav) {
     const bytes = await readFile(join(directory, file));
     if (`${digest(bytes)}.${file.split(".").pop()}` !== file) return false;
     if (file.endsWith(".mp3")) {
-      const probe = spawnSync(
+      const probe = await execute(
         "ffprobe",
         [
           "-v",
@@ -57,10 +59,10 @@ export async function validRecording(directory, file, decodeWav) {
           "json",
           join(directory, file),
         ],
-        { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60000 },
+        { encoding: "utf8", timeout: 60000, maxBuffer: 1000000 },
       );
       const streams = JSON.parse(probe.stdout || "{}").streams;
-      const decoded = spawnSync(
+      await execute(
         "ffmpeg",
         [
           "-nostdin",
@@ -74,11 +76,9 @@ export async function validRecording(directory, file, decodeWav) {
           "null",
           "-",
         ],
-        { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60000 },
+        { encoding: "utf8", timeout: 60000, maxBuffer: 1000000 },
       );
       return (
-        probe.status === 0 &&
-        decoded.status === 0 &&
         streams?.length === 1 &&
         streams[0].sample_rate === "24000" &&
         streams[0].channels === 1
@@ -91,6 +91,21 @@ export async function validRecording(directory, file, decodeWav) {
   } catch {
     return false;
   }
+}
+/** Bounded decoding; every distinct content-addressed file receives the same checks. */
+export async function verifyRecordings(directory, files, decodeWav, { concurrency = 4, progress = () => {} } = {}) {
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4)
+    throw new Error("Parallelismo audio non valido.");
+  const pending = [...new Set(files)], verified = new Map();
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, async () => {
+    while (next < pending.length) {
+      const file = pending[next++];
+      verified.set(file, await validRecording(directory, file, decodeWav));
+      progress(verified.size, pending.length);
+    }
+  }));
+  return verified;
 }
 export async function loadCatalogTools() {
   // Bundle the app's actual TS catalog, without a second vocabulary or a dev server.
@@ -125,14 +140,18 @@ export function catalogEntries({
   predefinedSegments,
   recordingKey,
   library = [],
-}) {
+  rateFor,
+  predefinedListSegments,
+  dictationPronunciations = ["slow", "moderate", "brisk"],
+  readingPronunciations = ["reading-slow", "reading-moderate"],
+}, { rhythm = false } = {}) {
   return voices.flatMap((voice) => {
     const full = new Map(
       library
         .filter((t) => t.language === voice.lang)
         .map((t) => [recordingKey(voice.id, t.text), t]),
     );
-    return predefinedSegments(voice.lang).map((text) => ({
+    const natural = predefinedSegments(voice.lang, rhythm).map((text) => ({
       voice,
       text,
       key: recordingKey(voice.id, text),
@@ -143,6 +162,17 @@ export function catalogEntries({
           }
         : {}),
     }));
+    if (!rhythm) return natural;
+    const listWords = new Set(predefinedListSegments(voice.lang).map(wordKey));
+    return [
+      ...natural,
+      ...dictationPronunciations.flatMap((pronunciation) => natural
+        .filter((entry) => !entry.units)
+        .map((entry) => ({ ...entry, pronunciation, rate: rateFor(voice.id, pronunciation), key: recordingKey(voice.id, entry.text, pronunciation) }))),
+      ...readingPronunciations.flatMap((pronunciation) => natural
+        .filter((entry) => entry.units || listWords.has(wordKey(entry.text)))
+        .map((entry) => ({ ...entry, pronunciation, rate: rateFor(voice.id, pronunciation), key: recordingKey(voice.id, entry.text, pronunciation) }))),
+    ];
   });
 }
 async function encodeMp3(bytes) {
@@ -239,10 +269,12 @@ export async function generateCatalog({
   while (missing.length) {
     if (signal.aborted) throw new DOMException("Annullato", "AbortError");
     const voice = missing[0].voice;
+    const rate = missing[0].rate ?? 1;
     const batch = [];
     while (
       missing.length &&
       missing[0].voice.id === voice.id &&
+      (missing[0].rate ?? 1) === rate &&
       !missing[0].units &&
       batch.length < 100 &&
       speechRequestBytes([
@@ -264,7 +296,7 @@ export async function generateCatalog({
     const result = await synthesize(
       {
         voice: voice.id,
-        rate: 1,
+        rate,
         segments: continuous
           ? batch[0].units
           : batch.map((entry) => entry.text),
@@ -292,6 +324,7 @@ export async function generateCatalog({
       index.roles[entry.key] = {
         role: continuous ? "full" : "clip",
         ...(entry.textId ? { textId: entry.textId } : {}),
+        ...(entry.pronunciation ? { pronunciation: entry.pronunciation, rate } : {}),
       };
       if (format === "mp3") bytes = await encodeMp3(bytes);
       const file = `${digest(bytes)}.${format}`;

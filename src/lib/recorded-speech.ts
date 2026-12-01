@@ -1,4 +1,4 @@
-import { library, groupBoundaries } from "./library";
+import { library, groupBoundaries, rhythmicGroups, wordCount } from "./library";
 import { dictationParts } from "./punctuation";
 import { composePhases } from "./three-phase";
 import recordedVoices from "../../shared/tts-voices.json";
@@ -13,6 +13,8 @@ import { encodeWav } from "./prepared-audio";
 import { StaticAudioCatalog } from "./static-audio";
 import { canonicalSegment, previewText } from "./predefined-material";
 import { wordKey } from "../../shared/word-key";
+import { recordingKey } from "./predefined-material";
+import { readingFor, type Pronunciation } from "../../shared/rhythm";
 
 export class RecordedSpeechEngine implements AudioSpeechEngine {
   readonly supported =
@@ -30,8 +32,8 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
   subscribeVoices() {
     return () => {};
   }
-  private key(text: string, voice: Voice) {
-    return JSON.stringify([wordKey(text), voice.id]);
+  private key(text: string, voice: Voice, pronunciation: Pronunciation = "natural") {
+    return recordingKey(voice.id, text, pronunciation);
   }
   private store(key: string, pcm: SpeechSamples) {
     this.cache.delete(key);
@@ -50,6 +52,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     segments: readonly string[],
     voice: Voice,
     signal: AbortSignal,
+    pronunciation: Pronunciation = "natural",
   ) {
     if (
       !recordedVoices.some(
@@ -64,14 +67,14 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     const unique = [...new Set(segments.map(wordKey))];
     // Pin cached PCM for the entire preparation, even when new downloads evict the LRU.
     const held = new Map(
-      unique.map((text) => [text, this.cache.get(this.key(text, voice))]),
+      unique.map((text) => [text, this.cache.get(this.key(text, voice, pronunciation))]),
     );
     for (const text of unique) {
       const pcm =
-        held.get(text) ?? (await this.catalog.read(text, voice, signal));
+        held.get(text) ?? (await this.catalog.read(text, voice, signal, pronunciation));
       if (pcm) {
         material.set(text, pcm);
-        this.store(this.key(text, voice), pcm);
+        this.store(this.key(text, voice, pronunciation), pcm);
       } else throw new Error("Audio non disponibile. Riprova.");
     }
     return material;
@@ -86,12 +89,15 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     signal: AbortSignal,
     progress: (done: number) => void,
   ) {
+    const rhythm = settings.rhythm;
+    const pronunciation = rhythm?.pronunciation ?? "natural";
+    const readingPronunciation = rhythm ? readingFor(rhythm.pronunciation) : "natural";
     if (settings.textId) {
       const text = library.find(
         (t) => t.id === settings.textId && t.language === settings.voice.lang,
       );
       if (!text) throw new Error("Seleziona un testo predefinito.");
-      const groups = text.groups.beginner;
+      const groups = rhythm ? rhythmicGroups(text, rhythm.grouping) : text.groups.beginner;
       if (segments.join(" ") !== groups.join(" "))
         throw new Error("Gruppi non validi.");
       if (
@@ -102,7 +108,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
               .trim()
               .split(/\s+/u)
               .filter((w) => /[\p{L}\p{N}]/u.test(w)).length *
-              8,
+              (rhythm?.writePause ?? 8),
           0,
         ) > 1200
       )
@@ -117,18 +123,20 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
         throw new Error("Voce per la punteggiatura non disponibile.");
       const speech = await this.load(
         [
-          text.text,
           ...parts.filter((p) => p.kind === "speech").map((p) => p.text),
         ],
         settings.voice,
         signal,
+        pronunciation,
       );
+      const fullReading = await this.load([text.text], settings.voice, signal, readingPronunciation);
       const punctuation = await this.load(
         parts.filter((p) => p.kind === "punctuation").map((p) => p.text),
         opposite,
         signal,
+        pronunciation,
       );
-      const fullMarks = this.catalog.marks(text.text, settings.voice);
+      const fullMarks = this.catalog.marks(text.text, settings.voice, readingPronunciation);
       const marks =
         fullMarks &&
         groupBoundaries(text, groups)
@@ -136,19 +144,21 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
           .map((i) => fullMarks[i]);
       return composePhases(
         groups,
-        { speech, punctuation, full: speech.get(wordKey(text.text)), marks },
+        { speech, punctuation, full: fullReading.get(wordKey(text.text)), marks },
         text.language,
         signal,
+        rhythm,
       );
     }
-    if (segments.length * 8 > 1200)
+    if (segments.length > 1000 || segments.reduce((sum, text) => sum + (rhythm ? wordCount(text) : 1), 0) * (rhythm?.writePause ?? 8) > 1200)
       throw new Error("Il dettato supera 20 minuti. Seleziona meno parole.");
-    const speech = await this.load(segments, settings.voice, signal);
+    const speech = await this.load(segments, settings.voice, signal, pronunciation);
+    const readings = pronunciation === readingPronunciation ? speech : await this.load(segments, settings.voice, signal, readingPronunciation);
     progress(segments.length);
-    return composePhases(segments, { speech }, settings.voice.lang, signal);
+    return composePhases(segments, { speech, readings }, settings.voice.lang, signal, rhythm);
   }
-  async preloadPreview(voice: Voice, signal: AbortSignal) {
-    await this.load([previewText[voice.lang.split("-")[0]]], voice, signal);
+  async preloadPreview(voice: Voice, signal: AbortSignal, pronunciation: Pronunciation = "natural") {
+    await this.load([previewText[voice.lang.split("-")[0]]], voice, signal, pronunciation);
   }
   speak(request: SpeechRequest) {
     this.cancel();
@@ -197,17 +207,18 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
     );
     const cached =
       valid && canonicalSegment(request.text, request.voice.lang)
-        ? this.cache.get(this.key(request.text, request.voice))
+        ? this.cache.get(this.key(request.text, request.voice, request.pronunciation))
         : undefined;
     // A warmed preview calls play synchronously in the user's click handler.
     if (cached) void play(cached).catch(fail);
     else
-      void this.render(
-        request.text,
+      void this.load(
+        [request.text],
         request.voice,
-        request.rate,
         preview.controller.signal,
+        request.pronunciation,
       )
+        .then((material) => material.get(wordKey(request.text))!)
         .then(play)
         .catch(fail);
   }

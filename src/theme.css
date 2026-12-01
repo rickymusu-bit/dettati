@@ -1,4 +1,43 @@
 /* Notebook theme: the paper, ruling and margin are three independent layers. */
+.update-notice {
+  max-width: 850px;
+  margin: 16px auto;
+  padding: 12px 18px;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.update-notice p { margin: 0; }
+.update-notice .field-hint { flex-basis: 100%; }
+.rhythm-controls { margin-top: 24px; }
+.rhythm-controls legend { margin-bottom: 12px; }
+.rhythm-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rhythm-presets label { min-width: 0; align-items: flex-start; }
+.rhythm-presets strong, .rhythm-presets small { display: block; }
+.rhythm-presets small { margin-top: 6px; font-size: 0.8rem; font-weight: 400; }
+.rhythm-controls .rhythm-presets label.ink-surface > span {
+  background-image: none;
+  padding-bottom: 0;
+}
+.rhythm-presets strong {
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 0.3em;
+  padding-bottom: 0.3em;
+}
+.rhythm-presets label:has(:checked, :focus-visible) strong,
+.rhythm-presets label:active strong { background-image: var(--title-stroke); }
+@media (hover: hover) {
+  .rhythm-presets label:hover strong { background-image: var(--title-stroke); }
+}
+.rhythm-advanced { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rhythm-advanced input { display: block; margin-top: 7px; min-height: 44px; width: 100%; padding: 8px 12px; color: var(--ink); }
+@media (max-width: 600px) {
+  .rhythm-presets, .rhythm-advanced { grid-template-columns: 1fr; }
+}
 :root {
   --paper: #faf7ef;
   --panel: #fffcf6;

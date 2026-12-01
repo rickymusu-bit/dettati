@@ -1,0 +1,77 @@
+{
+  "method": "Chromium emulated desktop/touch/reflow; pending real Android/iOS screen-lock verification",
+  "results": [
+    {
+      "viewport": "desktop",
+      "state": "word-presets",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "state": "customized",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "desktop",
+      "state": "text-grouping",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "state": "word-presets",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "state": "customized",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "mobile",
+      "state": "text-grouping",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow",
+      "state": "word-presets",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow",
+      "state": "customized",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "narrow",
+      "state": "text-grouping",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "state": "word-presets",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "state": "customized",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "zoom-200",
+      "state": "text-grouping",
+      "axeViolations": [],
+      "horizontalOverflow": false
+    }
+  ]
+}

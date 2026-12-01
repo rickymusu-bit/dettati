@@ -17,6 +17,7 @@ import voices from "../../shared/tts-voices.json";
 const voice = voices[0];
 const file = `${"a".repeat(64)}.wav`;
 const signal = () => new AbortController().signal;
+const isManifest = (url: string) => new URL(url, "https://example.test").pathname.endsWith("/manifest.json");
 async function wav() {
   return encodeWav([new Int16Array(8000).fill(1000)], 8000).arrayBuffer();
 }
@@ -108,7 +109,7 @@ it("loads the static manifest lazily once and never fetches it for arbitrary inp
     clips: { [recordingKey(voice.id, "Monday")]: file },
   };
   const fetcher = vi.fn(async (url: string) =>
-    url.endsWith("manifest.json") ? Response.json(index) : new Response(bytes),
+    isManifest(url) ? Response.json(index) : new Response(bytes),
   );
   vi.stubGlobal("fetch", fetcher);
   const source = new StaticAudioCatalog(undefined, "/dettati/audio/");
@@ -119,7 +120,7 @@ it("loads the static manifest lazily once and never fetches it for arbitrary inp
   await source.read("Monday", voice, signal());
   await source.read("Monday", voice, signal());
   expect(
-    fetcher.mock.calls.filter(([u]) => u.endsWith("manifest.json")),
+    fetcher.mock.calls.filter(([u]) => isManifest(u)),
   ).toHaveLength(1);
   expect(
     fetcher.mock.calls.every(([u]) => u.startsWith("/dettati/audio/")),
@@ -133,7 +134,7 @@ it("revalidates the index after a deployment while keeping hashed clips immutabl
     clips: { [recordingKey(voice.id, "Monday")]: file },
   };
   const fetcher = vi.fn(async (url: string, _options: RequestInit) =>
-    url.endsWith("manifest.json") ? Response.json(index) : new Response(bytes),
+    isManifest(url) ? Response.json(index) : new Response(bytes),
   );
   vi.stubGlobal("fetch", fetcher);
   await new StaticAudioCatalog(undefined, "/dettati/audio/").read(
