@@ -41,12 +41,17 @@ export async function readManifest(directory) {
 }
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const execute = promisify(execFile);
-export async function validRecording(directory, file, decodeWav) {
+export async function validRecording(directory, file, decodeWav, {
+  knownValid = new Set(), onReuse = () => {}, onDecode = () => {},
+} = {}) {
   if (typeof file !== "string" || !/^[a-f0-9]{64}\.(?:wav|mp3)$/u.test(file))
     return false;
   try {
     const bytes = await readFile(join(directory, file));
     if (`${digest(bytes)}.${file.split(".").pop()}` !== file) return false;
+    // Cached decoding is reusable only after checking the actual bytes again.
+    if (knownValid.has(file)) { onReuse(file); return true; }
+    onDecode(file);
     if (file.endsWith(".mp3")) {
       const probe = await execute(
         "ffprobe",
@@ -92,8 +97,10 @@ export async function validRecording(directory, file, decodeWav) {
     return false;
   }
 }
-/** Bounded decoding; every distinct content-addressed file receives the same checks. */
-export async function verifyRecordings(directory, files, decodeWav, { concurrency = 4, progress = () => {} } = {}) {
+/** Hash every file; decode new content or everything when no validated cache is supplied. */
+export async function verifyRecordings(directory, files, decodeWav, {
+  concurrency = 4, progress = () => {}, knownValid = new Set(), onReuse, onDecode,
+} = {}) {
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4)
     throw new Error("Parallelismo audio non valido.");
   const pending = [...new Set(files)], verified = new Map();
@@ -101,7 +108,7 @@ export async function verifyRecordings(directory, files, decodeWav, { concurrenc
   await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, async () => {
     while (next < pending.length) {
       const file = pending[next++];
-      verified.set(file, await validRecording(directory, file, decodeWav));
+      verified.set(file, await validRecording(directory, file, decodeWav, { knownValid, onReuse, onDecode }));
       progress(verified.size, pending.length);
     }
   }));
@@ -220,11 +227,12 @@ export async function generateCatalog({
   delay = () => new Promise((resolve) => setTimeout(resolve, 3100)),
   progress = () => {},
   format = "wav",
+  knownValid = new Set(),
 }) {
   await mkdir(directory, { recursive: true });
   const previous = await readManifest(directory);
   const index = emptyManifest();
-  const verified = await verifyRecordings(directory, entries.map((entry) => previous.clips[entry.key]), decodeWav);
+  const verified = await verifyRecordings(directory, entries.map((entry) => previous.clips[entry.key]), decodeWav, { knownValid });
   const missing = [];
   for (const entry of entries) {
     if (entry.units && wordKey(entry.units.join(" ")) !== wordKey(entry.text))

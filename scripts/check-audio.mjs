@@ -1,19 +1,24 @@
 import assert from "node:assert/strict";
 import { verifyRhythmReviews } from "./check-rhythm-review.mjs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   catalogEntries,
   loadCatalogTools,
   readManifest,
-  verifyRecordings,
 } from "./audio-catalog.mjs";
+import { verifyCatalogRecordings } from "./audio-validation-cache.mjs";
 
-const tools = await loadCatalogTools();
-const directory = resolve("public/audio");
-const index = await readManifest(directory);
-const includeRhythm = process.argv.includes("--rhythm") || tools.rhythmApproved;
-if (includeRhythm) await verifyRhythmReviews(tools);
-{
+export async function checkAudioCatalog({
+  tools,
+  directory = resolve("public/audio"),
+  cacheFile = process.env.AUDIO_VALIDATION_CACHE,
+  rhythm = false,
+} = {}) {
+  tools ??= await loadCatalogTools();
+  const index = await readManifest(directory);
+  const includeRhythm = rhythm || tools.rhythmApproved;
+  if (includeRhythm) await verifyRhythmReviews(tools);
   const entries = catalogEntries(tools, { rhythm: includeRhythm });
   for (const text of tools.library)
     for (const grouping of ["short", "medium", "long"])
@@ -36,7 +41,8 @@ if (includeRhythm) await verifyRhythmReviews(tools);
       );
     }
   }
-  const verified = await verifyRecordings(directory, entries.map((entry) => index.clips[entry.key]), tools.decodeWav, {
+  const verified = await verifyCatalogRecordings(directory, entries.map((entry) => index.clips[entry.key]), tools.decodeWav, {
+    cacheFile,
     progress: (done, total) => { if (done % 1000 === 0 || done === total) console.log(`Audio verificati: ${done}/${total}.`); },
   });
   for (const entry of entries) {
@@ -49,3 +55,6 @@ if (includeRhythm) await verifyRhythmReviews(tools);
     `Catalogo audio verificato: ${entries.length} registrazioni, ${tools.voices.length} voci.`,
   );
 }
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  await checkAudioCatalog({ rhythm: process.argv.includes("--rhythm") });

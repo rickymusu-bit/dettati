@@ -23,8 +23,22 @@ jobs:
       - run: npm ci
       - name: Install audio decoder
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Identify audio validator
+        id: audio-validator
+        run: echo "fingerprint=$(node scripts/audio-validation-cache.mjs)" >> "$GITHUB_OUTPUT"
+      - name: Restore verified audio results
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/dettati-audio-validation
+          key: audio-validation-${{ steps.audio-validator.outputs.fingerprint }}-${{ hashFiles('public/audio/**') }}
+          restore-keys: audio-validation-${{ steps.audio-validator.outputs.fingerprint }}-
+      - run: npm run content:check
       - run: npm test
-      - run: npm run build
+      - name: Verify the complete audio catalog incrementally
+        run: npm run audio:check
+        env:
+          AUDIO_VALIDATION_CACHE: ${{ runner.temp }}/dettati-audio-validation/verified.json
+      - run: npm run build:app
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
