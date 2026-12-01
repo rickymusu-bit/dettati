@@ -58,15 +58,17 @@ body::after {
   display: block;
   /* Measured visible ink bounds of the approved 2172 × 724 PNG: 177,64–1940,587. */
   width: calc(var(--notebook-logo-width) * 1764 / 2172);
-  height: calc(var(--notebook-logo-width) * 524 / 2172);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1764 / 524;
 }
 .notebook-page .brand-logo {
   position: absolute;
-  width: var(--notebook-logo-width);
+  width: calc(100% * 2172 / 1764);
   max-width: none;
   height: auto;
-  inset-inline-start: calc(var(--notebook-logo-width) * -177 / 2172);
-  inset-block-start: calc(var(--notebook-logo-width) * -64 / 2172);
+  inset-inline-start: calc(100% * -177 / 1764);
+  inset-block-start: calc(100% * -64 / 524);
 }
 .notebook-page .notebook-paper {
   background: transparent;
