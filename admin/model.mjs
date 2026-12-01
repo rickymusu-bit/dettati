@@ -35,7 +35,7 @@ export function validate(data) {
     require(number(s?.presets?.[level]?.writePause,1,8,.5),`${level}: pausa di scrittura fra 1 e 8 secondi, a passi di 0,5.`);
     require(['short','medium','long'].includes(s?.presets?.[level]?.grouping),`${level}: gruppi non validi.`);
   }
-  require(number(s?.readingOffset,0,.4,.01),'Incremento letture: da 0 a 40 punti percentuali.');
+  require(!Object.hasOwn(s ?? {}, 'readingOffset'),'Letture e dettato usano sempre la stessa velocità. Riparti dal catalogo incluso per aggiornare una vecchia bozza.');
   for(const key of ['initialReading','finalReading','spokenPunctuation','signals']) require(typeof s?.[key]==='boolean',`${key}: scegliere sì o no.`);
   require(number(s?.repetitions,1,3,1),'Ripetizioni: da 1 a 3.');
   require(number(s?.maximumMinutes,1,20,1),'Durata massima: da 1 a 20 minuti.');
@@ -43,7 +43,6 @@ export function validate(data) {
   require(s?.initialReading || s?.finalReading || s?.signals,'Mantenere almeno le letture o i segnali di fase.');
   for(const [voice,p] of Object.entries(data.profiles ?? {})) {
     require(pronunciations.every(key=>number(p[key],.5,.95,.01)) && p.slow < p.moderate && p.moderate < p.brisk,`${voice}: velocità crescenti fra 50 e 95%.`);
-    require(p.brisk+s.readingOffset<=1.5,`${voice}: lettura oltre il limite di 150%.`);
     require(p.natural===1,`${voice}: velocità naturale fissa al 100%.`);
   }
   const themes = new Set();

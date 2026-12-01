@@ -26,10 +26,10 @@ export async function prepareProposal(bundle,root=resolve('.')) {
   for(const t of data.library)expectedSlots.add(`text:${t.id}`);
   const assets=await validateBundle({version:1,art:data.art,thumbnails:data.thumbnails,assets:bundle.assets??{}},root,[...expectedSlots]);
   // All synthesis changes must carry the exact administrator's explicit choice.
-  const changedRates=files[paths.profiles]!==serialize(JSON.parse(await readFile(resolve(root,paths.profiles),'utf8'))) || data.settings.readingOffset!==JSON.parse(await readFile(resolve(root,paths.settings),'utf8')).readingOffset;
+  const changedRates=files[paths.profiles]!==serialize(JSON.parse(await readFile(resolve(root,paths.profiles),'utf8')));
   if(changedRates)for(const [voice,p]of Object.entries(data.profiles)) {
-    const r=p.review;assert(r?.reviewer?.trim() && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.report===paths.approval && r.readingOffset===data.settings.readingOffset && [...['slow','moderate','brisk','natural']].every(k=>r[k]===p[k]),`Conferma delle velocità mancante: ${voice}.`);
-    assert(data.approval?.reviewer===r.reviewer && data.approval?.date===r.date && data.approval?.readingOffset===r.readingOffset && serialize(data.approval.voices?.[voice])===serialize(p),'Registro della conferma incoerente.');
+    const r=p.review;assert(r?.reviewer?.trim() && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.report===paths.approval && r.readings==='dictation' && [...['slow','moderate','brisk','natural']].every(k=>r[k]===p[k]),`Conferma delle velocità mancante: ${voice}.`);
+    assert(data.approval?.reviewer===r.reviewer && data.approval?.date===r.date && data.approval?.readings==='dictation' && serialize(data.approval.voices?.[voice])===serialize(p),'Registro della conferma incoerente.');
   }
   return {files,assets,changes:[...seen]};
 }

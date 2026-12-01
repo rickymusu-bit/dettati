@@ -9,7 +9,7 @@ import {
   generateCatalog,
   loadCatalogTools,
   readManifest,
-  validRecording,
+  verifyRecordings,
 } from "./audio-catalog.mjs";
 import { createSynthesizer, validateRequest } from "./tts/synthesis.mjs";
 import { verifyRhythmReviews } from "./check-rhythm-review.mjs";
@@ -22,11 +22,10 @@ const directory = resolve("public/audio");
 const entries = catalogEntries(tools, { rhythm });
 const index = await readManifest(directory);
 const missing = [];
-const verified = new Map();
+const verified = await verifyRecordings(directory, entries.map((entry) => index.clips[entry.key]), tools.decodeWav);
 for (const entry of entries)
   {
   const file = index.clips[entry.key];
-  if (!verified.has(file)) verified.set(file, await validRecording(directory, file, tools.decodeWav));
   if (
     (entry.units && index.marks?.[entry.key]?.length !== entry.units.length) ||
     !verified.get(file)

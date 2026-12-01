@@ -21,11 +21,11 @@ it("covers all public voices, dictation groups and complete readings at each sel
   expect(new Set(entries.map((entry) => entry.key)).size).toBe(entries.length);
   for (const voice of tools.voices) {
     const local = entries.filter((entry) => entry.voice.id === voice.id);
-    for (const pronunciation of ["slow", "moderate", "brisk", "reading-slow", "reading-moderate", "natural"])
+    for (const pronunciation of ["slow", "moderate", "brisk", "natural"])
       expect(local.some((entry) => (entry.pronunciation ?? "natural") === pronunciation)).toBe(true);
     for (const text of tools.library.filter((text) => text.language === voice.lang)) {
       const full = local.filter((entry) => entry.text === text.text);
-      expect(full).toHaveLength(3);
+      expect(full).toHaveLength(4);
       for (const reading of full) expect(reading.units).toEqual(text.units);
     }
   }

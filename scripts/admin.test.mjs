@@ -13,6 +13,11 @@ it('preserves authored Unicode and rejects incomplete editorial drafts and misal
   data.library[0].selectionReview.continuousProse=false;expect(validate(data).join()).toContain('revisione editoriale');
   data.library[0].units[0]='Changed';expect(validate(data).join()).toContain('non allineati');
 });
+it('rejects proposals that restore an independent reading speed',async()=>{
+  const data=parseFiles((await snapshot()).files);
+  data.settings.readingOffset=0.1;
+  expect(validate(data).join()).toContain('sempre la stessa velocità');
+});
 it('blocks lost updates, path injection and unconfirmed synthesis changes before writes',async()=>{
   const base=await snapshot(),data=parseFiles(base.files);data.settings.stagePause=3;
   const bundle=proposal(base,data);expect((await prepareProposal(bundle)).changes).toEqual([paths.settings]);

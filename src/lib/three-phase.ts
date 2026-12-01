@@ -12,7 +12,6 @@ export const stageNames = {
   review: "Rilettura finale",
 };
 export interface PhaseMaterial {
-  readings?: Map<string, SpeechSamples>;
   speech: Map<string, SpeechSamples>;
   punctuation?: Map<string, SpeechSamples>;
   full?: SpeechSamples;
@@ -45,8 +44,8 @@ export function composePhases(
     stages: NonNullable<PreparedAudio["stages"]> = [];
   let frames = 0,
     step = 0;
-  const get = (text: string, punctuation = false, natural = false) => {
-    const pcm = (punctuation ? material.punctuation : natural ? material.readings ?? material.speech : material.speech)?.get(
+  const get = (text: string, punctuation = false) => {
+    const pcm = (punctuation ? material.punctuation : material.speech)?.get(
       key(text),
     );
     if (!pcm || pcm.sampleRate !== rate || !pcm.samples.length)
@@ -159,7 +158,7 @@ export function composePhases(
             );
             if (part.kind === "punctuation") silence(options.punctuationPause, role, index);
           }
-        } else append(get(text, false, role !== "group"), role, index, "speech");
+        } else append(get(text), role, index, "speech");
         if (role === "group")
           silence(writePause * (rhythm || material.full ? wordCount(text) : 1), role, index);
         else if (index < groups.length - 1) silence(options.listReadingPause, role, index);

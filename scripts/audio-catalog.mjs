@@ -141,8 +141,6 @@ export function catalogEntries({
   recordingKey,
   library = [],
   rateFor,
-  predefinedListSegments,
-  readingFor,
   dictationPronunciations = ["slow", "moderate", "brisk"],
 }, { rhythm = false } = {}) {
   return voices.flatMap((voice) => {
@@ -163,14 +161,9 @@ export function catalogEntries({
         : {}),
     }));
     if (!rhythm) return natural;
-    const listWords = new Set(predefinedListSegments(voice.lang).map(wordKey));
     return [
       ...natural,
       ...dictationPronunciations.flatMap((pronunciation) => natural
-        .filter((entry) => !entry.units)
-        .map((entry) => ({ ...entry, pronunciation, rate: rateFor(voice.id, pronunciation), key: recordingKey(voice.id, entry.text, pronunciation) }))),
-      ...[...new Set(dictationPronunciations.map((p) => readingFor(p, voice.id)))].filter((p) => p !== "natural").flatMap((pronunciation) => natural
-        .filter((entry) => entry.units || listWords.has(wordKey(entry.text)))
         .map((entry) => ({ ...entry, pronunciation, rate: rateFor(voice.id, pronunciation), key: recordingKey(voice.id, entry.text, pronunciation) }))),
     ];
   });
@@ -231,14 +224,12 @@ export async function generateCatalog({
   await mkdir(directory, { recursive: true });
   const previous = await readManifest(directory);
   const index = emptyManifest();
-  const verified = new Map();
+  const verified = await verifyRecordings(directory, entries.map((entry) => previous.clips[entry.key]), decodeWav);
   const missing = [];
   for (const entry of entries) {
     if (entry.units && wordKey(entry.units.join(" ")) !== wordKey(entry.text))
       throw new Error("La lettura integrale non ricompone il testo originale.");
     const file = previous.clips[entry.key];
-    if (!verified.has(file))
-      verified.set(file, await validRecording(directory, file, decodeWav));
     if (
       verified.get(file) &&
       (!entry.units ||

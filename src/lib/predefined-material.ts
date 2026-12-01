@@ -43,7 +43,7 @@ export function predefinedSegments(locale: string, includeRhythm = false): strin
 }
 
 export function recordingKey(voice: string, text: string, pronunciation: Pronunciation = "natural") {
-  return JSON.stringify(pronunciation === "natural" || pronunciation.startsWith("reading-") && rateFor(voice, pronunciation) === 1 ? [voice, wordKey(text)] : [voice, wordKey(text), pronunciation, rateFor(voice, pronunciation)]);
+  return JSON.stringify(pronunciation === "natural" ? [voice, wordKey(text)] : [voice, wordKey(text), pronunciation, rateFor(voice, pronunciation)]);
 }
 
 const indexes = new Map<string, Map<string, string>>();
