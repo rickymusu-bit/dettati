@@ -58,3 +58,39 @@ funzionali e documenti progettuali.
   superiore e inferiore del riferimento e la texture di carta invecchiata.
   I margini verticali usano il rosso della palette. Non allineare soltanto la
   home: applicare questa regola alle schermate e ai contenuti futuri.
+
+## Classificazione e gestione del catalogo multilingue
+
+- Classificare ogni contenuto editoriale pubblicabile come trasversale
+  (`shared`) o specifico della lingua (`language_specific`). La
+  classificazione è indipendente da difficoltà, livello scolastico, CEFR e
+  modalità del dettato.
+- I contenuti trasversali trattano argomenti universali (per esempio meteo,
+  arredamento, animali e professioni). Definire una sola struttura tematica
+  comune, con identificatori stabili, categorie, sottocategorie, concetti e
+  illustrazioni condivisi. Rendere ogni argomento disponibile in tutte le
+  lingue supportate, adattando il lessico e le etichette alla lingua di
+  destinazione. Non imporre traduzioni letterali, cardinalità identiche o
+  corrispondenze lessicali inesistenti.
+- Ogni nuova lingua deve ereditare l'intero catalogo trasversale. Ogni nuovo
+  argomento trasversale deve essere predisposto per tutte le lingue attive.
+  Segnalare le versioni mancanti o incomplete e completarle mediante il
+  normale processo editoriale; non pubblicare contenuti non verificati.
+- I contenuti specifici appartengono a una sola lingua e sono curati
+  autonomamente: liste culturali (per esempio cucina francese), liste
+  linguistiche (per esempio verbi irregolari, omofoni e difficoltà
+  ortografiche) e testi autentici di autori o fonti della lingua di
+  riferimento, inclusi eventuali articoli di giornale. Non replicarli o
+  tradurli automaticamente per le altre lingue. Per i testi rispettare
+  integralmente le preferenze editoriali permanenti e verificare fonte,
+  attribuzione e licenza.
+- Rappresentare esplicitamente questa distinzione nel modello dei dati e
+  nella dashboard amministrativa: catalogo trasversale centralizzato con
+  matrice di copertura per lingua e strumenti per completare le versioni
+  mancanti; cataloghi specifici separati per lingua. Conservare una sola
+  definizione della struttura condivisa, evitando duplicazioni da
+  sincronizzare manualmente.
+- Non esporre questa classificazione interna nell'interfaccia pubblica:
+  mantenere la navigazione per liste, testi, argomenti e filtri utili
+  all'utente. Non confondere l'obbligo di copertura del catalogo con
+  l'obbligo di pubblicare materiale incompleto.
