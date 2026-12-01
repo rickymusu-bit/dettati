@@ -89,25 +89,16 @@ body {
 .ink-border__retrace {
   opacity: 0;
 }
-.choice-card > .ink-border .ink-border__retrace,
-.topic-options > label > .ink-border .ink-border__retrace {
-  opacity: 0.55;
-}
 .ink-border--selected .ink-border__primary {
   opacity: 1;
 }
-.ink-border--selected .ink-border__retrace,
-.topic-options > label > .ink-border--selected .ink-border__retrace,
-.ink-surface[aria-pressed="true"] > .ink-border .ink-border__retrace,
-.ink-surface.chosen > .ink-border .ink-border__retrace {
+.ink-border--selected .ink-border__retrace {
   opacity: 0.9;
 }
 
 /* Keep the original border boxes and content geometry; only replace their ink. */
 .panel.ink-surface,
 .wizard-card.ink-surface,
-.art-card > .choice-card.ink-surface,
-.topic-options label.ink-surface,
 .cefr-dialog.ink-surface,
 .volume-alert.ink-surface {
   border-color: transparent;
@@ -122,13 +113,33 @@ body {
 .choice-card.ink-surface:hover,
 .choice-card.ink-surface:active {
   transform: none;
-  border-color: transparent;
 }
-.choice-card.ink-surface:hover > .ink-border .ink-border__primary {
-  opacity: 1;
+
+/* Inset ink thickens on selection without moving content or the notebook grid. */
+.choice-card.ink-surface,
+.topic-options label.ink-surface {
+  border: 2px solid var(--control-border);
+  border-radius: 0;
+  box-shadow: var(--paper-shadow);
 }
-.choice-card.ink-surface:is(:hover, :focus-visible, :active) > .ink-border .ink-border__retrace {
-  opacity: 0.9;
+.choice-card.ink-surface:hover,
+.topic-options label.ink-surface:hover {
+  border-color: var(--accent);
+}
+.choice-card.ink-surface:is(:active, :focus-visible, .chosen, [aria-pressed="true"]),
+.topic-options label.ink-surface:has(:checked, :focus-visible),
+.topic-options label.ink-surface:active {
+  border-color: var(--accent);
+}
+.choice-card.ink-surface:is(:active, :focus-visible, .chosen, [aria-pressed="true"])::after,
+.topic-options label.ink-surface:has(:checked, :focus-visible)::after,
+.topic-options label.ink-surface:active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  z-index: 1;
 }
 
 /* A short pen stroke belongs to the title; it never moves the card's content. */

@@ -575,7 +575,6 @@ export default function App({
                     className="choice-card ink-surface"
                     onClick={() => selectLanguage(language.id)}
                   >
-                    <InkBorder id={`language:${language.id}`} />
                     <ChoiceArt kind={language.id} />
                     <strong>{language.name}</strong>
                   </button>
@@ -603,7 +602,6 @@ export default function App({
                   aria-label="Lista di parole"
                   onClick={enterWords}
                 >
-                  <InkBorder id="mode:words" />
                   <ChoiceArt kind="words" />
                   <strong>Lista di parole</strong>
                 </button>
@@ -614,7 +612,6 @@ export default function App({
                   aria-label="Testo"
                   onClick={enterText}
                 >
-                  <InkBorder id="mode:text" />
                   <ChoiceArt kind="text" />
                   <strong>Testo</strong>
                 </button>

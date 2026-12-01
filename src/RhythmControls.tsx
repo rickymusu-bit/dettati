@@ -1,4 +1,3 @@
-import InkBorder from "./InkBorder";
 import { customizedRhythm, rhythmPreset, rhythmPresets, type RhythmPreset, type RhythmSettings } from "./lib/rhythm";
 
 export default function RhythmControls({ value, text, onChange }: {
@@ -12,7 +11,6 @@ export default function RhythmControls({ value, text, onChange }: {
         <div className="topic-options rhythm-presets">
           {(Object.keys(rhythmPresets) as RhythmPreset[]).map((id) => (
             <label className="ink-surface" key={id}>
-              <InkBorder id={`rhythm:${id}`} selected={value.preset === id} />
               <input type="radio" name="rhythm" aria-label={rhythmPresets[id].label}
                 checked={value.preset === id} onChange={() => onChange(rhythmPreset(id))} />
               <span><strong>{rhythmPresets[id].label}</strong><small>{rhythmPresets[id].description}</small></span>
