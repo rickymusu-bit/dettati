@@ -1,15 +1,42 @@
 # Tema editoriale — issue #17
 
-Il tema conserva layout, Helvetica, loghi, opere d'arte, catalogo e navigazione.
-`src/theme.css` definisce i livelli di carta e gli stati dei controlli; il CSS
-esistente continua a gestire le griglie e le dimensioni dei contenuti.
+Il tema conserva Helvetica, loghi, opere d'arte, catalogo e navigazione.
+`src/theme.css` definisce carta e stati dei controlli; `src/notebook.css` governa
+la rigatura e l'impaginazione, secondo il riferimento fornito il 1 dicembre.
 
 ## Carta e colori
 
 Base écru `#FAF7EF`, crema `#FFFCF6`, ceralacca `#72263D` e inchiostro
-`#392B30` invariati. Righe `#C1CBD0` e margine `#CB9199`, con opacità separate;
-interlinea e posizione del margine sono token CSS indipendenti dalla grana.
-Il margine resta fuori dall'area utile, anche sugli schermi stretti.
+`#392B30` invariati. Righe `#C1CBD0` con opacità invariata e due margini rossi
+`#BA606C`, indipendenti dalla grana. Come nel riferimento, i margini laterali
+sono simmetrici al 12,5% della larghezza del foglio. Il contenuto resta al loro
+interno, con un ulteriore piccolo spazio per evitare il contatto con i contorni.
+
+La prima riga è a 7 rem dall'alto e il margine inferiore libero è di 7 rem.
+Sotto 720 px la prima riga sale a 5 rem, mantenendo il logo nel primo schermo.
+La rigatura orizzontale inizia sulla prima riga e termina prima del margine
+inferiore; i due margini rossi proseguono lungo tutto il foglio. La texture
+originale resta sul livello sottostante, anche nelle zone senza righe.
+
+## Griglia comune del foglio
+
+L'interlinea è `--notebook-spacing: 2rem`, scalabile con i caratteri del browser.
+`NotebookSheet` misura le basi effettive dei testi esterni alle superfici e le
+allinea alle righe: non assume che il bordo del rettangolo del testo coincida
+con la base delle lettere. Anche i bordi superiori e inferiori delle card cadono
+sulla stessa griglia. Le loro altezze restano adattive, arrotondate all'interlinea;
+immagini e miniature conservano il ritaglio originale 16:10.
+
+La misura viene aggiornata quando cambiano contenuti, font, larghezza o dettagli
+espansi. Un solo frame raggruppa gli aggiornamenti; observer e listener vengono
+rimossi all'uscita. I piccoli marcatori di misura sono temporanei, privi di testo
+e nascosti alle tecnologie assistive. I dialoghi sovrapposti conservano la propria
+impaginazione indipendente dal foglio scorrevole.
+
+Il logo PNG approvato non è ritagliato né rigenerato. La cornice del link tiene
+conto dei margini trasparenti dell'asset, così l'inchiostro visibile appoggia sulla
+prima riga ed è allineato al contenuto. La superficie ridondante attorno alle
+card della home è trasparente, lasciando leggibile la rigatura.
 
 La grana locale, 256×256 pixel e circa 11 KB, è generata da
 `scripts/paper-texture.py`, con seme fisso 17072263 e fibre che attraversano
@@ -70,7 +97,10 @@ soluzioni e biblioteca; anche dialogo CEFR, avviso del volume, pagina Crediti e 
 identità dei bordi al reload e al riordinamento, diversità tra card, selezione,
 focus, assenza di overflow e axe WCAG A/AA. Viewport desktop 1280 px, mobile
 390 px con touch, stretto 320 px e reflow equivalente al 200%: 640 CSS pixel
-a DPR 2, per un'immagine larga 1280 pixel. Non è una prova su telefoni fisici.
+a DPR 2, per un'immagine larga 1280 pixel. Aggiunge caratteri da 20 px su mobile.
+Misura basi dei testi, bordi delle card, posizione del logo e margini del foglio,
+con tolleranza inferiore a un CSS pixel. `DETTATI_PREVIEW_DIR` permette di salvare
+report e screenshot fuori dal repository. Non è una prova su telefoni fisici.
 
 Le [anteprime](anteprime-tema.md) sono screenshot del sito, non mockup. Il report
 strutturato è in `previews/notebook-theme/verification.json`. I test unitari
@@ -85,7 +115,7 @@ la i è più bassa e la sua altezza complessiva, puntino incluso, coincide con
 quella delle e e a. È stata scelta la penultima variante, con il tratto destro
 dell'ultima t che passa sopra il puntino della i. L'asset approvato viene
 ripristinato integralmente, senza rigenerarlo. Il logo breve non cambia.
-Il margine rosso è continuo e spesso 2 CSS px; le card hanno una seconda passata
+I due margini rossi sono continui e spessi 2 CSS px; le card hanno una seconda passata
 visibile anche a riposo. Una sottolineatura SVG borgogna compare sotto il titolo
 al passaggio del mouse, al focus e alla pressione; sulle opzioni selezionate resta
 visibile. Il focus esterno e i checkbox mantengono distinta la selezione.
