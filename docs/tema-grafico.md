@@ -79,8 +79,12 @@ coprono determinismo, geometria, dimensioni reali, selezione e cleanup.
 ## Rifinitura del logo e delle card
 
 Il logo lungo è stato modificato con lo strumento di modifica immagini a partire
-all'asset precedente: asole delle t più strette, punto pieno sulla i separato dal
-tratto orizzontale, cerchietto finale trasparente. Il logo breve non cambia.
+dall'asset precedente: asole delle t più strette e punto pieno sulla i separato
+dal tratto orizzontale. Nell'ultima revisione il punto finale è stato eliminato;
+la i è più bassa e la sua altezza complessiva, puntino incluso, coincide con
+quella delle e e a. È stata scelta la penultima variante, con il tratto destro
+dell'ultima t che passa sopra il puntino della i. L'asset approvato viene
+ripristinato integralmente, senza rigenerarlo. Il logo breve non cambia.
 Il margine rosso è continuo e spesso 2 CSS px; le card hanno una seconda passata
 visibile anche a riposo. Una sottolineatura SVG borgogna compare sotto il titolo
 al passaggio del mouse, al focus e alla pressione; sulle opzioni selezionate resta
