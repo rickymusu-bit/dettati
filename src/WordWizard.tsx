@@ -134,9 +134,6 @@ export default function WordWizard({
                     key={theme.id}
                     onClick={() => review("theme", [theme.id])}
                   >
-                    <InkBorder
-                      id={`collection:${state.language}:${theme.id}`}
-                    />
                     <ChoiceArt kind={theme.id} />
                     <strong>{wizardThemeName(theme.id)}</strong>
                     <span className="card-meta">
@@ -156,7 +153,6 @@ export default function WordWizard({
                   aria-label="Mischia le liste"
                   onClick={() => review("mix", [])}
                 >
-                  <InkBorder id={`mix:${state.language}`} />
                   <ChoiceArt kind="mix" />
                   <strong>Mischia le liste</strong>
                   <span className="card-meta">Da definire</span>
@@ -180,10 +176,6 @@ export default function WordWizard({
                 <div className="topic-options">
                   {themes.map((theme) => (
                     <label className="ink-surface" key={theme.id}>
-                      <InkBorder
-                        id={`mix-theme:${state.language}:${theme.id}`}
-                        selected={state.themeIds.includes(theme.id)}
-                      />
                       <input
                         type="checkbox"
                         checked={state.themeIds.includes(theme.id)}
@@ -211,10 +203,6 @@ export default function WordWizard({
                         .filter((topic) => topic.theme === theme)
                         .map((topic) => (
                           <label className="ink-surface" key={topic.id}>
-                            <InkBorder
-                              id={`topic:${state.language}:${topic.id}`}
-                              selected={draft.topicIds.includes(topic.id)}
-                            />
                             <input
                               type="checkbox"
                               checked={draft.topicIds.includes(topic.id)}

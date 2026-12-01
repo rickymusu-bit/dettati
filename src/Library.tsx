@@ -103,7 +103,6 @@ export default function Library({
               className="choice-card ink-surface"
               onClick={() => onSelect(t)}
             >
-              <InkBorder id={`library:${t.id}`} />
               <ChoiceArt kind={`text:${t.id}`} />
               <div className="card-copy">
                 <h2 lang={t.language}>{t.title}</h2>
