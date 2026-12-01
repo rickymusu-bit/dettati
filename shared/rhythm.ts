@@ -1,14 +1,15 @@
 import data from "./rhythm-voices.json";
 import voices from "./tts-voices.json";
+import settings from "./dictation-settings.json";
 
 export const dictationPronunciations = ["slow", "moderate", "brisk"] as const;
-export const readingPronunciations = ["reading-slow", "reading-moderate"] as const;
+export const readingPronunciations = ["reading-slow", "reading-moderate", "reading-brisk"] as const;
 export const pronunciations = [...dictationPronunciations, ...readingPronunciations, "natural"] as const;
-export const readingOffset = 0.1;
+export const readingOffset = settings.readingOffset;
 export type Pronunciation = (typeof pronunciations)[number];
 export type DictationPronunciation = (typeof dictationPronunciations)[number];
-export function readingFor(pronunciation: DictationPronunciation): (typeof readingPronunciations)[number] | "natural" {
-  return pronunciation === "brisk" ? "natural" : `reading-${pronunciation}`;
+export function readingFor(pronunciation: DictationPronunciation, voice = voices[0].id): (typeof readingPronunciations)[number] | "natural" {
+  return rateFor(voice, `reading-${pronunciation}`) === 1 ? "natural" : `reading-${pronunciation}`;
 }
 export interface VoiceRhythmProfile {
   slow: number; moderate: number; brisk: number; natural: number;

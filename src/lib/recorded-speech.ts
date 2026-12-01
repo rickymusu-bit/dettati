@@ -91,7 +91,7 @@ export class RecordedSpeechEngine implements AudioSpeechEngine {
   ) {
     const rhythm = settings.rhythm;
     const pronunciation = rhythm?.pronunciation ?? "natural";
-    const readingPronunciation = rhythm ? readingFor(rhythm.pronunciation) : "natural";
+    const readingPronunciation = rhythm ? readingFor(rhythm.pronunciation, settings.voice.id) : "natural";
     if (settings.textId) {
       const text = library.find(
         (t) => t.id === settings.textId && t.language === settings.voice.lang,

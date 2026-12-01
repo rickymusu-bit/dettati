@@ -21,7 +21,9 @@
     "media:editor": "node scripts/media-editor.mjs",
     "media:import": "node scripts/import-thumbnails.mjs",
     "audio:prune": "node scripts/prune-audio.mjs",
-    "content:check": "node scripts/check-content.mjs"
+    "content:check": "node scripts/check-content.mjs",
+    "admin:build": "node scripts/build-admin.mjs",
+    "admin:import": "node scripts/import-admin.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

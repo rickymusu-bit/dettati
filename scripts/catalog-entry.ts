@@ -12,4 +12,6 @@ validateEditorialSelection(library);
 export { library, validateEditorialSelection };
 export { rhythmicGroups, groupBoundaries } from "../src/lib/library";
 export { previewText } from "../src/lib/predefined-material";
+export { wizardLanguages, wizardTopics } from "../src/lib/word-wizard";
+export { themes } from "../src/lib/collections";
 export { rhythmProfiles, rhythmApproved, reviewedRhythm, rateFor, pronunciations, dictationPronunciations, readingPronunciations, readingFor } from "../shared/rhythm";

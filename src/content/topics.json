@@ -1,5 +1,689 @@
 [
   {
+    "theme": "weather",
+    "id": "sky",
+    "name": "Cielo e condizioni",
+    "words": {
+      "en": [
+        "sun",
+        "moon",
+        "sky",
+        "wind",
+        "snow",
+        "rain",
+        "heat",
+        "cold",
+        "cloud",
+        "sea"
+      ],
+      "fr": [
+        "soleil",
+        "lune",
+        "ciel",
+        "vent",
+        "neige",
+        "pluie",
+        "chaud",
+        "froid",
+        "nuage",
+        "mer"
+      ],
+      "de": [
+        "Sonne",
+        "Mond",
+        "Himmel",
+        "Wind",
+        "Schnee",
+        "Regen",
+        "Hitze",
+        "Kälte",
+        "Wolke",
+        "Meer"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "weather",
+    "id": "phenomena",
+    "name": "Fenomeni atmosferici",
+    "words": {
+      "en": [
+        "thunder",
+        "lightning",
+        "rainbow",
+        "weather",
+        "drizzle",
+        "storm",
+        "precipitation",
+        "downpour",
+        "overcast",
+        "sleet",
+        "frost",
+        "drought",
+        "humidity",
+        "thunderstorm",
+        "blizzard",
+        "atmosphere"
+      ],
+      "fr": [
+        "orage",
+        "tonnerre",
+        "éclair",
+        "brouillard",
+        "grêle",
+        "tempête",
+        "précipitation",
+        "averse",
+        "bruine",
+        "givre",
+        "gelée",
+        "sécheresse",
+        "humidité",
+        "crépuscule",
+        "canicule",
+        "bourrasque"
+      ],
+      "de": [
+        "Gewitter",
+        "Donner",
+        "Blitz",
+        "Nebel",
+        "Hagel",
+        "Regenbogen",
+        "Niederschlag",
+        "Wolkenbruch",
+        "Nieselregen",
+        "Raureif",
+        "Glatteis",
+        "Trockenheit",
+        "Luftfeuchtigkeit",
+        "Dämmerung",
+        "Hitzewelle",
+        "Schneesturm"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "colors",
+    "id": "colors",
+    "name": "Colori comuni",
+    "words": {
+      "en": [
+        "red",
+        "blue",
+        "yellow",
+        "green",
+        "black",
+        "white",
+        "pink",
+        "purple",
+        "grey",
+        "brown"
+      ],
+      "fr": [
+        "rouge",
+        "bleu",
+        "jaune",
+        "vert",
+        "noir",
+        "blanc",
+        "rose",
+        "violet",
+        "gris",
+        "marron"
+      ],
+      "de": [
+        "rot",
+        "blau",
+        "gelb",
+        "grün",
+        "schwarz",
+        "weiß",
+        "rosa",
+        "lila",
+        "grau",
+        "braun"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "colors",
+    "id": "shades",
+    "name": "Tonalità e sfumature",
+    "words": {
+      "en": [
+        "orange",
+        "turquoise",
+        "violet",
+        "silver",
+        "golden",
+        "beige",
+        "scarlet",
+        "lavender",
+        "navy",
+        "magenta",
+        "crimson",
+        "vermillion",
+        "ochre",
+        "indigo",
+        "maroon",
+        "charcoal",
+        "cerulean",
+        "mauve",
+        "burgundy",
+        "aquamarine"
+      ],
+      "fr": [
+        "orange",
+        "turquoise",
+        "pourpre",
+        "doré",
+        "argenté",
+        "beige",
+        "fuchsia",
+        "lavande",
+        "écarlate",
+        "cyan",
+        "cramoisi",
+        "vermillon",
+        "ocre",
+        "indigo",
+        "amarante",
+        "anthracite",
+        "céruléen",
+        "mauve",
+        "bordeaux",
+        "aigue-marine"
+      ],
+      "de": [
+        "orange",
+        "türkis",
+        "violett",
+        "golden",
+        "silbern",
+        "beige",
+        "purpur",
+        "lavendelfarben",
+        "scharlachrot",
+        "azurblau",
+        "karminrot",
+        "zinnoberrot",
+        "ocker",
+        "indigoblau",
+        "weinrot",
+        "anthrazit",
+        "malvenfarben",
+        "smaragdgrün",
+        "aquamarin",
+        "elfenbeinfarben"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "colors",
+    "id": "shapes",
+    "name": "Forme e dimensioni",
+    "words": {
+      "en": [
+        "circle",
+        "square",
+        "triangle",
+        "rectangle",
+        "wide",
+        "narrow"
+      ],
+      "fr": [
+        "cercle",
+        "carré",
+        "triangle",
+        "rectangle",
+        "large",
+        "étroit"
+      ],
+      "de": [
+        "Kreis",
+        "Quadrat",
+        "Dreieck",
+        "Rechteck",
+        "breit",
+        "schmal"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "home",
+    "id": "furniture",
+    "name": "Mobili e arredi",
+    "words": {
+      "en": [
+        "bed",
+        "table",
+        "chair",
+        "door",
+        "sofa",
+        "wardrobe",
+        "window",
+        "mirror",
+        "carpet",
+        "lamp",
+        "sideboard",
+        "bookshelf",
+        "lampshade",
+        "upholstery",
+        "footstool",
+        "mantelpiece"
+      ],
+      "fr": [
+        "lit",
+        "table",
+        "chaise",
+        "porte",
+        "canapé",
+        "armoire",
+        "fenêtre",
+        "miroir",
+        "tapis",
+        "lampe",
+        "commode",
+        "buffet",
+        "étagère",
+        "abat-jour"
+      ],
+      "de": [
+        "Bett",
+        "Tisch",
+        "Stuhl",
+        "Tür",
+        "Sofa",
+        "Schrank",
+        "Fenster",
+        "Spiegel",
+        "Teppich",
+        "Lampe",
+        "Kommode",
+        "Anrichte",
+        "Bücherregal",
+        "Lampenschirm",
+        "Heizkörperverkleidung"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "home",
+    "id": "rooms",
+    "name": "Stanze",
+    "words": {
+      "en": [
+        "kitchen",
+        "bedroom",
+        "bathroom",
+        "living room"
+      ],
+      "fr": [
+        "cuisine",
+        "chambre",
+        "salle de bains",
+        "salon"
+      ],
+      "de": [
+        "Küche",
+        "Schlafzimmer",
+        "Badezimmer",
+        "Wohnzimmer"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "home",
+    "id": "appliances",
+    "name": "Elettrodomestici",
+    "words": {
+      "en": [
+        "fridge",
+        "oven",
+        "washing machine",
+        "dishwasher"
+      ],
+      "fr": [
+        "réfrigérateur",
+        "four",
+        "lave-linge",
+        "lave-vaisselle"
+      ],
+      "de": [
+        "Kühlschrank",
+        "Backofen",
+        "Waschmaschine",
+        "Geschirrspüler"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "home",
+    "id": "objects",
+    "name": "Oggetti di tutti i giorni",
+    "words": {
+      "en": [
+        "vase",
+        "plate",
+        "cup",
+        "key",
+        "book",
+        "cushion",
+        "blanket",
+        "glass",
+        "spoon",
+        "pillow",
+        "colander",
+        "corkscrew",
+        "cutlery",
+        "duvet"
+      ],
+      "fr": [
+        "vase",
+        "assiette",
+        "tasse",
+        "clé",
+        "livre",
+        "coussin",
+        "couverture",
+        "verre",
+        "fourchette",
+        "cuillère",
+        "étendoir",
+        "passoire",
+        "râpe",
+        "louche",
+        "tire-bouchon",
+        "édredon"
+      ],
+      "de": [
+        "Vase",
+        "Teller",
+        "Tasse",
+        "Schlüssel",
+        "Buch",
+        "Kissen",
+        "Decke",
+        "Glas",
+        "Gabel",
+        "Löffel",
+        "Wäscheständer",
+        "Küchensieb",
+        "Reibe",
+        "Schöpfkelle",
+        "Korkenzieher"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "calendar",
+    "id": "days",
+    "name": "Giorni della settimana",
+    "words": {
+      "en": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "fr": [
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche"
+      ],
+      "de": [
+        "Montag",
+        "Dienstag",
+        "Mittwoch",
+        "Donnerstag",
+        "Freitag",
+        "Samstag",
+        "Sonntag"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "calendar",
+    "id": "months",
+    "name": "Mesi dell’anno",
+    "words": {
+      "en": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "fr": [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre"
+      ],
+      "de": [
+        "Januar",
+        "Februar",
+        "März",
+        "April",
+        "Mai",
+        "Juni",
+        "Juli",
+        "August",
+        "September",
+        "Oktober",
+        "November",
+        "Dezember"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "calendar",
+    "id": "relative",
+    "name": "Ieri, oggi e domani",
+    "words": {
+      "en": [
+        "yesterday",
+        "today",
+        "tomorrow"
+      ],
+      "fr": [
+        "hier",
+        "aujourd'hui",
+        "demain"
+      ],
+      "de": [
+        "gestern",
+        "heute",
+        "morgen"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "calendar",
+    "id": "time",
+    "name": "Momenti della giornata",
+    "words": {
+      "en": [
+        "morning",
+        "noon",
+        "afternoon",
+        "evening",
+        "night",
+        "dawn",
+        "sunset",
+        "midnight"
+      ],
+      "fr": [
+        "matin",
+        "midi",
+        "après-midi",
+        "soir",
+        "nuit",
+        "aube",
+        "coucher du soleil",
+        "minuit"
+      ],
+      "de": [
+        "Morgen",
+        "Mittag",
+        "Nachmittag",
+        "Abend",
+        "Nacht",
+        "Morgendämmerung",
+        "Sonnenuntergang",
+        "Mitternacht"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "calendar",
+    "id": "seasons",
+    "name": "Stagioni",
+    "words": {
+      "en": [
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "fr": [
+        "printemps",
+        "été",
+        "automne",
+        "hiver"
+      ],
+      "de": [
+        "Frühling",
+        "Sommer",
+        "Herbst",
+        "Winter"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "calendar",
+    "id": "hours",
+    "name": "Orari ed espressioni temporali",
+    "words": {
+      "en": [
+        "at eight o'clock",
+        "half past nine",
+        "last week",
+        "next year"
+      ],
+      "fr": [
+        "à huit heures",
+        "neuf heures et demie",
+        "la semaine dernière",
+        "l'année prochaine"
+      ],
+      "de": [
+        "um acht Uhr",
+        "halb zehn",
+        "letzte Woche",
+        "nächstes Jahr"
+      ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
     "theme": "numbers",
     "id": "cardinals",
     "name": "Cardinali",
@@ -40,6 +724,11 @@
         "neun",
         "zehn"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -68,6 +757,11 @@
         "vierte",
         "fünfte"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -90,6 +784,11 @@
         "zwei Komma drei",
         "null Komma sieben"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -130,6 +829,11 @@
         "Onkel",
         "Cousin"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -158,6 +862,11 @@
         "Kind",
         "Elternteil"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -198,6 +907,11 @@
         "Nase",
         "Mund"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -226,6 +940,11 @@
         "Magen",
         "Knochen"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -254,6 +973,11 @@
         "Bart",
         "Locke"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -285,6 +1009,11 @@
         "Mantel",
         "Pullover"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -319,6 +1048,11 @@
         "Handschuh",
         "Gürtel"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -356,6 +1090,11 @@
         "Tomate",
         "Zwiebel"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -393,6 +1132,11 @@
         "Salz",
         "Butter"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -421,6 +1165,11 @@
         "Zwischenmahlzeit",
         "Nachtisch"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -449,6 +1198,11 @@
         "Pferd",
         "Hamster"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -477,6 +1231,11 @@
         "Löwe",
         "Elefant"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -508,6 +1267,11 @@
         "Biene",
         "Ameise"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -536,6 +1300,11 @@
         "Erdkunde",
         "Kunst"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -570,6 +1339,11 @@
         "Schulhof",
         "Bibliothek"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -604,6 +1378,11 @@
         "Feuerwehrmann",
         "Zimmermann"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -632,6 +1411,11 @@
         "Bäckerei",
         "Krankenhaus"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -660,6 +1444,11 @@
         "Polizeiwache",
         "Park"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -688,6 +1477,11 @@
         "Buchhandlung",
         "Apotheke"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -719,6 +1513,11 @@
         "Flugzeug",
         "Schiff"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -750,6 +1549,11 @@
         "Koffer",
         "Reise"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -787,6 +1591,11 @@
         "spanisch",
         "deutsch"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -818,6 +1627,11 @@
         "Tal",
         "Küste"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -849,6 +1663,11 @@
         "Wurzel",
         "Samen"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -880,6 +1699,11 @@
         "Erdbeben",
         "Vulkan"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -911,6 +1735,11 @@
         "Basketball",
         "Laufen"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -942,6 +1771,11 @@
         "Schwimmbad",
         "Stadion"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -970,6 +1804,11 @@
         "Spazierengehen",
         "Fotografie"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1004,6 +1843,11 @@
         "Film",
         "Bühne"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1035,6 +1879,11 @@
         "Drucker",
         "Tablet"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1066,6 +1915,11 @@
         "Link",
         "Datei"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1097,6 +1951,11 @@
         "Medikament",
         "Verband"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1125,6 +1984,11 @@
         "Handtuch",
         "Dusche"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1156,6 +2020,11 @@
         "Liebe",
         "Überraschung"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1187,6 +2056,11 @@
         "stolz",
         "aufgeregt"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1221,6 +2095,11 @@
         "sprechen",
         "zuhören"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1252,6 +2131,11 @@
         "klettern",
         "sich drehen"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1286,6 +2170,11 @@
         "rund",
         "schwer"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1317,6 +2206,11 @@
         "ehrlich",
         "großzügig"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1348,6 +2242,11 @@
         "neben",
         "vor"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1382,6 +2281,11 @@
         "Osten",
         "Westen"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1410,6 +2314,11 @@
         "auf Wiedersehen",
         "bis bald"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
     }
   },
   {
@@ -1438,6 +2347,372 @@
         "gern geschehen",
         "Verzeihung"
       ]
+    },
+    "order": {
+      "en": 0,
+      "fr": 0,
+      "de": 0
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "silent",
+    "name": "Lettere mute",
+    "words": {
+      "en": [
+        "The knight wears armour.",
+        "knee",
+        "thumb",
+        "island",
+        "autumn",
+        "listen"
+      ],
+      "fr": [
+        "petit",
+        "grand",
+        "temps",
+        "doigt",
+        "beaucoup"
+      ],
+      "de": []
+    },
+    "order": {
+      "en": 0,
+      "fr": 2,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "homophones",
+    "name": "Omofoni in contesto",
+    "words": {
+      "en": [
+        "I can see the sea.",
+        "Their dog is over there.",
+        "Write with your right hand."
+      ],
+      "fr": [
+        "Il est à la maison.",
+        "Elle a un chat.",
+        "Ils sont dans son jardin.",
+        "Où vas-tu ?"
+      ],
+      "de": []
+    },
+    "order": {
+      "en": 1,
+      "fr": 3,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "doubles",
+    "name": "Consonanti doppie",
+    "words": {
+      "en": [
+        "rabbit",
+        "summer",
+        "letter",
+        "accommodation",
+        "necessary"
+      ],
+      "fr": [
+        "appeler",
+        "ballon",
+        "pomme",
+        "belle",
+        "adresse"
+      ],
+      "de": [
+        "Sonne",
+        "Mutter",
+        "kommen",
+        "offen",
+        "Schiff"
+      ]
+    },
+    "order": {
+      "en": 2,
+      "fr": 5,
+      "de": 6
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "verbs",
+    "name": "Verbi irregolari",
+    "words": {
+      "en": [
+        "went",
+        "bought",
+        "thought",
+        "written",
+        "swam"
+      ],
+      "fr": [],
+      "de": []
+    },
+    "order": {
+      "en": 3,
+      "fr": -1,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "plurals",
+    "name": "Plurali irregolari",
+    "words": {
+      "en": [
+        "children",
+        "mice",
+        "teeth",
+        "feet",
+        "women"
+      ],
+      "fr": [
+        "chevaux",
+        "yeux",
+        "journaux",
+        "travaux",
+        "bijoux"
+      ],
+      "de": []
+    },
+    "order": {
+      "en": 4,
+      "fr": 6,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "ough",
+    "name": "Terminazioni -ough",
+    "words": {
+      "en": [
+        "though",
+        "We walked through the gate.",
+        "thought",
+        "rough",
+        "cough"
+      ],
+      "fr": [],
+      "de": []
+    },
+    "order": {
+      "en": 5,
+      "fr": -1,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "british",
+    "name": "Grafia britannica",
+    "words": {
+      "en": [
+        "colour",
+        "centre",
+        "travelling",
+        "neighbour",
+        "theatre"
+      ],
+      "fr": [],
+      "de": []
+    },
+    "order": {
+      "en": 6,
+      "fr": -1,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "accents",
+    "name": "Accenti",
+    "words": {
+      "en": [],
+      "fr": [
+        "école",
+        "élève",
+        "forêt",
+        "hôpital",
+        "français"
+      ],
+      "de": []
+    },
+    "order": {
+      "en": -1,
+      "fr": 0,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "diaeresis",
+    "name": "Dieresi e cediglia",
+    "words": {
+      "en": [],
+      "fr": [
+        "maïs",
+        "Noël",
+        "naïf",
+        "garçon",
+        "leçon"
+      ],
+      "de": []
+    },
+    "order": {
+      "en": -1,
+      "fr": 1,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "nasals",
+    "name": "Vocali nasali",
+    "words": {
+      "en": [],
+      "fr": [
+        "pain",
+        "vent",
+        "bon",
+        "enfant",
+        "matin"
+      ],
+      "de": []
+    },
+    "order": {
+      "en": -1,
+      "fr": 4,
+      "de": -1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "nouns",
+    "name": "Maiuscole dei sostantivi",
+    "words": {
+      "en": [],
+      "fr": [],
+      "de": [
+        "Das Kind liest ein Buch.",
+        "Die Sonne scheint."
+      ]
+    },
+    "order": {
+      "en": -1,
+      "fr": -1,
+      "de": 0
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "umlaut",
+    "name": "Umlaut",
+    "words": {
+      "en": [],
+      "fr": [],
+      "de": [
+        "Mädchen",
+        "Häuser",
+        "schön",
+        "Brüder",
+        "Äpfel"
+      ]
+    },
+    "order": {
+      "en": -1,
+      "fr": -1,
+      "de": 1
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "s",
+    "name": "S, ss e ß",
+    "words": {
+      "en": [],
+      "fr": [],
+      "de": [
+        "Straße",
+        "Fuß",
+        "Wasser",
+        "heißen",
+        "lesen"
+      ]
+    },
+    "order": {
+      "en": -1,
+      "fr": -1,
+      "de": 2
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "ieei",
+    "name": "Ie ed ei",
+    "words": {
+      "en": [],
+      "fr": [],
+      "de": [
+        "Liebe",
+        "Brief",
+        "spielen",
+        "Reise",
+        "klein"
+      ]
+    },
+    "order": {
+      "en": -1,
+      "fr": -1,
+      "de": 3
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "chsch",
+    "name": "Ch e sch",
+    "words": {
+      "en": [],
+      "fr": [],
+      "de": [
+        "Buch",
+        "Milch",
+        "Schule",
+        "Fisch",
+        "sprechen"
+      ]
+    },
+    "order": {
+      "en": -1,
+      "fr": -1,
+      "de": 4
+    }
+  },
+  {
+    "theme": "orthography",
+    "id": "compounds",
+    "name": "Parole composte",
+    "words": {
+      "en": [],
+      "fr": [],
+      "de": [
+        "Haustür",
+        "Schulhof",
+        "Sonnenblume",
+        "Zahnbürste",
+        "Bahnhof"
+      ]
+    },
+    "order": {
+      "en": -1,
+      "fr": -1,
+      "de": 5
     }
   }
 ]

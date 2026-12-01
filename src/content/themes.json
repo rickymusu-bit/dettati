@@ -1,5 +1,21 @@
 [
   {
+    "id": "weather",
+    "name": "Meteorologia"
+  },
+  {
+    "id": "colors",
+    "name": "Colori e forme"
+  },
+  {
+    "id": "home",
+    "name": "Casa"
+  },
+  {
+    "id": "calendar",
+    "name": "Tempo e calendario"
+  },
+  {
     "id": "numbers",
     "name": "Numeri"
   },
@@ -82,5 +98,9 @@
   {
     "id": "communication",
     "name": "Comunicazione"
+  },
+  {
+    "id": "orthography",
+    "name": "Ortografia e grammatica"
   }
 ]
